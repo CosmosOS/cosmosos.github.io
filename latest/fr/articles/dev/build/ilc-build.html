@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.99/docs/fr/articles/dev/build/ilc-build.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.100/docs/fr/articles/dev/build/ilc-build.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -94,7 +94,7 @@
 <p><a id="flow-chart"></a></p>
 <h2 id="diagramme-de-flux">Diagramme de flux</h2>
 <pre><code class="lang-mermaid">flowchart TD
-    A[ResolveIlcPath] --&gt; B[WriteIlcRsp]
+    A[ResolveIlcToolsPath] --&gt; B[WriteIlcRsp]
     B --&gt; C[CompileWithIlc]
     C --&gt; D[Native binary]
 </code></pre>
@@ -112,7 +112,7 @@
 <tbody>
 <tr>
 <td><code>IlcToolsPath</code></td>
-<td>Chemin de l'exécutable <code>ilc</code>, résolu à partir du pack de runtime <code>Microsoft.DotNet.ILCompiler</code>.</td>
+<td>Chemin de l'exécutable <code>ilc</code>, résolu à partir du pack du compilateur hôte lorsqu'il n'est pas défini.</td>
 <td>résolu automatiquement</td>
 </tr>
 <tr>
@@ -145,14 +145,14 @@
 </thead>
 <tbody>
 <tr>
-<td><code>ResolveIlcPath</code></td>
-<td>Télécharge et localise ILCompiler, puis définit <code>IlcToolsPath</code>.</td>
-<td><code>Build</code></td>
+<td><code>ResolveIlcToolsPath</code></td>
+<td>Résout le pack ILCompiler de l'hôte uniquement si <code>IlcToolsPath</code> n'est pas défini.</td>
+<td><code>ResolvePackageAssets</code></td>
 </tr>
 <tr>
 <td><code>WriteIlcRsp</code></td>
 <td>Produit le fichier de réponse d'ILCompiler, qui liste les entrées, les références et les options.</td>
-<td><code>ResolveIlcPath</code></td>
+<td><code>ResolveIlcToolsPath</code></td>
 </tr>
 <tr>
 <td><code>CheckIlcCache</code></td>
@@ -170,7 +170,7 @@
 <p><a id="detailed-workflow"></a></p>
 <h2 id="déroulement-détaillé">Déroulement détaillé</h2>
 <ol>
-<li><strong>ResolveIlcPath</strong> utilise <code>GetPackageDirectory</code> pour trouver le package <code>runtime.&lt;RID&gt;.Microsoft.DotNet.ILCompiler</code> et définit <code>IlcToolsPath</code>.</li>
+<li><strong>ResolveIlcToolsPath</strong> résout le pack <code>Microsoft.DotNet.ILCompiler</code> de l'hôte et définit <code>IlcToolsPath</code> uniquement si cette propriété n'est pas déjà définie.</li>
 <li><strong>WriteIlcRsp</strong> crée <code>$(IlcIntermediateOutputPath)$(AssemblyName).ilc.rsp</code> en rassemblant les assemblies patchés depuis <code>$(IntermediateOutputPath)/cosmos</code>, les références depuis <code>cosmos/ref</code> et des options d'ILCompiler telles que <code>--runtimeknob</code> et les options <code>--feature</code>.</li>
 <li><strong>CheckIlcCache</strong> calcule une seule empreinte SHA-256 sur les assemblies d'entrée, les assemblies de référence et le fichier de réponse, et la compare à <code>.ilc-hash</code>, issu de la dernière compilation. Le fichier de réponse fait partie de la clé à dessein : un commutateur de fonctionnalité basculé dans le <code>.csproj</code> du noyau ne modifie aucun assembly, seulement les arguments <code>--runtimeknob</code> du fichier de réponse, et une clé calculée sur les seuls assemblies conserverait l'objet compilé pour l'ancienne valeur.</li>
 <li><strong>CompileWithIlc</strong> exécute <code>ilc</code> avec le fichier de réponse généré, produit <code>$(AssemblyName).o</code> dans <code>$(IlcIntermediateOutputPath)</code> et écrit la nouvelle empreinte. Lorsque l'empreinte correspondait, l'étape est sautée et le journal affiche <code>ILC cache hit</code>.</li>
@@ -200,7 +200,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.99/docs/fr/articles/dev/build/ilc-build.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.100/docs/fr/articles/dev/build/ilc-build.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
