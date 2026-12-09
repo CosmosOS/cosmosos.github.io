@@ -105,7 +105,7 @@
 <h2 id="core-structures">Core structures</h2>
 <p>Four data shapes underpin everything else in this article: the type descriptor the compiler emits for every managed type, the object as the GC sees it, the free block that describes dead space, and the per-thread allocation state. Every later section builds on these.</p>
 <h3 id="methodtable">MethodTable</h3>
-<p>Every managed type compiled by ILC (the NativeAOT ahead-of-time compiler; see <a href="build/kernel-compilation-steps.html">Kernel Compilation Steps</a>) has a <code>MethodTable</code>, a type descriptor that lives in the kernel's data sections, never on the GC heap. The GC reads a handful of its fields:</p>
+<p>Every managed type has a <code>MethodTable</code>, a type descriptor that is never on the GC heap. ILC (the NativeAOT ahead-of-time compiler; see <a href="build/kernel-compilation-steps.html">Kernel Compilation Steps</a>) emits one for every type it compiles, into the kernel's data sections. The GC reads a handful of its fields:</p>
 <table>
 <thead>
 <tr>
@@ -132,7 +132,8 @@
 </tr>
 </tbody>
 </table>
-<p>Because <code>MethodTable</code> pointers always live in kernel space, outside the heap, the GC uses that as a validity filter: a candidate object whose first word is null, points inside the GC heap, or sits below <code>AddressSpace.KernelSpaceStart</code> cannot be a real object.</p>
+<p>A few types get their <code>MethodTable</code> while the kernel runs. ILC compiles a generic virtual method once for all the reference types it can be called with, and the runtime's type loader builds the types that shared code names when the call is first made: the iterator behind LINQ's <code>Where(...).Select(...)</code> over reference types is the common case. The type loader takes that memory from the unmanaged heap, which is in the higher half on x64 and at its physical addresses on ARM64, so no address bound tells such a <code>MethodTable</code> from data.</p>
+<p>The GC uses those two places as a validity filter (<code>IsMethodTable</code>): the first word of a candidate object is a <code>MethodTable</code> when it points into the kernel image or into the unmanaged heap. A candidate whose first word is null, points inside the GC heap or has a clear low half cannot be a real object. The clear low half is how the <a href="gc-concepts/object-header.html">runtime object header</a> of a neighbor reads when a walk lands on the slot that holds it (see <a href="#sweep-phase">Sweep phase</a>): a thin lock's thread id there is that many times 4 GiB, which on ARM64 can be an address in the unmanaged heap.</p>
 <p>The one thing these fields do not describe is where the references inside an instance sit. That layout lives in the GCDesc stored just before the <code>MethodTable</code> (see <a href="#gcdesc">GCDesc</a>).</p>
 <h3 id="object-header">Object header</h3>
 <p>Every object on the GC heap starts with a <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.Core/Memory/GarbageCollector/GCObject.cs"><code>GCObject</code></a> header:</p>
@@ -569,9 +570,9 @@
     POP --&gt;|no| READ[&quot;PopMarkStack(),
     GetMethodTable() masks
     off the mark bit&quot;]
-    READ --&gt; MT{&quot;Plausible MethodTable?
-    (not null, not inside the GC heap,
-    not below KernelSpaceStart)&quot;}
+    READ --&gt; MT{&quot;IsMethodTable()?
+    (in the kernel image or
+    in the unmanaged heap)&quot;}
     MT --&gt;|no| POP
     MT --&gt;|yes| MARKED{&quot;IsMarked?&quot;}
     MARKED --&gt;|yes| POP
@@ -732,7 +733,7 @@
 <p>The sweep walks each segment linearly from <code>Start</code> to <code>Bump</code>, accumulating consecutive dead space into a free run. Three kinds of non-live words are folded into the run:</p>
 <ul>
 <li>free blocks from earlier collections (first word equals the free marker <code>MethodTable</code>), advanced by their stored size;</li>
-<li>filler words whose first word cannot be a <code>MethodTable</code> (null, below kernel space, or inside the GC heap). These come from zeroed TLAB gaps too small to stamp, from the runtime header written at <code>objRef - 4</code> next to a gap, or from stale data. They are skipped one pointer-sized word at a time;</li>
+<li>filler words whose first word cannot be a <code>MethodTable</code> (null, a clear low half, or inside the GC heap). These come from zeroed TLAB gaps too small to stamp, from the runtime header written at <code>objRef - 4</code> next to a gap, or from stale data. They are skipped one pointer-sized word at a time;</li>
 <li>unmarked objects, counted as freed.</li>
 </ul>
 <p>When a marked object is reached it is unmarked for the next cycle and the pending run is flushed as a <code>FreeBlock</code> (minus the 8-byte reserved tail, which is sanitized instead of recycled). Runs smaller than 32 bytes (the filing minimum from <a href="#free-lists">Free lists</a>) are dropped and become filler for the next sweep. A run that reaches <code>Bump</code> is reclaimed by moving <code>Bump</code> back instead, which is what lets an emptied segment be returned to the page allocator.</p>
@@ -776,7 +777,7 @@
 <p>Retiring the conservative path is the keystone: once every thread can be scanned precisely, relocation stops being impossible, and compaction or generations become design options rather than non-starters.</p>
 <hr>
 <h2 id="tests">Tests</h2>
-<p>The kernel test suite in <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> runs 96 tests (<code>make test KERNEL=GarbageCollector</code>). Highlights:</p>
+<p>The kernel test suite in <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> runs 100 tests (<code>make test KERNEL=GarbageCollector</code>). Highlights:</p>
 <ul>
 <li>exact collection accounting (<code>GC_CollectBasic</code>, <code>GC_UnreachableExactCount</code>),</li>
 <li>weak and dependent handle behavior (<code>GC_WeakReference</code>, <code>GC_DependentHandle</code>, <code>GC_DependentHandleCleanup</code>), and the handle store growing under two threads at once (<code>GC_HandleStore_ConcurrentSegmentGrowth</code>),</li>
@@ -784,6 +785,7 @@
 <li>statics reachability through the handle spine (<code>GC_StaticOnlyReachability</code>),</li>
 <li>precise stack scanning and funclet frames (<code>GC_PreciseStackScan</code>, <code>GC_FuncletNoFalseRoot</code>, <code>GC_FuncletNoCrashOnAllocInCatch</code>, <code>GC_StackScanPaddingStress</code>),</li>
 <li>the malloc heaps staying untouched (<code>GC_MallocHeapNotSwept</code>),</li>
+<li>objects of a type the type loader builds while the kernel runs (<code>GC_RuntimeBuiltType_*</code>, in <code>RuntimeBuiltTypeTests.cs</code>): marked and kept with what they reference, found behind an interior pointer, kept on the pinned heap, and stepped over by the sweep by their size,</li>
 <li>multithreaded allocation under repeated collections (<code>GC_MultithreadChurnUnderCollect</code>),</li>
 <li>a collection run by a worker thread while the main thread, on the bootloader stack, is switched out (<code>GC_CollectFromWorkerThread</code>),</li>
 <li>TLAB accounting and gap stamping (<code>GC_TLAB_*</code>),</li>

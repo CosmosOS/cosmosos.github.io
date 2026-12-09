@@ -108,7 +108,7 @@
 <h2 id="核心结构">核心结构</h2>
 <p>四种数据形态是本文其余所有内容的基础：编译器为每个托管类型生成的类型描述符、GC 眼中的对象、描述死空间的空闲块，以及每线程的分配状态。后续每一节都建立在它们之上。</p>
 <h3 id="methodtable">MethodTable</h3>
-<p>ILC（NativeAOT 的预先编译器；参见<a href="build/kernel-compilation-steps.html">内核编译步骤</a>）编译的每个托管类型都有一个 <code>MethodTable</code>，这是一个位于内核数据段中的类型描述符，从不位于 GC 堆上。GC 会读取其中的几个字段：</p>
+<p>每个托管类型都有一个 <code>MethodTable</code>，这是一个从不位于 GC 堆上的类型描述符。ILC（NativeAOT 的预先编译器；参见<a href="build/kernel-compilation-steps.html">内核编译步骤</a>）把它编译的每个类型的 <code>MethodTable</code> 生成到内核数据段中。GC 会读取其中的几个字段：</p>
 <table>
 <thead>
 <tr>
@@ -135,7 +135,8 @@
 </tr>
 </tbody>
 </table>
-<p>由于 <code>MethodTable</code> 指针总是位于内核空间、堆之外，GC 将其用作有效性过滤器：如果候选对象的第一个字为 null、指向 GC 堆内部，或位于 <code>AddressSpace.KernelSpaceStart</code> 之下，它就不可能是真正的对象。</p>
+<p>少数类型在内核运行期间才得到它们的 <code>MethodTable</code>。对于一个泛型虚方法，ILC 只为所有可用来调用它的引用类型编译一次，而这段共享代码所指名的类型，由运行时的类型加载器在首次调用时构建：LINQ 的 <code>Where(...).Select(...)</code> 作用于引用类型时背后的迭代器就是常见的例子。类型加载器从非托管堆中取得这块内存，而该堆在 x64 上位于高半区，在 ARM64 上位于其物理地址处，因此没有哪个地址界限能把这样的 <code>MethodTable</code> 与数据区分开来。</p>
+<p>GC 把这两个位置用作有效性过滤器（<code>IsMethodTable</code>）：当候选对象的第一个字指向内核镜像或非托管堆内部时，它就是一个 <code>MethodTable</code>。如果候选对象的第一个字为 null、指向 GC 堆内部，或其低半部分为零，它就不可能是真正的对象。低半部分为零，是遍历落在存放相邻对象<a href="gc-concepts/object-header.html">运行时对象头</a>的槽位上时该对象头读出来的样子（参见<a href="#sweep-phase">清除阶段</a>）：瘦锁的线程 ID 在那里读作该 ID 乘以 4 GiB，在 ARM64 上这可能是非托管堆中的一个地址。</p>
 <p>这些字段唯一没有描述的，是实例内部引用所在的位置。这一布局存放在紧挨 <code>MethodTable</code> 之前的 GCDesc 中（参见 <a href="#gcdesc">GCDesc</a>）。</p>
 <p><a id="object-header"></a></p>
 <h3 id="对象头">对象头</h3>
@@ -591,9 +592,9 @@
     POP --&gt;|no| READ[&quot;PopMarkStack(),
     GetMethodTable() masks
     off the mark bit&quot;]
-    READ --&gt; MT{&quot;Plausible MethodTable?
-    (not null, not inside the GC heap,
-    not below KernelSpaceStart)&quot;}
+    READ --&gt; MT{&quot;IsMethodTable()?
+    (in the kernel image or
+    in the unmanaged heap)&quot;}
     MT --&gt;|no| POP
     MT --&gt;|yes| MARKED{&quot;IsMarked?&quot;}
     MARKED --&gt;|yes| POP
@@ -757,7 +758,7 @@
 <p>清除阶段从 <code>Start</code> 到 <code>Bump</code> 线性遍历每个段，把连续的死空间累积成一个空闲区间。有三类非存活的字会被并入该区间：</p>
 <ul>
 <li>先前垃圾回收留下的空闲块（第一个字等于空闲标识 <code>MethodTable</code>），按其存储的大小跨过；</li>
-<li>第一个字不可能是 <code>MethodTable</code> 的填充字（为 null、低于内核空间，或位于 GC 堆内部）。它们来自太小而无法打上标记的已清零 TLAB 空隙、在空隙旁边写入 <code>objRef - 4</code> 处的运行时对象头，或过时数据。它们每次跳过一个指针大小的字；</li>
+<li>第一个字不可能是 <code>MethodTable</code> 的填充字（为 null、低半部分为零，或位于 GC 堆内部）。它们来自太小而无法打上标记的已清零 TLAB 空隙、在空隙旁边写入 <code>objRef - 4</code> 处的运行时对象头，或过时数据。它们每次跳过一个指针大小的字；</li>
 <li>未标记的对象，计为已释放。</li>
 </ul>
 <p>遇到已标记的对象时，会为下一轮取消其标记，并把待处理的区间作为 <code>FreeBlock</code> 写入空闲链表（减去 8 字节的保留尾部，这部分会被清理而不是回收再利用）。小于 32 字节的区间（即<a href="#free-lists">空闲链表</a>中的登记下限）会被丢弃，成为下一次清除时的填充。到达 <code>Bump</code> 的区间则改为通过把 <code>Bump</code> 往回移来回收，正是这一点让清空的段可以归还给页分配器。</p>
@@ -806,7 +807,7 @@
 <hr>
 <p><a id="tests"></a></p>
 <h2 id="测试">测试</h2>
-<p><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> 中的内核测试套件运行 96 个测试（<code>make test KERNEL=GarbageCollector</code>）。重点包括：</p>
+<p><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> 中的内核测试套件运行 100 个测试（<code>make test KERNEL=GarbageCollector</code>）。重点包括：</p>
 <ul>
 <li>精确的回收统计（<code>GC_CollectBasic</code>、<code>GC_UnreachableExactCount</code>），</li>
 <li>弱句柄和依赖句柄的行为（<code>GC_WeakReference</code>、<code>GC_DependentHandle</code>、<code>GC_DependentHandleCleanup</code>），以及两个线程同时扩展句柄存储区（<code>GC_HandleStore_ConcurrentSegmentGrowth</code>），</li>
@@ -814,6 +815,7 @@
 <li>通过句柄主干实现的静态字段可达性（<code>GC_StaticOnlyReachability</code>），</li>
 <li>精确栈扫描与 funclet 栈帧（<code>GC_PreciseStackScan</code>、<code>GC_FuncletNoFalseRoot</code>、<code>GC_FuncletNoCrashOnAllocInCatch</code>、<code>GC_StackScanPaddingStress</code>），</li>
 <li>malloc 堆保持不被触及（<code>GC_MallocHeapNotSwept</code>），</li>
+<li>类型由类型加载器在内核运行期间构建的对象（<code>GC_RuntimeBuiltType_*</code>，位于 <code>RuntimeBuiltTypeTests.cs</code>）：被标记并与其引用的对象一同保留、能通过内部指针找到、在固定堆上保留，并被清除阶段按其大小跨过，</li>
 <li>反复垃圾回收下的多线程分配（<code>GC_MultithreadChurnUnderCollect</code>），</li>
 <li>当位于引导加载程序栈上的主线程被切换出去时，由工作线程执行的一次垃圾回收（<code>GC_CollectFromWorkerThread</code>），</li>
 <li>TLAB 统计与空隙标记（<code>GC_TLAB_*</code>），</li>
