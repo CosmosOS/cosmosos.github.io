@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.100/docs/fr/articles/dev/scheduler.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.101/docs/fr/articles/dev/scheduler.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -593,7 +593,7 @@
 <li><strong>Les threads en attente sont parcourus de façon conservatrice à partir de leur état sauvegardé.</strong> Pour chaque thread qui ne s'exécute pas en ce moment, le GC lit le <code>ThreadContext</code> sauvegardé par <code>SchedulerThread.GetContext()</code> et traite les registres généraux sauvegardés comme des candidats racines (la zone SIMD et les drapeaux sont ignorés), puis parcourt chaque mot de la taille d'un pointeur, de <code>StackPointer</code> jusqu'au sommet de la pile. Le parcours précis des threads en attente nécessite le détournement d'adresse de retour, suivi dans l'issue <a href="https://github.com/valentinbreiz/nativeaot-patcher/issues/385">#385</a>.</li>
 <li><strong>Le thread déclencheur est parcouru de façon précise.</strong> Le thread qui est entré dans <code>Collect</code> l'a atteint par une chaîne d'appels managés, si bien que sa pile est parcourue cadre par cadre à partir de GCInfo (voir <a href="garbage-collector-gcinfo.html">Parcours précis de la pile</a>) ; l'ordonnanceur fournit les bornes de la pile.</li>
 </ul>
-<p>Le parcours conservateur explique aussi pourquoi <code>TryMarkRoot</code> valide de façon agressive : un mot de pile n'est un candidat que s'il pointe dans le tas du GC, et le pointeur <code>MethodTable</code> qui s'y trouve doit se situer hors du tas et au-dessus de <code>AddressSpace.KernelSpaceStart</code> (la moitié haute du noyau) avant d'être déréférencé.</p>
+<p>Le parcours conservateur explique aussi pourquoi <code>TryMarkRoot</code> valide de façon agressive : un mot de pile n'est un candidat que s'il pointe dans le tas du GC, et le pointeur <code>MethodTable</code> qui s'y trouve doit pointer dans l'image du noyau ou dans le tas non managé, les deux emplacements où une <code>MethodTable</code> peut se trouver (voir <a href="garbage-collector.html#methodtable">MethodTable</a>), avant d'être déréférencé.</p>
 <p>Les collectes s'exécutent avec les interruptions désactivées sur le thread déclencheur, si bien qu'aucun tick, aucun changement de thread et aucun gestionnaire d'interruption ne peut modifier l'état des threads au milieu d'un parcours. La même discipline protège l'autre sens : comme <code>AllocObject</code> est lui aussi atomique vis-à-vis des interruptions, les gestionnaires d'interruption (le tick lui-même, les pilotes d'entrée) peuvent allouer.</p>
 <hr>
 <p><a id="runtime-bridge"></a></p>
@@ -764,7 +764,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.100/docs/fr/articles/dev/scheduler.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.101/docs/fr/articles/dev/scheduler.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

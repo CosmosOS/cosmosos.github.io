@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.100/docs/fr/articles/dev/testing.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.101/docs/fr/articles/dev/testing.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -193,8 +193,8 @@ dotnet test tests/Cosmos.Kernel.Tests.System      # the kernel library tests
 </tr>
 <tr>
 <td><strong>Drivers</strong></td>
-<td>63 par cellule</td>
-<td>Kit de pilotes sur le bus synthétique : manifeste, arbitrage, publication, interruptions, travail différé, démontage, enfants, un écran qui atteint le gestionnaire d'écrans, un périphérique bloc qui atteint le gestionnaire de stockage ; sur x64, l'hôte PCI et le pilote E1000E sur la carte réseau par défaut de q35 ; sur la cellule usb-kbd, le pilote xHCI et le pilote de clavier USB sur un usb-kbd branché au démarrage, d'abord décliné par le propre pilote de la suite, avec une touche injectée via QMP, puis débranché et rebranché ; sur les cellules usb-kbd-ehci, usb-kbd-ohci, usb-kbd-ehci-ohci et usb-kbd-ohci-hub, les pilotes EHCI et OHCI et le pilote de clavier USB sur le même clavier, sur un usb-ehci, sur un pci-ohci, sur un EHCI ICH9 qui confie le clavier pleine vitesse à son compagnon pci-ohci, et derrière un usb-hub sur un pci-ohci ; sur la cellule usb-mouse, le pilote de souris USB sur un usb-mouse branché au démarrage, avec des événements de pointeur injectés via QMP ; sur x64, le pilote 8042 et les pilotes de clavier et de souris PS/2 sur le contrôleur intégré de q35, avec une touche et des événements de pointeur injectés via QMP ; sur les cellules virtio-blk-pci et virtio-blk-mmio, le pilote virtio-blk sur le disque de la cellule ; sur virtio-blk-pci, le pilote de port racine PCI Express sur le port derrière lequel se trouve le disque, avec le disque retiré puis rebranché</td>
+<td>65 par cellule</td>
+<td>Kit de pilotes sur le bus synthétique : manifeste, arbitrage, publication, interruptions, travail différé, démontage, enfants, un écran qui atteint le gestionnaire d'écrans, un périphérique bloc qui atteint le gestionnaire de stockage et emporte ses montages quand il est rétracté ; sur x64, l'hôte PCI et le pilote E1000E sur la carte réseau par défaut de q35 ; sur la cellule usb-kbd, le pilote xHCI et le pilote de clavier USB sur un usb-kbd branché au démarrage, d'abord décliné par le propre pilote de la suite, avec une touche injectée via QMP, puis débranché et rebranché ; sur les cellules usb-kbd-ehci, usb-kbd-ohci, usb-kbd-ehci-ohci et usb-kbd-ohci-hub, les pilotes EHCI et OHCI et le pilote de clavier USB sur le même clavier, sur un usb-ehci, sur un pci-ohci, sur un EHCI ICH9 qui confie le clavier pleine vitesse à son compagnon pci-ohci, et derrière un usb-hub sur un pci-ohci ; sur la cellule usb-mouse, le pilote de souris USB sur un usb-mouse branché au démarrage, avec des événements de pointeur injectés via QMP ; sur x64, le pilote 8042 et les pilotes de clavier et de souris PS/2 sur le contrôleur intégré de q35, avec une touche et des événements de pointeur injectés via QMP ; sur les cellules virtio-blk-pci et virtio-blk-mmio, le pilote virtio-blk sur le disque de la cellule ; sur virtio-blk-pci, le pilote de port racine PCI Express sur le port derrière lequel se trouve le disque, avec le disque retiré puis rebranché</td>
 </tr>
 <tr>
 <td><strong>Pci</strong></td>
@@ -328,9 +328,11 @@ dotnet test tests/Cosmos.Kernel.Tests.System      # the kernel library tests
 <ul>
 <li><code>Publish_Display_ReachesDisplayManager</code> : le <code>DisplayDriver</code> de la bibliothèque publie un <code>DisplayState</code>, un écran dans un unique mode fixe 64x32 sans framebuffer ; <code>DisplayManager.Count</code> augmente de un, l'écran est trouvé par son chemin de nœud dans <code>DriverDiagnostics</code> avec <code>IsConsumed</code>, rapporte le mode du pilote, est l'écran principal (un écran de pilote l'emporte sur celui du firmware) et fournit l'état comme facette mais aucun <code>IDisplayModes</code> ; après la rétractation, il a quitté le gestionnaire et la liste des publications, n'a plus de facette, et l'écran principal est de nouveau celui du firmware, ou aucun</li>
 </ul>
-<p><strong>Périphérique bloc (1 test) :</strong></p>
+<p><strong>Périphérique bloc (3 tests) :</strong></p>
 <ul>
 <li><code>Publish_Block_ReachesStorageManager</code> : le <code>BlockDriver</code> de la bibliothèque publie un <code>BlockState</code>, un disque vierge de 64 blocs nommé <code>synthetic-block</code> sur un tableau d'octets ; <code>StorageManager.DeviceCount</code> augmente de un, <code>Devices</code> contient l'état, <code>GetPartitions</code> n'y trouve rien, il est le disque principal lorsque rien d'autre n'a été enregistré, et <code>DriverDiagnostics</code> le liste sous son nœud comme un périphérique bloc consommé, non retiré, nommé par le pilote ; après la rétractation, le nombre, la liste et le disque principal sont redevenus ce qu'ils étaient, l'entrée publiée a disparu, et le pilote a enregistré un sondage et un détachement. L'UART transporte <code>[StorageManager] synthetic-block registered by BlockDriver (primary)</code> et <code>[StorageManager] synthetic-block unregistered (no primary)</code>, lus dans le journal, sans assertion</li>
+<li><code>Retract_Block_DetachesMountBeforeUnlisting</code> : le test publie le disque synthétique, le formate en un seul volume FAT sans table de partitions, fait trouver à <code>StorageManager.RescanPartitions</code> la partition qui couvre tout le disque et monte cette partition sur <code>/synthetic</code>. Il installe ensuite le hook <code>NameRead</code> de l'état et rétracte le nœud. Le gestionnaire de stockage lit le nom du disque pour sa ligne <code>unregistered</code>, si bien que le hook s'exécute sur le thread de travail du kit, pendant le démontage : chaque fois qu'il trouve le disque absent de <code>StorageManager.Devices</code>, il compte la lecture et note si <code>VfsManager.Mounts</code> contient encore le montage. Le test vérifie que le hook a vu le disque hors de la liste au moins une fois et jamais avec le montage encore présent, puis que le montage et la partition ont disparu</li>
+<li><code>Retract_Block_RefusesMountInProgress</code> : un disque publié et formaté de la même façon, et non monté. Le hook <code>BlockRead</code> de l'état rétracte le nœud à la première lecture et rend la main une fois le démontage terminé ; cette lecture est celle du secteur de démarrage par le pilote FAT, dans <code>VfsManager.TryMount</code>, après que le VFS a trouvé la partition enregistrée et avant qu'il n'ajoute le montage. Le test vérifie que la lecture a eu lieu, que le disque a quitté <code>Devices</code>, que <code>TryMount</code> a renvoyé <code>false</code> et qu'aucun montage ne se trouve sur <code>/synthetic</code></li>
 </ul>
 <p><strong>Rétractation (3 tests) :</strong></p>
 <ul>
@@ -994,7 +996,7 @@ Seul le premier échec de chaque test est enregistré ; les assertions suivantes
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.100/docs/fr/articles/dev/testing.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.101/docs/fr/articles/dev/testing.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

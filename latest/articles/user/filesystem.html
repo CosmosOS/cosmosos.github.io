@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.100/docs/articles/user/filesystem.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.101/docs/articles/user/filesystem.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -190,7 +190,7 @@ $ cosmos run --disk disk.img --disk stick.img,usb
 <p>The order has one consequence to plan for: a disk that arrives later takes its place in that order, not the end of the list. A USB stick plugged in while a virtio-blk disk is attached goes ahead of it, and every partition of the virtio-blk disk moves down in <code>StorageManager.Partitions</code>. That is why this page mounts a <code>Partition</code> rather than an index into that list.</p>
 <h3 id="disks-that-come-and-go">Disks that come and go</h3>
 <p>USB sticks, and virtio-blk disks behind a PCI Express hot-plug slot, can be plugged in and pulled out while the kernel runs. A disk plugged in is registered and scanned like one found at boot, under the lowest <code>usbN</code> or <code>vblkN</code> name that is free.</p>
-<p>A disk pulled out leaves <code>Devices</code> and <code>Partitions</code>, and the mounts on it go with it. A mount made with the <code>Partition</code> overload of <code>TryMount</code> (shown below) is detached without a flush, since the disk can take no more writes, so call <code>VfsManager.TryUnmount</code> before you pull out a disk you wrote to. A mount made from a source string names no disk, so it stays in the mount table. Either way, a file still open on the disk fails its next read or write with the driver's <code>IOException</code> (<code>&quot;USB device detached&quot;</code> from the USB mass storage driver, <code>&quot;virtio-blk device detached&quot;</code> from the virtio-blk one, <code>&quot;NVMe device detached&quot;</code> from the NVMe one), or with an <code>InvalidOperationException</code> once the kit has released the driver's memory.</p>
+<p>A disk pulled out leaves <code>Devices</code> and <code>Partitions</code>, and the mounts on it go with it. A mount made with the <code>Partition</code> overload of <code>TryMount</code> (shown below) is detached without a flush, since the disk can take no more writes, so call <code>VfsManager.TryUnmount</code> before you pull out a disk you wrote to. Those mounts are detached before the disk leaves the two lists, so once <code>Devices</code> no longer holds the disk, none of them is left in <code>VfsManager.Mounts</code>. A mount still being made with that overload when the disk goes cannot outlive it either: <code>TryMount</code> finishes first, and the mount is detached with the others, or it returns <code>false</code>. A mount made from a source string names no disk, so it stays in the mount table. Either way, a file still open on the disk fails its next read or write with the driver's <code>IOException</code> (<code>&quot;USB device detached&quot;</code> from the USB mass storage driver, <code>&quot;virtio-blk device detached&quot;</code> from the virtio-blk one, <code>&quot;NVMe device detached&quot;</code> from the NVMe one), or with an <code>InvalidOperationException</code> once the kit has released the driver's memory.</p>
 <p>When a disk comes or goes, a driver kit thread replaces both lists whole, so a list you hold never changes under you, but reading the property again may give a newer one. Read <code>Devices</code> or <code>Partitions</code> once and index that copy.</p>
 <p>To try this in QEMU, start with at least one <code>usb</code> disk: the first gives the machine an xHCI controller, <code>usbxhci0</code>, and the controller's name is the bus you plug another stick into from the QEMU monitor (Ctrl+Alt+2 in the QEMU window). <code>--usb-controller ehci</code> or <code>ehci-ohci</code> puts an EHCI controller there instead, <code>usbehci0</code>, and <code>ohci</code> an OHCI one, <code>usbohci0</code>; both pin every USB device to one of their root ports:</p>
 <pre><code class="lang-console">(qemu) drive_add 0 if=none,id=stick,file=stick.img,format=raw
@@ -657,7 +657,7 @@ IBlockDevice                           (the kit's AHCI, NVMe, virtio-blk and USB
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.100/docs/articles/user/filesystem.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.101/docs/articles/user/filesystem.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
