@@ -87,7 +87,7 @@
         <article data-uid="">
 <h1 id="console-sessions-and-telnet">Console Sessions and Telnet</h1>
 
-<p>In this article, we will discuss console sessions on Cosmos Gen3: running several shells side by side on the local display, switching between them the way Linux switches ttys, and serving a shell to remote terminals over Telnet.</p>
+<p>In this article, we will discuss console sessions on Cosmos Gen3: running several shells side by side on the local display, switching between them the way Linux switches ttys, giving their text colours beyond the sixteen console colours, and serving a shell to remote terminals over Telnet.</p>
 <p>A console session is one console that <code>System.Console</code> can be bound to: a screen, and the keys typed at it. <code>Console</code> follows the calling thread. A thread started on a session reads that session's keys and writes to its screen, so the same <code>Console.ReadLine()</code> and <code>Console.WriteLine()</code> code runs unchanged on every session, local or remote.</p>
 <table>
 <thead>
@@ -169,6 +169,26 @@ SessionManager.Switch(2);   // show tty2
 </code></pre>
 <p>Once a second session exists, the keyboard is routed: each key goes straight to the session on the display. From then on the read members of <code>KeyboardManager</code> (<code>KeyAvailable</code>, <code>TryReadKey</code>, <code>ReadKey</code>, <code>Peek</code>) read the calling thread's session too, like <code>Console</code>.</p>
 <p>When QEMU runs in a window, the host desktop may catch Alt with a function key before the guest sees it; Alt+F4 in particular can close the window. Alt with the arrows, or <code>SessionManager.Switch</code> from a shell command, avoid that.</p>
+<h2 id="console-colours">Console colours</h2>
+<p>A session draws its text on the display's canvas, not in VGA text mode, so its colours are not limited to the sixteen of <code>ConsoleColor</code>. <code>Console.ForegroundColor</code>, <code>Console.BackgroundColor</code> and <code>Console.ResetColor()</code> work as they do everywhere else in .NET, and the <code>ConsoleExtensions</code> class of <code>Cosmos.Kernel.System</code> adds four members to <code>Console</code> that take and return a <code>System.Drawing.Color</code>:</p>
+<pre><code class="lang-csharp">using System.Drawing;
+using Cosmos.Kernel.System;
+
+Console.SetBackgroundColor(Color.FromArgb(18, 18, 18));
+Console.SetForegroundColor(Color.FromArgb(212, 212, 212));
+Console.Clear();   // fills the screen with the background
+Console.WriteLine(&quot;Charcoal and soft white&quot;);
+
+Console.SetForegroundColor(Color.Orange);
+Console.WriteLine(&quot;A colour ConsoleColor does not have&quot;);
+
+Color text = Console.GetForegroundColor();
+Console.ResetColor();   // white on black again
+</code></pre>
+<p>The four are extension members, so they need <code>using Cosmos.Kernel.System;</code> itself: the <code>using Sys = Cosmos.Kernel.System;</code> alias a new kernel starts with does not bring them into scope.</p>
+<p><code>Console.ForegroundColor</code> and <code>Console.BackgroundColor</code> still read one of the sixteen after such a call, the nearest one. Code that saves a colour and puts it back therefore keeps working, and restores that nearest colour rather than the exact one. Setting either property to a value outside the sixteen throws <code>ArgumentException</code>, as in .NET.</p>
+<p><code>GetForegroundColor()</code> and <code>GetBackgroundColor()</code> return the colour by value. Compare it through <code>ToArgb()</code>, since a named colour such as <code>Color.Orange</code> only equals itself: <code>Console.GetForegroundColor() == Color.Orange</code> is false after the call above. The alpha of a text colour counts as well: <code>Color.FromArgb(67, 37, 21)</code> is opaque, while <code>Color.FromArgb(0x432515)</code> has an alpha of 0 and text in it is not drawn.</p>
+<p>Colours belong to the session, like the rest of <code>Console</code>: a thread changes the colours of its own session and leaves the others as they were.</p>
 <h2 id="serving-a-shell-over-telnet">Serving a shell over Telnet</h2>
 <p>The Telnet server is a package of its own, <a href="https://github.com/CosmosOS/Cosmos.Network.Telnet">Cosmos.Network.Telnet</a>. Add it to your kernel:</p>
 <pre><code class="lang-xml">&lt;ItemGroup&gt;
@@ -195,7 +215,7 @@ server.Start();   // port 23 by default: new TelnetServer(shell, 2323) picks ano
 <ul>
 <li>It echoes what is typed and suppresses go-ahead, which puts the client in character-at-a-time mode, so the line editor works remotely: arrows, Home and End, Backspace and Delete.</li>
 <li>It asks for the window size (NAWS), so the session's <code>Console.WindowWidth</code> and <code>WindowHeight</code> are the client's, and follow it when the window is resized.</li>
-<li>Output is sent as VT100 sequences: colours, cursor moves and <code>Console.Clear()</code> show on the client as they do on the display.</li>
+<li>Output is sent as VT100 sequences: colours, cursor moves and <code>Console.Clear()</code> show on the client as they do on the display. A colour outside the sixteen console colours is the exception: the client shows the nearest of the sixteen.</li>
 </ul>
 <p>Under QEMU user networking, forward a host port to the guest's port 23, then connect from the host:</p>
 <pre><code>$ cosmos run --nic e1000e --hostfwd tcp::2323-:23
@@ -219,7 +239,7 @@ $ telnet localhost 2323
 <ul>
 <li>The <code>ConsoleSession(int cols, int rows)</code> constructor gives the session its screen, hidden until it is shown. Override <code>Name</code>, the name it is listed under, and <code>IsRemote</code>, true.</li>
 <li><code>EnqueueInput(KeyEvent)</code> queues a key the terminal sent and wakes the session's reader; it may be called from any thread. <code>Resize(cols, rows)</code> follows the terminal's window.</li>
-<li>The <code>On</code> hooks report every change to send to the terminal: <code>OnWritten</code> for each character, <code>OnCleared</code>, <code>OnCursorMoved</code>, <code>OnCursorVisibilityChanged</code>, <code>OnColorsChanged</code>, with <code>CursorLeft</code>, <code>CursorTop</code>, <code>ExplicitForeground</code> and <code>ExplicitBackground</code> to read the state from. They run inside the change, with interrupts masked: record what changed and return, without blocking or doing I/O. <code>OnFlush</code> and <code>OnClosed</code> run unmasked.</li>
+<li>The <code>On</code> hooks report every change to send to the terminal: <code>OnWritten</code> for each character, <code>OnCleared</code>, <code>OnCursorMoved</code>, <code>OnCursorVisibilityChanged</code>, <code>OnColorsChanged</code>, with <code>CursorLeft</code>, <code>CursorTop</code>, <code>ExplicitForeground</code> and <code>ExplicitBackground</code> to read the state from. Those two colours are always among the sixteen console colours, the nearest ones when a program set a colour outside them, so they can index a table of sixteen terminal codes; <code>ExplicitForegroundColor</code> and <code>ExplicitBackgroundColor</code> hold the exact colours, for a terminal that can show them. The hooks run inside the change, with interrupts masked: record what changed and return, without blocking or doing I/O. <code>OnFlush</code> and <code>OnClosed</code> run unmasked.</li>
 <li><code>SessionManager.TryRegister(session)</code> lists the session, then <code>SessionManager.Start(session, body)</code> runs a thread on it.</li>
 </ul>
 <p>The kernel's sockets are not safe to use from two threads at once, so the Telnet server reads and writes all its connections on one thread of its own: its hooks append to a buffer that thread sends.</p>
@@ -260,6 +280,14 @@ $ telnet localhost 2323
 <td><code>SessionManager.Switch(id)</code></td>
 </tr>
 <tr>
+<td>Set a console colour outside the sixteen</td>
+<td><code>Console.SetForegroundColor(color)</code>, <code>Console.SetBackgroundColor(color)</code></td>
+</tr>
+<tr>
+<td>Read the exact console colours</td>
+<td><code>Console.GetForegroundColor()</code>, <code>Console.GetBackgroundColor()</code></td>
+</tr>
+<tr>
 <td>Serve a shell over Telnet</td>
 <td><code>new TelnetServer(shell)</code>, <code>server.Start()</code>, <code>server.Stop()</code></td>
 </tr>
@@ -281,7 +309,7 @@ $ telnet localhost 2323
 </tr>
 <tr>
 <td>Read the cursor position and the colours</td>
-<td><code>CursorLeft</code>, <code>CursorTop</code>, <code>ExplicitForeground</code>, <code>ExplicitBackground</code></td>
+<td><code>CursorLeft</code>, <code>CursorTop</code>, <code>ExplicitForeground</code>, <code>ExplicitBackground</code>, <code>ExplicitForegroundColor</code>, <code>ExplicitBackgroundColor</code></td>
 </tr>
 <tr>
 <td>List a remote session and start its thread</td>

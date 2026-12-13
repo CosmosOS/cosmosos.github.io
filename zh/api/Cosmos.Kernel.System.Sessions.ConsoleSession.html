@@ -329,7 +329,7 @@ session, then <a class="xref" href="Cosmos.Kernel.System.Sessions.SessionManager
   
   </h3>
 
-  <div class="markdown level1 summary"><p>The background colour a program set, or null while the colours are the defaults.</p>
+  <div class="markdown level1 summary"><p>The background colour a program set, or null while the colours are the defaults. One of the sixteen console colours: the nearest one when the program set a colour outside them, which <a class="xref" href="Cosmos.Kernel.System.Sessions.ConsoleSession.html#Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitBackgroundColor">ExplicitBackgroundColor</a> holds.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -354,6 +354,38 @@ session, then <a class="xref" href="Cosmos.Kernel.System.Sessions.SessionManager
 
 
 
+  <a id="Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitBackgroundColor_" data-uid="Cosmos.Kernel.System.Sessions.ConsoleSession.ExplicitBackgroundColor*"></a>
+
+  <h3 id="Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitBackgroundColor" data-uid="Cosmos.Kernel.System.Sessions.ConsoleSession.ExplicitBackgroundColor">
+  ExplicitBackgroundColor
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The exact background colour a program set, by value, or null while the colours are the defaults.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected Color? ExplicitBackgroundColor { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">属性值</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.drawing.color">Color</a>?</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
   <a id="Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitForeground_" data-uid="Cosmos.Kernel.System.Sessions.ConsoleSession.ExplicitForeground*"></a>
 
   <h3 id="Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitForeground" data-uid="Cosmos.Kernel.System.Sessions.ConsoleSession.ExplicitForeground">
@@ -361,7 +393,7 @@ session, then <a class="xref" href="Cosmos.Kernel.System.Sessions.SessionManager
   
   </h3>
 
-  <div class="markdown level1 summary"><p>The text colour a program set, or null while the colours are the defaults.</p>
+  <div class="markdown level1 summary"><p>The text colour a program set, or null while the colours are the defaults. One of the sixteen console colours: the nearest one when the program set a colour outside them, which <a class="xref" href="Cosmos.Kernel.System.Sessions.ConsoleSession.html#Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitForegroundColor">ExplicitForegroundColor</a> holds.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -376,6 +408,38 @@ session, then <a class="xref" href="Cosmos.Kernel.System.Sessions.SessionManager
   <h4 class="section">属性值</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.consolecolor">ConsoleColor</a>?</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitForegroundColor_" data-uid="Cosmos.Kernel.System.Sessions.ConsoleSession.ExplicitForegroundColor*"></a>
+
+  <h3 id="Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitForegroundColor" data-uid="Cosmos.Kernel.System.Sessions.ConsoleSession.ExplicitForegroundColor">
+  ExplicitForegroundColor
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>The exact text colour a program set, by value, or null while the colours are the defaults.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected Color? ExplicitForegroundColor { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">属性值</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.drawing.color">Color</a>?</dt>
     <dd></dd>
   </dl>
 
@@ -716,7 +780,7 @@ allocates, once <span class="xref">Cosmos.Kernel.System.Sessions.ConsoleSession.
   
   </h3>
 
-  <div class="markdown level1 summary"><p>The colours changed; <a class="xref" href="Cosmos.Kernel.System.Sessions.ConsoleSession.html#Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitForeground">ExplicitForeground</a> and <a class="xref" href="Cosmos.Kernel.System.Sessions.ConsoleSession.html#Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitBackground">ExplicitBackground</a> hold them. Runs with interrupts masked.</p>
+  <div class="markdown level1 summary"><p>The colours changed; <a class="xref" href="Cosmos.Kernel.System.Sessions.ConsoleSession.html#Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitForeground">ExplicitForeground</a> and <a class="xref" href="Cosmos.Kernel.System.Sessions.ConsoleSession.html#Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitBackground">ExplicitBackground</a> hold them as console colours, <a class="xref" href="Cosmos.Kernel.System.Sessions.ConsoleSession.html#Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitForegroundColor">ExplicitForegroundColor</a> and <a class="xref" href="Cosmos.Kernel.System.Sessions.ConsoleSession.html#Cosmos_Kernel_System_Sessions_ConsoleSession_ExplicitBackgroundColor">ExplicitBackgroundColor</a> exactly. Runs with interrupts masked.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 

@@ -89,7 +89,7 @@
 
 <p><a id="console-sessions-and-telnet"></a></p>
 <h1 id="控制台会话与-telnet">控制台会话与 Telnet</h1>
-<p>本文将介绍 Cosmos Gen3 上的控制台会话：在本地显示设备上并排运行多个 shell，像 Linux 切换 tty 那样在它们之间切换，以及通过 Telnet 向远程终端提供 shell。</p>
+<p>本文将介绍 Cosmos Gen3 上的控制台会话：在本地显示设备上并排运行多个 shell，像 Linux 切换 tty 那样在它们之间切换，为它们的文字使用十六种控制台颜色之外的颜色，以及通过 Telnet 向远程终端提供 shell。</p>
 <p>控制台会话是 <code>System.Console</code> 可以绑定的一个控制台：一块屏幕，以及在它上面敲下的按键。<code>Console</code> 跟随调用线程。在某个会话上启动的线程读取该会话的按键并写入它的屏幕，因此同样的 <code>Console.ReadLine()</code> 和 <code>Console.WriteLine()</code> 代码无需修改就能在每个会话上运行，无论是本地会话还是远程会话。</p>
 <table>
 <thead>
@@ -174,6 +174,27 @@ SessionManager.Switch(2);   // show tty2
 </code></pre>
 <p>一旦存在第二个会话，键盘输入就会被路由：每个按键直接送往显示设备上的会话。从此以后，<code>KeyboardManager</code> 的读取成员（<code>KeyAvailable</code>、<code>TryReadKey</code>、<code>ReadKey</code>、<code>Peek</code>）也会像 <code>Console</code> 一样读取调用线程所在的会话。</p>
 <p>QEMU 在窗口中运行时，宿主机桌面可能会在客户机收到之前截获 Alt 加功能键的组合；尤其是 Alt+F4 可能会关闭窗口。使用 Alt 加方向键，或在 shell 命令中调用 <code>SessionManager.Switch</code>，可以避免这个问题。</p>
+<p><a id="console-colours"></a></p>
+<h2 id="控制台颜色">控制台颜色</h2>
+<p>会话把文字绘制在显示设备的画布上，而不是 VGA 文本模式中，因此它的颜色不限于 <code>ConsoleColor</code> 的十六种。<code>Console.ForegroundColor</code>、<code>Console.BackgroundColor</code> 和 <code>Console.ResetColor()</code> 的用法与在 .NET 的其他地方完全相同，<code>Cosmos.Kernel.System</code> 的 <code>ConsoleExtensions</code> 类还为 <code>Console</code> 添加了四个成员，它们接受并返回 <code>System.Drawing.Color</code>：</p>
+<pre><code class="lang-csharp">using System.Drawing;
+using Cosmos.Kernel.System;
+
+Console.SetBackgroundColor(Color.FromArgb(18, 18, 18));
+Console.SetForegroundColor(Color.FromArgb(212, 212, 212));
+Console.Clear();   // fills the screen with the background
+Console.WriteLine(&quot;Charcoal and soft white&quot;);
+
+Console.SetForegroundColor(Color.Orange);
+Console.WriteLine(&quot;A colour ConsoleColor does not have&quot;);
+
+Color text = Console.GetForegroundColor();
+Console.ResetColor();   // white on black again
+</code></pre>
+<p>这四个成员是扩展成员，因此需要 <code>using Cosmos.Kernel.System;</code> 本身：新内核自带的别名 <code>using Sys = Cosmos.Kernel.System;</code> 不会把它们引入作用域。</p>
+<p>这样调用之后，<code>Console.ForegroundColor</code> 和 <code>Console.BackgroundColor</code> 读到的仍然是十六种颜色之一，即最接近的那一种。因此，先保存颜色、之后再恢复的代码照常工作，恢复的是这个最接近的颜色，而不是精确的颜色。把这两个属性中的任何一个设为十六种之外的值会抛出 <code>ArgumentException</code>，与 .NET 一致。</p>
+<p><code>GetForegroundColor()</code> 和 <code>GetBackgroundColor()</code> 按值返回颜色。请通过 <code>ToArgb()</code> 进行比较，因为 <code>Color.Orange</code> 这样的具名颜色只与自身相等：在上面的调用之后，<code>Console.GetForegroundColor() == Color.Orange</code> 为 false。文字颜色的 alpha 通道同样起作用：<code>Color.FromArgb(67, 37, 21)</code> 是不透明的，而 <code>Color.FromArgb(0x432515)</code> 的 alpha 为 0，用它写出的文字不会被绘制。</p>
+<p>颜色属于会话，与 <code>Console</code> 的其余部分一样：线程修改的是自己所在会话的颜色，其他会话保持不变。</p>
 <p><a id="serving-a-shell-over-telnet"></a></p>
 <h2 id="通过-telnet-提供-shell">通过 Telnet 提供 shell</h2>
 <p>Telnet 服务器是一个独立的包：<a href="https://github.com/CosmosOS/Cosmos.Network.Telnet">Cosmos.Network.Telnet</a>。将它添加到你的内核中：</p>
@@ -201,7 +222,7 @@ server.Start();   // port 23 by default: new TelnetServer(shell, 2323) picks ano
 <ul>
 <li>它回显输入的内容并抑制 go-ahead，从而让客户端进入逐字符模式，因此行编辑器在远程也能正常工作：方向键、Home 和 End、Backspace 和 Delete。</li>
 <li>它请求窗口大小（NAWS），因此会话的 <code>Console.WindowWidth</code> 和 <code>WindowHeight</code> 就是客户端的窗口大小，并会在窗口调整大小时随之变化。</li>
-<li>输出以 VT100 序列发送：颜色、光标移动和 <code>Console.Clear()</code> 在客户端上的显示效果与在显示设备上一致。</li>
+<li>输出以 VT100 序列发送：颜色、光标移动和 <code>Console.Clear()</code> 在客户端上的显示效果与在显示设备上一致。十六种控制台颜色之外的颜色是例外：客户端显示十六种中最接近的那一种。</li>
 </ul>
 <p>在 QEMU 用户模式网络下，将宿主机的一个端口转发到客户机的 23 端口，然后从宿主机连接：</p>
 <pre><code>$ cosmos run --nic e1000e --hostfwd tcp::2323-:23
@@ -227,7 +248,7 @@ $ telnet localhost 2323
 <ul>
 <li>构造函数 <code>ConsoleSession(int cols, int rows)</code> 为会话提供屏幕，在被显示之前处于隐藏状态。重写 <code>Name</code>（会话在列表中显示的名称）和 <code>IsRemote</code>（返回 true）。</li>
 <li><code>EnqueueInput(KeyEvent)</code> 将终端发送的按键加入队列，并唤醒会话的读取者；可以从任何线程调用它。<code>Resize(cols, rows)</code> 跟随终端窗口的大小变化。</li>
-<li><code>On</code> 钩子报告每一个需要发送给终端的变化：<code>OnWritten</code> 对应每个字符，还有 <code>OnCleared</code>、<code>OnCursorMoved</code>、<code>OnCursorVisibilityChanged</code>、<code>OnColorsChanged</code>，可通过 <code>CursorLeft</code>、<code>CursorTop</code>、<code>ExplicitForeground</code> 和 <code>ExplicitBackground</code> 读取状态。它们在变化过程中运行，此时中断被屏蔽：记录发生了什么变化后立即返回，不要阻塞，也不要进行 I/O。<code>OnFlush</code> 和 <code>OnClosed</code> 在中断未屏蔽的情况下运行。</li>
+<li><code>On</code> 钩子报告每一个需要发送给终端的变化：<code>OnWritten</code> 对应每个字符，还有 <code>OnCleared</code>、<code>OnCursorMoved</code>、<code>OnCursorVisibilityChanged</code>、<code>OnColorsChanged</code>，可通过 <code>CursorLeft</code>、<code>CursorTop</code>、<code>ExplicitForeground</code> 和 <code>ExplicitBackground</code> 读取状态。这两个颜色始终是十六种控制台颜色之一，程序设置了十六种之外的颜色时则是最接近的那一种，因此可以用来索引一张包含十六个终端代码的表；<code>ExplicitForegroundColor</code> 和 <code>ExplicitBackgroundColor</code> 保存精确的颜色，供能够显示它们的终端使用。这些钩子在变化过程中运行，此时中断被屏蔽：记录发生了什么变化后立即返回，不要阻塞，也不要进行 I/O。<code>OnFlush</code> 和 <code>OnClosed</code> 在中断未屏蔽的情况下运行。</li>
 <li><code>SessionManager.TryRegister(session)</code> 将会话加入列表，然后 <code>SessionManager.Start(session, body)</code> 在它上面运行一个线程。</li>
 </ul>
 <p>内核的套接字不能安全地被两个线程同时使用，因此 Telnet 服务器在自己独有的一个线程上读写所有连接：它的钩子把数据追加到一个缓冲区，由该线程负责发送。</p>
@@ -270,6 +291,14 @@ $ telnet localhost 2323
 <td><code>SessionManager.Switch(id)</code></td>
 </tr>
 <tr>
+<td>设置十六种之外的控制台颜色</td>
+<td><code>Console.SetForegroundColor(color)</code>、<code>Console.SetBackgroundColor(color)</code></td>
+</tr>
+<tr>
+<td>读取精确的控制台颜色</td>
+<td><code>Console.GetForegroundColor()</code>、<code>Console.GetBackgroundColor()</code></td>
+</tr>
+<tr>
 <td>通过 Telnet 提供 shell</td>
 <td><code>new TelnetServer(shell)</code>、<code>server.Start()</code>、<code>server.Stop()</code></td>
 </tr>
@@ -291,7 +320,7 @@ $ telnet localhost 2323
 </tr>
 <tr>
 <td>读取光标位置和颜色</td>
-<td><code>CursorLeft</code>、<code>CursorTop</code>、<code>ExplicitForeground</code>、<code>ExplicitBackground</code></td>
+<td><code>CursorLeft</code>、<code>CursorTop</code>、<code>ExplicitForeground</code>、<code>ExplicitBackground</code>、<code>ExplicitForegroundColor</code>、<code>ExplicitBackgroundColor</code></td>
 </tr>
 <tr>
 <td>将远程会话加入列表并启动其线程</td>
