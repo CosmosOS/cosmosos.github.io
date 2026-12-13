@@ -524,6 +524,19 @@ using (StreamReader reader = new(&quot;/mnt/notes.txt&quot;))
 </code></pre>
 <!-- screenshot: console printing the two lines read back through StreamReader -->
 <p><img src="images/filesystem-streams.png" alt="Streams"></p>
+<h2 id="compressed-files">Compressed files</h2>
+<p>Data often travels compressed: a <code>.gz</code> file downloaded from a server, or the zlib stream inside a PNG image. The standard <code>System.IO.Compression</code> streams read it in your kernel with no Cosmos-specific call. <code>GZipStream</code> reads gzip, <code>ZLibStream</code> reads zlib and <code>DeflateStream</code> reads raw DEFLATE, the compressed data that gzip and zlib wrap in a header and a checksum.</p>
+<p>You wrap the stream that holds the compressed bytes, here a file, and read the decompressed bytes from the wrapper:</p>
+<pre><code class="lang-csharp">using System.IO.Compression;   // GZipStream, CompressionMode
+
+using FileStream file = File.OpenRead(&quot;/mnt/members.gz&quot;);
+using GZipStream gzip = new(file, CompressionMode.Decompress);
+using StreamReader reader = new(gzip);
+string text = reader.ReadToEnd();
+</code></pre>
+<p>A <code>.gz</code> file can hold several compressed parts back to back, which gzip calls members: <code>cat a.gz b.gz &gt; both.gz</code> makes one. <code>GZipStream</code> reads the members one after the other, as a single stream.</p>
+<p>Reading data that is not valid gzip, zlib or DEFLATE, or whose checksum does not match, throws <code>InvalidDataException</code>. A file that was cut short, as an interrupted download leaves it, throws nothing: the read ends where the data ends, and no checksum is checked.</p>
+<p>Only decompression is available, since Cosmos replaces the native zlib these streams call with a managed decoder and carries no encoder. Opening one of these streams to compress, with <code>CompressionMode.Compress</code>, a <code>CompressionLevel</code> or <code>ZLibCompressionOptions</code>, throws an <code>IOException</code>. Its message says that the compression routine could not be loaded, and its inner exception, a <code>PlatformNotSupportedException</code>, says that Cosmos does not compress. <code>BrotliStream</code> has nothing behind it in Cosmos, for reading or for writing.</p>
 <h2 id="current-directory-and-relative-paths">Current directory and relative paths</h2>
 <p>The kernel keeps a current directory, which starts at <code>/</code>, so relative paths and <code>Path.GetFullPath</code> behave as on any Unix system:</p>
 <pre><code class="lang-csharp">Directory.CreateDirectory(&quot;/mnt/work&quot;);
@@ -650,6 +663,10 @@ IBlockDevice                           (the kit's AHCI, NVMe, virtio-blk and USB
 <tr>
 <td>Work with files</td>
 <td><code>File</code>, <code>Directory</code>, <code>FileStream</code>, <code>StreamReader</code>, <code>StreamWriter</code></td>
+</tr>
+<tr>
+<td>Read a compressed file</td>
+<td><code>GZipStream</code>, <code>ZLibStream</code>, <code>DeflateStream</code> with <code>CompressionMode.Decompress</code></td>
 </tr>
 </tbody>
 </table>

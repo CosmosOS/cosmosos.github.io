@@ -542,6 +542,20 @@ using (StreamReader reader = new(&quot;/mnt/notes.txt&quot;))
 </code></pre>
 <!-- screenshot: console affichant les deux lignes relues par StreamReader -->
 <p><img src="images/filesystem-streams.png" alt="Flux"></p>
+<p><a id="compressed-files"></a></p>
+<h2 id="fichiers-compressés">Fichiers compressés</h2>
+<p>Les données circulent souvent compressées : un fichier <code>.gz</code> téléchargé depuis un serveur, ou le flux zlib d'une image PNG. Les flux standard de <code>System.IO.Compression</code> les lisent dans votre kernel, sans appel propre à Cosmos. <code>GZipStream</code> lit le gzip, <code>ZLibStream</code> le zlib et <code>DeflateStream</code> le DEFLATE brut, c'est-à-dire les données compressées que gzip et zlib entourent d'un en-tête et d'une somme de contrôle.</p>
+<p>Vous enveloppez le flux qui contient les octets compressés, ici un fichier, et vous lisez les octets décompressés depuis cette enveloppe :</p>
+<pre><code class="lang-csharp">using System.IO.Compression;   // GZipStream, CompressionMode
+
+using FileStream file = File.OpenRead(&quot;/mnt/members.gz&quot;);
+using GZipStream gzip = new(file, CompressionMode.Decompress);
+using StreamReader reader = new(gzip);
+string text = reader.ReadToEnd();
+</code></pre>
+<p>Un fichier <code>.gz</code> peut contenir plusieurs parties compressées mises bout à bout, que gzip appelle des membres : <code>cat a.gz b.gz &gt; both.gz</code> en produit un. <code>GZipStream</code> lit ces membres l'un après l'autre, comme un seul flux.</p>
+<p>Lire des données qui ne sont pas du gzip, du zlib ou du DEFLATE valide, ou dont la somme de contrôle ne correspond pas, lève une <code>InvalidDataException</code>. Un fichier coupé avant la fin, comme le laisse un téléchargement interrompu, ne lève rien : la lecture s'arrête là où les données s'arrêtent, et aucune somme de contrôle n'est vérifiée.</p>
+<p>Seule la décompression est disponible. Cosmos remplace en effet le zlib natif qu'appellent ces flux par un décodeur managé, et n'embarque aucun encodeur. Si vous ouvrez l'un de ces flux pour compresser, avec <code>CompressionMode.Compress</code>, un <code>CompressionLevel</code> ou <code>ZLibCompressionOptions</code>, il lève une <code>IOException</code>. Son message indique que la routine de compression n'a pas pu être chargée, et son exception interne, une <code>PlatformNotSupportedException</code>, indique que Cosmos ne compresse pas. <code>BrotliStream</code> ne repose sur rien dans Cosmos, ni en lecture ni en écriture.</p>
 <p><a id="current-directory-and-relative-paths"></a></p>
 <h2 id="répertoire-courant-et-chemins-relatifs">Répertoire courant et chemins relatifs</h2>
 <p>Le noyau tient un répertoire courant, qui commence à <code>/</code>, si bien que les chemins relatifs et <code>Path.GetFullPath</code> se comportent comme sur n'importe quel système Unix :</p>
@@ -673,6 +687,10 @@ IBlockDevice                           (the kit's AHCI, NVMe, virtio-blk and USB
 <tr>
 <td>Manipuler des fichiers</td>
 <td><code>File</code>, <code>Directory</code>, <code>FileStream</code>, <code>StreamReader</code>, <code>StreamWriter</code></td>
+</tr>
+<tr>
+<td>Lire un fichier compressé</td>
+<td><code>GZipStream</code>, <code>ZLibStream</code>, <code>DeflateStream</code> avec <code>CompressionMode.Decompress</code></td>
 </tr>
 </tbody>
 </table>

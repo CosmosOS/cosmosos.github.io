@@ -542,6 +542,20 @@ using (StreamReader reader = new(&quot;/mnt/notes.txt&quot;))
 </code></pre>
 <!-- screenshot: 控制台打印通过 StreamReader 读回的两行 -->
 <p><img src="images/filesystem-streams.png" alt="流"></p>
+<p><a id="compressed-files"></a></p>
+<h2 id="压缩文件">压缩文件</h2>
+<p>数据常常以压缩形式传递：从服务器下载的 <code>.gz</code> 文件，或 PNG 图像中的 zlib 流。标准的 <code>System.IO.Compression</code> 流可以在你的内核中读取它们，不需要任何 Cosmos 专用的调用。<code>GZipStream</code> 读取 gzip，<code>ZLibStream</code> 读取 zlib，<code>DeflateStream</code> 读取原始 DEFLATE，也就是 gzip 和 zlib 用头部和校验和包裹起来的压缩数据。</p>
+<p>用解压流包装保存压缩字节的流（这里是一个文件），然后从这个包装流读取解压后的字节：</p>
+<pre><code class="lang-csharp">using System.IO.Compression;   // GZipStream, CompressionMode
+
+using FileStream file = File.OpenRead(&quot;/mnt/members.gz&quot;);
+using GZipStream gzip = new(file, CompressionMode.Decompress);
+using StreamReader reader = new(gzip);
+string text = reader.ReadToEnd();
+</code></pre>
+<p>一个 <code>.gz</code> 文件可以把多个压缩部分首尾相接地放在一起，gzip 把它们叫作成员：<code>cat a.gz b.gz &gt; both.gz</code> 就会生成这样的文件。<code>GZipStream</code> 会依次读取这些成员，作为一个流读出。</p>
+<p>读取不是有效 gzip、zlib 或 DEFLATE 的数据，或者校验和不匹配的数据，会抛出 <code>InvalidDataException</code>。被截断的文件，例如下载中断后留下的文件，不会抛出异常：读取在数据结束处停止，也不会检查任何校验和。</p>
+<p>目前只支持解压缩，因为 Cosmos 用一个托管的解码器替换了这些流调用的原生 zlib，而且没有附带编码器。以压缩方式打开这些流（传入 <code>CompressionMode.Compress</code>、<code>CompressionLevel</code> 或 <code>ZLibCompressionOptions</code>）会抛出 <code>IOException</code>。它的消息说压缩例程无法加载，它的内部异常是 <code>PlatformNotSupportedException</code>，说明 Cosmos 不支持压缩。<code>BrotliStream</code> 在 Cosmos 中没有任何实现，读取和写入都不行。</p>
 <p><a id="current-directory-and-relative-paths"></a></p>
 <h2 id="当前目录与相对路径">当前目录与相对路径</h2>
 <p>内核维护一个当前目录，它的初始值为 <code>/</code>，因此相对路径和 <code>Path.GetFullPath</code> 的行为与在任何 Unix 系统上一样：</p>
@@ -673,6 +687,10 @@ IBlockDevice                           (the kit's AHCI, NVMe, virtio-blk and USB
 <tr>
 <td>操作文件</td>
 <td><code>File</code>、<code>Directory</code>、<code>FileStream</code>、<code>StreamReader</code>、<code>StreamWriter</code></td>
+</tr>
+<tr>
+<td>读取压缩文件</td>
+<td><code>GZipStream</code>、<code>ZLibStream</code>、<code>DeflateStream</code>，配合 <code>CompressionMode.Decompress</code></td>
 </tr>
 </tbody>
 </table>
