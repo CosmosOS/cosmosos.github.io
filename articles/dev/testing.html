@@ -119,6 +119,7 @@ dotnet test tests/Cosmos.Kernel.Tests.System      # the kernel library tests
 <li><code>LoadPlugs_ShouldIgnoreClassesWithoutPlugAttribute</code></li>
 <li><code>LoadPlugs_ShouldHandleOptionalPlugs</code></li>
 <li><code>FindPluggedAssemblies_ShouldReturnMatchingAssemblies</code></li>
+<li><code>FindPluggedAssembliesWithPlugs_ListsThePlugAssembliesOfEachTarget</code></li>
 </ul>
 </li>
 <li><strong>Cosmos.Tests.SourceGenerators</strong>: Runs <code>CosmosEntryPointGenerator</code> and <code>DriverManifestGenerator</code> on in-memory compilations and checks the generated entry point, the driver manifest and the <code>COSMOSGEN</code> diagnostics exactly; <code>FeatureParityTests</code> keeps <code>DriverFeature</code>, <code>KernelFeatures</code> and the test stubs in step, <code>ReferencedDriverTests</code> covers drivers from referenced assemblies, public and under an <code>InternalsVisibleTo</code> grant, <code>VisualBasicTests</code> checks the Visual Basic files a Visual Basic kernel gets, and <code>CachingTests</code> checks that adding a driver leaves the entry point cached.</li>
