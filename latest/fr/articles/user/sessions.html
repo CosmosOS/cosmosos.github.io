@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.102/docs/fr/articles/user/sessions.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/fr/articles/user/sessions.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -89,7 +89,7 @@
 
 <p><a id="console-sessions-and-telnet"></a></p>
 <h1 id="sessions-de-console-et-telnet">Sessions de console et Telnet</h1>
-<p>Dans cet article, nous verrons les sessions de console sur Cosmos Gen3 : exécuter plusieurs shells côte à côte sur l'écran local, passer de l'un à l'autre comme Linux passe d'un tty à l'autre, et servir un shell à des terminaux distants par Telnet.</p>
+<p>Dans cet article, nous verrons les sessions de console sur Cosmos Gen3 : exécuter plusieurs shells côte à côte sur l'écran local, passer de l'un à l'autre comme Linux passe d'un tty à l'autre, colorer leur texte au-delà des seize couleurs de console, et servir un shell à des terminaux distants par Telnet.</p>
 <p>Une session de console est une console à laquelle <code>System.Console</code> peut être liée : un écran, et les touches qui y sont tapées. <code>Console</code> suit le thread appelant. Un thread démarré sur une session lit les touches de cette session et écrit sur son écran, si bien que le même code <code>Console.ReadLine()</code> et <code>Console.WriteLine()</code> s'exécute sans modification sur chaque session, locale ou distante.</p>
 <table>
 <thead>
@@ -174,6 +174,27 @@ SessionManager.Switch(2);   // show tty2
 </code></pre>
 <p>Dès qu'une deuxième session existe, le clavier est aiguillé : chaque touche va directement à la session à l'écran. À partir de là, les membres de lecture de <code>KeyboardManager</code> (<code>KeyAvailable</code>, <code>TryReadKey</code>, <code>ReadKey</code>, <code>Peek</code>) lisent eux aussi la session du thread appelant, comme <code>Console</code>.</p>
 <p>Quand QEMU s'exécute dans une fenêtre, le bureau de l'hôte peut intercepter Alt avec une touche de fonction avant que l'invité ne la voie ; Alt+F4 en particulier peut fermer la fenêtre. Alt avec les flèches, ou <code>SessionManager.Switch</code> depuis une commande du shell, évitent ce problème.</p>
+<p><a id="console-colours"></a></p>
+<h2 id="couleurs-de-la-console">Couleurs de la console</h2>
+<p>Une session dessine son texte sur le canvas de l'écran, pas en mode texte VGA : ses couleurs ne se limitent donc pas aux seize de <code>ConsoleColor</code>. <code>Console.ForegroundColor</code>, <code>Console.BackgroundColor</code> et <code>Console.ResetColor()</code> fonctionnent comme partout ailleurs en .NET, et la classe <code>ConsoleExtensions</code> de <code>Cosmos.Kernel.System</code> ajoute à <code>Console</code> quatre membres qui prennent et renvoient un <code>System.Drawing.Color</code> :</p>
+<pre><code class="lang-csharp">using System.Drawing;
+using Cosmos.Kernel.System;
+
+Console.SetBackgroundColor(Color.FromArgb(18, 18, 18));
+Console.SetForegroundColor(Color.FromArgb(212, 212, 212));
+Console.Clear();   // fills the screen with the background
+Console.WriteLine(&quot;Charcoal and soft white&quot;);
+
+Console.SetForegroundColor(Color.Orange);
+Console.WriteLine(&quot;A colour ConsoleColor does not have&quot;);
+
+Color text = Console.GetForegroundColor();
+Console.ResetColor();   // white on black again
+</code></pre>
+<p>Ces quatre membres sont des membres d'extension : il leur faut <code>using Cosmos.Kernel.System;</code> lui-même, car l'alias <code>using Sys = Cosmos.Kernel.System;</code> qu'un nouveau noyau contient au départ ne les rend pas visibles.</p>
+<p>Après un tel appel, <code>Console.ForegroundColor</code> et <code>Console.BackgroundColor</code> lisent toujours l'une des seize couleurs, la plus proche. Le code qui sauvegarde une couleur puis la remet continue donc de fonctionner, et rétablit cette couleur la plus proche plutôt que la couleur exacte. Affecter à l'une de ces deux propriétés une valeur hors des seize lève <code>ArgumentException</code>, comme en .NET.</p>
+<p><code>GetForegroundColor()</code> et <code>GetBackgroundColor()</code> renvoient la couleur par valeur. Comparez-la avec <code>ToArgb()</code>, car une couleur nommée comme <code>Color.Orange</code> n'est égale qu'à elle-même : <code>Console.GetForegroundColor() == Color.Orange</code> est faux après l'appel ci-dessus. L'alpha d'une couleur de texte compte aussi : <code>Color.FromArgb(67, 37, 21)</code> est opaque, alors que <code>Color.FromArgb(0x432515)</code> a un alpha de 0 et le texte de cette couleur n'est pas dessiné.</p>
+<p>Les couleurs appartiennent à la session, comme le reste de <code>Console</code> : un thread change les couleurs de sa propre session et laisse celles des autres telles quelles.</p>
 <p><a id="serving-a-shell-over-telnet"></a></p>
 <h2 id="servir-un-shell-par-telnet">Servir un shell par Telnet</h2>
 <p>Le serveur Telnet est un package à part entière, <a href="https://github.com/CosmosOS/Cosmos.Network.Telnet">Cosmos.Network.Telnet</a>. Ajoutez-le à votre noyau :</p>
@@ -201,7 +222,7 @@ server.Start();   // port 23 by default: new TelnetServer(shell, 2323) picks ano
 <ul>
 <li>Il renvoie en écho ce qui est tapé et supprime le go-ahead, ce qui place le client en mode caractère par caractère, si bien que l'éditeur de ligne fonctionne à distance : flèches, Début et Fin, Retour arrière et Suppr.</li>
 <li>Il demande la taille de la fenêtre (NAWS), si bien que <code>Console.WindowWidth</code> et <code>WindowHeight</code> de la session sont ceux du client, et suivent ses changements quand la fenêtre est redimensionnée.</li>
-<li>La sortie est envoyée sous forme de séquences VT100 : les couleurs, les déplacements du curseur et <code>Console.Clear()</code> s'affichent sur le client comme sur l'écran.</li>
+<li>La sortie est envoyée sous forme de séquences VT100 : les couleurs, les déplacements du curseur et <code>Console.Clear()</code> s'affichent sur le client comme sur l'écran. Une couleur hors des seize couleurs de console fait exception : le client affiche la plus proche des seize.</li>
 </ul>
 <p>Avec le réseau utilisateur de QEMU, redirigez un port de l'hôte vers le port 23 de l'invité, puis connectez-vous depuis l'hôte :</p>
 <pre><code>$ cosmos run --nic e1000e --hostfwd tcp::2323-:23
@@ -227,7 +248,7 @@ $ telnet localhost 2323
 <ul>
 <li>Le constructeur <code>ConsoleSession(int cols, int rows)</code> donne à la session son écran, masqué jusqu'à ce qu'il soit affiché. Redéfinissez <code>Name</code>, le nom sous lequel elle est listée, et <code>IsRemote</code>, qui doit valoir true.</li>
 <li><code>EnqueueInput(KeyEvent)</code> met en file une touche envoyée par le terminal et réveille le lecteur de la session ; elle peut être appelée depuis n'importe quel thread. <code>Resize(cols, rows)</code> suit la fenêtre du terminal.</li>
-<li>Les hooks <code>On</code> signalent chaque changement à envoyer au terminal : <code>OnWritten</code> pour chaque caractère, <code>OnCleared</code>, <code>OnCursorMoved</code>, <code>OnCursorVisibilityChanged</code>, <code>OnColorsChanged</code>, avec <code>CursorLeft</code>, <code>CursorTop</code>, <code>ExplicitForeground</code> et <code>ExplicitBackground</code> pour en lire l'état. Ils s'exécutent au sein du changement, interruptions masquées : enregistrez ce qui a changé et retournez, sans bloquer ni faire d'E/S. <code>OnFlush</code> et <code>OnClosed</code> s'exécutent sans masquage.</li>
+<li>Les hooks <code>On</code> signalent chaque changement à envoyer au terminal : <code>OnWritten</code> pour chaque caractère, <code>OnCleared</code>, <code>OnCursorMoved</code>, <code>OnCursorVisibilityChanged</code>, <code>OnColorsChanged</code>, avec <code>CursorLeft</code>, <code>CursorTop</code>, <code>ExplicitForeground</code> et <code>ExplicitBackground</code> pour en lire l'état. Ces deux couleurs font toujours partie des seize couleurs de console, les plus proches quand un programme a choisi une couleur hors de celles-ci, et peuvent donc indexer une table de seize codes de terminal ; <code>ExplicitForegroundColor</code> et <code>ExplicitBackgroundColor</code> contiennent les couleurs exactes, pour un terminal capable de les afficher. Les hooks s'exécutent au sein du changement, interruptions masquées : enregistrez ce qui a changé et retournez, sans bloquer ni faire d'E/S. <code>OnFlush</code> et <code>OnClosed</code> s'exécutent sans masquage.</li>
 <li><code>SessionManager.TryRegister(session)</code> inscrit la session dans la liste, puis <code>SessionManager.Start(session, body)</code> exécute un thread dessus.</li>
 </ul>
 <p>Les sockets du noyau ne peuvent pas être utilisés sans risque par deux threads à la fois, si bien que le serveur Telnet lit et écrit toutes ses connexions sur un seul thread qui lui est propre : ses hooks ajoutent leurs données à un tampon que ce thread envoie.</p>
@@ -270,6 +291,14 @@ $ telnet localhost 2323
 <td><code>SessionManager.Switch(id)</code></td>
 </tr>
 <tr>
+<td>Choisir une couleur de console hors des seize</td>
+<td><code>Console.SetForegroundColor(color)</code>, <code>Console.SetBackgroundColor(color)</code></td>
+</tr>
+<tr>
+<td>Lire les couleurs exactes de la console</td>
+<td><code>Console.GetForegroundColor()</code>, <code>Console.GetBackgroundColor()</code></td>
+</tr>
+<tr>
 <td>Servir un shell par Telnet</td>
 <td><code>new TelnetServer(shell)</code>, <code>server.Start()</code>, <code>server.Stop()</code></td>
 </tr>
@@ -291,7 +320,7 @@ $ telnet localhost 2323
 </tr>
 <tr>
 <td>Lire la position du curseur et les couleurs</td>
-<td><code>CursorLeft</code>, <code>CursorTop</code>, <code>ExplicitForeground</code>, <code>ExplicitBackground</code></td>
+<td><code>CursorLeft</code>, <code>CursorTop</code>, <code>ExplicitForeground</code>, <code>ExplicitBackground</code>, <code>ExplicitForegroundColor</code>, <code>ExplicitBackgroundColor</code></td>
 </tr>
 <tr>
 <td>Inscrire une session distante dans la liste et démarrer son thread</td>
@@ -303,7 +332,7 @@ $ telnet localhost 2323
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.102/docs/fr/articles/user/sessions.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/fr/articles/user/sessions.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
