@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -85,13 +85,13 @@
         </div>
 
         <article data-uid="">
-<h1 id="buses-and-enumeration">Buses and enumeration</h1>
+<h1 id="buses-and-enumeration" data-audio="2430bdfe04372790">Buses and enumeration</h1>
 
-<p>A bus connects devices to the processor, and enumeration is how software finds out what is on it. PCI and USB can be enumerated because every device answers at a predictable place with a standard description of itself: software reads the vendor id at each PCI address, where an empty slot reads as all ones (<a href="pci.html">PCI</a>), and asks each new <a href="usb.html">USB</a> device for its descriptors.</p>
-<p>Other devices offer no such place to ask. A PC's <a href="ps2.html">PS/2</a> controller sits at fixed I/O ports, an ARM machine's devices at fixed memory addresses, and the PCI host bridge that every PCI scan starts from is one of them. Reading an address where nothing answers can fault, and a device that answers has no standard way to say what it is, so these platform devices must be described to the kernel. On PCs and ARM servers the firmware's ACPI tables describe them. On many ARM boards a device tree does: a structure the bootloader hands over, whose nodes list each device's registers, interrupts and compatible strings, the names of the programming models it follows. A machine with a fixed layout, such as QEMU's virt machine, can also be described by a table in the kernel.</p>
-<p>The two kinds combine into a tree. The description yields the roots, and the driver of a root that is a bus controller enumerates its bus and publishes what it finds as children for other drivers to bind: a PCI host yields PCI functions, one of which may be a USB controller that yields USB devices.</p>
-<p>The trap is that nothing confirms a description. A device it leaves out is invisible, and one it lists that is absent leaves a driver probing empty addresses.</p>
-<p>In the driver kit, the platform nodes are published at boot by the machine description: on x64 a fixed PC layout of the 8042 controller (<code>pnp0303</code>) and the PCI host (<code>pci-host-legacy</code>), on ARM64 the PCI host from ACPI or the device tree and each occupied <code>virtio,mmio</code> slot from the device tree or the virt machine's fixed layout (<a href="../drivers.html#platform-nodes">Platform nodes</a>). Drivers match them with <code>PlatformMatch.Compatible</code>, and a bus driver adds children with <code>binding.PublishChild</code>, so each node's <code>Parent</code> and <code>Children</code> form the tree (<a href="../drivers.html#publishing-child-nodes">Publishing child nodes</a>, <a href="../drivers.html#buses">Buses</a>).</p>
+<p data-audio="2ea3d581951f0076">A bus connects devices to the processor, and enumeration is how software finds out what is on it. PCI and USB can be enumerated because every device answers at a predictable place with a standard description of itself: software reads the vendor id at each PCI address, where an empty slot reads as all ones (<a href="pci.html">PCI</a>), and asks each new <a href="usb.html">USB</a> device for its descriptors.</p>
+<p data-audio="232549e8169415f1">Other devices offer no such place to ask. A PC's <a href="ps2.html">PS/2</a> controller sits at fixed I/O ports, an ARM machine's devices at fixed memory addresses, and the PCI host bridge that every PCI scan starts from is one of them. Reading an address where nothing answers can fault, and a device that answers has no standard way to say what it is, so these platform devices must be described to the kernel. On PCs and ARM servers the firmware's ACPI tables describe them. On many ARM boards a device tree does: a structure the bootloader hands over, whose nodes list each device's registers, interrupts and compatible strings, the names of the programming models it follows. A machine with a fixed layout, such as QEMU's virt machine, can also be described by a table in the kernel.</p>
+<p data-audio="60fe9cec018dcb99">The two kinds combine into a tree. The description yields the roots, and the driver of a root that is a bus controller enumerates its bus and publishes what it finds as children for other drivers to bind: a PCI host yields PCI functions, one of which may be a USB controller that yields USB devices.</p>
+<p data-audio="c8e796438c19aedb">The trap is that nothing confirms a description. A device it leaves out is invisible, and one it lists that is absent leaves a driver probing empty addresses.</p>
+<p data-audio="7e6bea22ed1255ce">In the driver kit, the platform nodes are published at boot by the machine description: on x64 a fixed PC layout of the 8042 controller (<code>pnp0303</code>) and the PCI host (<code>pci-host-legacy</code>), on ARM64 the PCI host from ACPI or the device tree and each occupied <code>virtio,mmio</code> slot from the device tree or the virt machine's fixed layout (<a href="../drivers.html#platform-nodes">Platform nodes</a>). Drivers match them with <code>PlatformMatch.Compatible</code>, and a bus driver adds children with <code>binding.PublishChild</code>, so each node's <code>Parent</code> and <code>Children</code> form the tree (<a href="../drivers.html#publishing-child-nodes">Publishing child nodes</a>, <a href="../drivers.html#buses">Buses</a>).</p>
 
 </article>
 
@@ -103,9 +103,6 @@
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -85,11 +85,11 @@
         </div>
 
         <article data-uid="">
-<h1 id="debugging-with-vs-code-and-qemu">Debugging with VS Code and QEMU</h1>
+<h1 id="debugging-with-vs-code-and-qemu" data-audio="40439e31a3bb109f">Debugging with VS Code and QEMU</h1>
 
-<p>Kernel debugging uses remote GDB: QEMU exposes a GDB server on <code>localhost:1234</code>, VS Code connects to it with <code>cppdbg</code>, and breakpoints are set directly in the editor. The <code>cosmos new</code> template ships the required <code>.vscode/launch.json</code> and <code>.vscode/tasks.json</code> preconfigured.</p>
+<p data-audio="fec2565f4328d787">Kernel debugging uses remote GDB: QEMU exposes a GDB server on <code>localhost:1234</code>, VS Code connects to it with <code>cppdbg</code>, and breakpoints are set directly in the editor. The <code>cosmos new</code> template ships the required <code>.vscode/launch.json</code> and <code>.vscode/tasks.json</code> preconfigured.</p>
 <hr>
-<h2 id="prerequisites">Prerequisites</h2>
+<h2 id="prerequisites" data-audio="ff1ec4dc562d9ee7">Prerequisites</h2>
 <table>
 <thead>
 <tr>
@@ -121,21 +121,21 @@
 </tr>
 </tbody>
 </table>
-<p><code>cosmos check</code> verifies the toolchain. On Debian/Ubuntu, <code>apt install gdb gdb-multiarch</code> covers both debuggers.</p>
+<p data-audio="d15659f7ee43c2c2"><code>cosmos check</code> verifies the toolchain. On Debian/Ubuntu, <code>apt install gdb gdb-multiarch</code> covers both debuggers.</p>
 <hr>
-<h2 id="debugging-a-kernel-created-with-cosmos-new">Debugging a kernel created with <code>cosmos new</code></h2>
+<h2 id="debugging-a-kernel-created-with-cosmos-new" data-audio="42afbe6dfe00b76b">Debugging a kernel created with <code>cosmos new</code></h2>
 <ol>
-<li>Open the kernel folder in VS Code.</li>
-<li>Set breakpoints in your kernel source.</li>
-<li>Open the <strong>Run and Debug</strong> view and select <strong>Debug x64 Kernel</strong> (or <strong>Debug ARM64 Kernel</strong>).</li>
-<li>Press F5. The pre-launch task builds the kernel, starts QEMU with <code>-s -S</code> (GDB server, frozen at startup), and the debugger attaches. Execution stops at your breakpoints.</li>
+<li data-audio="8440b30ac9e68b1e">Open the kernel folder in VS Code.</li>
+<li data-audio="dc8ff11003c568ca">Set breakpoints in your kernel source.</li>
+<li data-audio="d57821bda6ef59e7">Open the <strong>Run and Debug</strong> view and select <strong>Debug x64 Kernel</strong> (or <strong>Debug ARM64 Kernel</strong>).</li>
+<li data-audio="582bc712b9f43435">Press F5. The pre-launch task builds the kernel, starts QEMU with <code>-s -S</code> (GDB server, frozen at startup), and the debugger attaches. Execution stops at your breakpoints.</li>
 </ol>
 <hr>
-<h2 id="serial-log">Serial log</h2>
-<p>Every kernel boot phase logs to the serial port (COM1 on x64, PL011 on ARM64), which <code>cosmos run</code> connects to your terminal. When a kernel does not come up, or crashes before the debugger is useful, the serial log is the first thing to read; see <a href="startup.html">Kernel Startup</a> for a phase-by-phase walkthrough and how to symbolicate crash addresses.</p>
+<h2 id="serial-log" data-audio="750fe775ed713be5">Serial log</h2>
+<p data-audio="d7e0458bb670a9b3">Every kernel boot phase logs to the serial port (COM1 on x64, PL011 on ARM64), which <code>cosmos run</code> connects to your terminal. When a kernel does not come up, or crashes before the debugger is useful, the serial log is the first thing to read; see <a href="startup.html">Kernel Startup</a> for a phase-by-phase walkthrough and how to symbolicate crash addresses.</p>
 <hr>
-<h2 id="writing-to-the-serial-log">Writing to the serial log</h2>
-<p><code>Log</code> puts your own output on that same stream. It is the counterpart to <code>Console.WriteLine</code>, and the difference matters in exactly the cases you reach for a log: <code>Console</code> draws onto the framebuffer canvas, so it needs graphics to be up, it repaints the screen on every write, and it allocates. <code>Log</code> writes straight to the serial port, synchronously, without allocating for strings and numbers, and works from the first line of <code>BeforeRun</code> onward, before there is a console to write to and after a crash has taken the framebuffer with it.</p>
+<h2 id="writing-to-the-serial-log" data-audio="d3cecc9f83f9ecfc">Writing to the serial log</h2>
+<p data-audio="cf7863d158749631"><code>Log</code> puts your own output on that same stream. It is the counterpart to <code>Console.WriteLine</code>, and the difference matters in exactly the cases you reach for a log: <code>Console</code> draws onto the framebuffer canvas, so it needs graphics to be up, it repaints the screen on every write, and it allocates. <code>Log</code> writes straight to the serial port, synchronously, without allocating for strings and numbers, and works from the first line of <code>BeforeRun</code> onward, before there is a console to write to and after a crash has taken the framebuffer with it.</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.System.Diagnostics;
 using Cosmos.Kernel.System.Storage;
 
@@ -145,7 +145,7 @@ Log.WriteString(&quot; device(s), &quot;);
 Log.WriteNumber(StorageManager.Partitions.Count);
 Log.WriteString(&quot; partition(s)\n&quot;);
 </code></pre>
-<p>There is no <code>WriteLine</code>: append <code>&quot;\n&quot;</code> yourself, which is what the kernel does throughout.</p>
+<p data-audio="0a9bb8a0bd89192d">There is no <code>WriteLine</code>: append <code>&quot;\n&quot;</code> yourself, which is what the kernel does throughout.</p>
 <table>
 <thead>
 <tr>
@@ -180,14 +180,14 @@ Log.WriteString(&quot; partition(s)\n&quot;);
 </tr>
 </tbody>
 </table>
-<p>Reach for <code>WriteString</code> and <code>WriteNumber</code> over <code>Write</code> on any path that runs often or runs early. The argument list of <code>Write</code> is built on the stack and costs nothing, but a number or a <code>bool</code> passed to it is boxed first, and that box is a heap allocation the typed overloads do not make.</p>
-<p>The serial port itself is behind the <code>CosmosEnableUART</code> feature switch. With it off the calls still return normally, but nothing reaches the serial stream, so a kernel that turns the switch off should not rely on <code>Log</code> for anything it needs to read back.</p>
+<p data-audio="e0eada3509e421f1">Reach for <code>WriteString</code> and <code>WriteNumber</code> over <code>Write</code> on any path that runs often or runs early. The argument list of <code>Write</code> is built on the stack and costs nothing, but a number or a <code>bool</code> passed to it is boxed first, and that box is a heap allocation the typed overloads do not make.</p>
+<p data-audio="4ad0c585ebb132aa">The serial port itself is behind the <code>CosmosEnableUART</code> feature switch. With it off the calls still return normally, but nothing reaches the serial stream, so a kernel that turns the switch off should not rely on <code>Log</code> for anything it needs to read back.</p>
 <hr>
-<h2 id="known-limitations">Known limitations</h2>
+<h2 id="known-limitations" data-audio="b9678f1c397b4a4d">Known limitations</h2>
 <ul>
-<li>Source-link and variable-inspection bugs exist in the VS Code debugging experience (see the <a href="../../roadmap.html">roadmap</a>); stepping and breakpoints work, but inspecting some locals can show wrong or missing values.</li>
-<li>Debugging assumes QEMU. VMware, VirtualBox and Hyper-V are untested targets.</li>
-<li>ARM64 debugging under TCG emulation is slow; expect multi-second pauses on step operations on large kernels.</li>
+<li data-audio="8dbd2d3f0192759d">Source-link and variable-inspection bugs exist in the VS Code debugging experience (see the <a href="../../roadmap.html">roadmap</a>); stepping and breakpoints work, but inspecting some locals can show wrong or missing values.</li>
+<li data-audio="c96e419eb7ee4b14">Debugging assumes QEMU. VMware, VirtualBox and Hyper-V are untested targets.</li>
+<li data-audio="c5e2cf4d36412b88">ARM64 debugging under TCG emulation is slow; expect multi-second pauses on step operations on large kernels.</li>
 </ul>
 
 </article>
@@ -200,9 +200,6 @@ Log.WriteString(&quot; partition(s)\n&quot;);
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

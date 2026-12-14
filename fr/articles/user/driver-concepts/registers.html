@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,11 +88,11 @@
 
 
 <p><a id="mmio-memory-mapped-io-and-port-io"></a></p>
-<h1 id="mmio-es-mappées-en-mémoire-et-es-de-port">MMIO (E/S mappées en mémoire) et E/S de port</h1>
-<p>Un périphérique expose son interface de contrôle sous forme de registres, de petits emplacements que le pilote lit pour connaître l'état du périphérique et dans lesquels il écrit pour lui donner des ordres. Avec les E/S mappées en mémoire (MMIO), le périphérique répond à une plage d'<a href="physical-addresses.html">adresses physiques</a>, et les lectures et écritures mémoire ordinaires l'atteignent une fois la plage mappée. Le x86 possède en outre un espace de ports distinct de 65 536 adresses, accessible uniquement par les instructions <code>in</code> et <code>out</code>, 32 bits au plus à la fois ; des périphériques plus anciens comme le <a href="ps2.html">contrôleur PS/2</a> s'y trouvent encore. ARM64 n'a pas d'espace de ports.</p>
-<p>Les registres ne sont pas de la mémoire. Une lecture peut avoir un effet de bord, comme effacer la cause d'une interruption ou retirer un octet d'une FIFO, et une écriture peut lancer une commande, si bien qu'écrire deux fois une valeur peut exécuter la commande deux fois. Chaque accès doit avoir lieu exactement une fois, dans l'ordre du programme, à la largeur que documente le périphérique : un registre de 32 bits lu comme quatre octets donne quatre accès différents, et beaucoup de périphériques se comportent mal face à une mauvaise largeur ou à un accès non aligné sur sa largeur.</p>
-<p>Le mappage décide de la façon dont le CPU met les adresses en cache, page par page. Les registres demandent de la mémoire de périphérique non mise en cache, où chaque accès atteint le périphérique dans l'ordre et où rien n'est lu de manière spéculative. Un framebuffer est de la mémoire ordinaire située sur le périphérique, dans laquelle dessiner sans cache est lent ; il est donc mappé en write-combining : les écritures sont regroupées en rafales et renoncent à leur ordre. La mémoire normale, mise en cache, convient à la RAM qu'un périphérique cohérent partage avec le CPU. Un registre mis en cache échoue silencieusement : il renvoie des valeurs périmées et retient les écritures dans le cache.</p>
-<p>Dans le kit de pilotes, <code>binding.MapRegisters</code> renvoie une <code>RegisterWindow</code>, dont les méthodes <code>Read8</code> à <code>Read64</code> et <code>Write8</code> à <code>Write64</code> font chacune un accès de cette largeur, vérifié contre les bornes et, sur une fenêtre mémoire, contre l'alignement ; sur une plage de ports x64, elles utilisent <code>in</code> et <code>out</code>, acceptent n'importe quel décalage, et celles de 64 bits lèvent une exception. <code>binding.MapRegion</code> prend un <code>RegionCaching</code> valant <code>Device</code>, <code>WriteCombining</code> ou <code>Normal</code>, mais aujourd'hui seul x64 applique <code>WriteCombining</code>, dans les blocs de 2 Mio qu'une région couvre entièrement, et toute autre fenêtre mémoire est mappée en <code>Device</code>. Voir <a href="../drivers.html#register-windows">Fenêtres de registres</a> et <a href="../drivers.html#bulk-regions">Régions en bloc</a>.</p>
+<h1 id="mmio-es-mappées-en-mémoire-et-es-de-port" data-audio="0af24afe27bb9ecd">MMIO (E/S mappées en mémoire) et E/S de port</h1>
+<p data-audio="bc5561b82c905e63">Un périphérique expose son interface de contrôle sous forme de registres, de petits emplacements que le pilote lit pour connaître l'état du périphérique et dans lesquels il écrit pour lui donner des ordres. Avec les E/S mappées en mémoire (MMIO), le périphérique répond à une plage d'<a href="physical-addresses.html">adresses physiques</a>, et les lectures et écritures mémoire ordinaires l'atteignent une fois la plage mappée. Le x86 possède en outre un espace de ports distinct de 65 536 adresses, accessible uniquement par les instructions <code>in</code> et <code>out</code>, 32 bits au plus à la fois ; des périphériques plus anciens comme le <a href="ps2.html">contrôleur PS/2</a> s'y trouvent encore. ARM64 n'a pas d'espace de ports.</p>
+<p data-audio="d5c2f8f603a36756">Les registres ne sont pas de la mémoire. Une lecture peut avoir un effet de bord, comme effacer la cause d'une interruption ou retirer un octet d'une FIFO, et une écriture peut lancer une commande, si bien qu'écrire deux fois une valeur peut exécuter la commande deux fois. Chaque accès doit avoir lieu exactement une fois, dans l'ordre du programme, à la largeur que documente le périphérique : un registre de 32 bits lu comme quatre octets donne quatre accès différents, et beaucoup de périphériques se comportent mal face à une mauvaise largeur ou à un accès non aligné sur sa largeur.</p>
+<p data-audio="b5c281a4eeb9d651">Le mappage décide de la façon dont le CPU met les adresses en cache, page par page. Les registres demandent de la mémoire de périphérique non mise en cache, où chaque accès atteint le périphérique dans l'ordre et où rien n'est lu de manière spéculative. Un framebuffer est de la mémoire ordinaire située sur le périphérique, dans laquelle dessiner sans cache est lent ; il est donc mappé en write-combining : les écritures sont regroupées en rafales et renoncent à leur ordre. La mémoire normale, mise en cache, convient à la RAM qu'un périphérique cohérent partage avec le CPU. Un registre mis en cache échoue silencieusement : il renvoie des valeurs périmées et retient les écritures dans le cache.</p>
+<p data-audio="a38c6eb0e0ebd13c">Dans le kit de pilotes, <code>binding.MapRegisters</code> renvoie une <code>RegisterWindow</code>, dont les méthodes <code>Read8</code> à <code>Read64</code> et <code>Write8</code> à <code>Write64</code> font chacune un accès de cette largeur, vérifié contre les bornes et, sur une fenêtre mémoire, contre l'alignement ; sur une plage de ports x64, elles utilisent <code>in</code> et <code>out</code>, acceptent n'importe quel décalage, et celles de 64 bits lèvent une exception. <code>binding.MapRegion</code> prend un <code>RegionCaching</code> valant <code>Device</code>, <code>WriteCombining</code> ou <code>Normal</code>, mais aujourd'hui seul x64 applique <code>WriteCombining</code>, dans les blocs de 2 Mio qu'une région couvre entièrement, et toute autre fenêtre mémoire est mappée en <code>Device</code>. Voir <a href="../drivers.html#register-windows">Fenêtres de registres</a> et <a href="../drivers.html#bulk-regions">Régions en bloc</a>.</p>
 
 </article>
 
@@ -104,9 +104,6 @@
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

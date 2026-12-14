@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>停止机器 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="停止机器 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/stopping.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="stopping-the-machine"></a></p>
+<h1 id="停止机器">停止机器</h1>
+<p><a href="startup-lifecycle.html"><code>Start()</code></a> 的最后一步，即让 CPU 停机，是内核自然到达的终点。<code>Power</code> 则让你主动到达那里，它的三个成员的区别在于做到哪一步：</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.System;
+
+Power.Halt();      // park this CPU until an interrupt wakes it
+Power.Reboot();    // restart the machine; does not return
+Power.Shutdown();  // power off; does not return
+</code></pre>
+<p><code>Halt()</code> 是其中唯一会返回的成员。它让 CPU 停下等待，而不是空转，因此空闲循环应当调用它，而不是 <code>while (true) { }</code>；后者会占满一个核心，并且在单 CPU 内核上会让调度器无法推进。</p>
+<p><code>Reboot()</code> 和 <code>Shutdown()</code> 在成功时不会返回。两者都通过平台的电源操作完成，而在固件不提供任何电源操作时，它们会退而让 CPU 永远停下等待，而不是继续执行，这就是编译器将它们视为永不返回的原因。</p>
+<p>如果要结束主循环而不关闭机器，请在你的内核上调用 <code>Stop()</code>。此后 <code>Run()</code> 不再被调用，<code>AfterRun()</code> 运行一次，然后 CPU 停机。</p>
+<p>没有 <code>this</code> 可供调用的静态代码，可以通过 <code>Kernel.Current</code> 访问正在运行的实例；<a href="startup-entry-point.html">生成的入口点</a>会在你的内核启动之前设置它（在此之前它为 <code>null</code>，在你的内核构造函数中也是如此）：</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.System;
+
+Kernel.Current?.Stop();
+</code></pre>
+<p><a id="summary"></a></p>
+<h2 id="总结">总结</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>让 CPU 停下等待中断</td>
+<td><code>Power.Halt()</code></td>
+</tr>
+<tr>
+<td>重启机器</td>
+<td><code>Power.Reboot()</code></td>
+</tr>
+<tr>
+<td>关闭机器电源</td>
+<td><code>Power.Shutdown()</code></td>
+</tr>
+<tr>
+<td>结束主循环</td>
+<td><code>Stop()</code></td>
+</tr>
+<tr>
+<td>从静态代码访问正在运行的内核</td>
+<td><code>Kernel.Current</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/stopping.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

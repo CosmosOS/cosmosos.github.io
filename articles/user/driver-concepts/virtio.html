@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -85,13 +85,13 @@
         </div>
 
         <article data-uid="">
-<h1 id="virtio">Virtio</h1>
+<h1 id="virtio" data-audio="60873c0c8a02d7d2">Virtio</h1>
 
-<p>A hypervisor can emulate a real network card register by register, but each register access the guest makes is an expensive exit from the virtual machine into the hypervisor, and a real card's driver makes many per packet. Virtio is a family of paravirtual devices: devices designed for a hypervisor to implement, which keep register accesses to a minimum and do their work in shared memory. One specification defines network cards, block devices, GPUs, input devices and more, each with a device type number.</p>
-<p>The same device can reach the guest over different transports. Over <a href="pci.html">PCI</a> it is a function with vendor id 0x1AF4 whose capabilities locate its virtio registers; over MMIO it is a register block at a fixed address the platform describes. Above the transport the protocol is the same.</p>
-<p>Bringing a device up is a handshake through its status register. The driver resets the device by writing 0, sets ACKNOWLEDGE and DRIVER, then negotiates features: the device offers a bitmap of optional features, the driver writes back the subset it understands and sets FEATURES_OK, and a device that clears that bit again refuses the subset. Bit 32, VIRTIO_F_VERSION_1, marks a device that follows the 1.0 specification rather than the legacy interface. The driver then sets up its virtqueues and sets DRIVER_OK, and the device is live. A virtqueue is a <a href="descriptor-rings.html">descriptor ring</a> in three parts: a descriptor table, an available ring where the driver offers buffers, and a used ring where the device returns them. The driver writes a notify register when the available ring grows, and the device interrupts when the used ring does.</p>
-<p>The trap is acting on the requested features rather than the negotiated ones: a feature outside the negotiated set is off, and some features change the layout of the data the device exchanges.</p>
-<p>In the driver kit, <code>VirtioAccess</code> runs this handshake. The kit resets the device and sets ACKNOWLEDGE and DRIVER before every probe; <code>NegotiateFeatures</code> takes the low 32 bits a driver understands, adds VIRTIO_F_VERSION_1 when offered and returns <code>false</code> when FEATURES_OK does not stick; <code>TryCreateQueue</code> builds a <code>Virtqueue</code> in the binding's DMA memory; and <code>SetDriverOk</code> comes before the first <code>Notify</code>. A driver calls <code>Reset()</code> in <code>OnDetach</code> so the device stops writing into rings the kit is about to free; see <a href="../drivers.html#the-virtio-access-object">The virtio access object</a> and <a href="../drivers.html#queues">Queues</a>.</p>
+<p data-audio="9f71c743cd934e0e">A hypervisor can emulate a real network card register by register, but each register access the guest makes is an expensive exit from the virtual machine into the hypervisor, and a real card's driver makes many per packet. Virtio is a family of paravirtual devices: devices designed for a hypervisor to implement, which keep register accesses to a minimum and do their work in shared memory. One specification defines network cards, block devices, GPUs, input devices and more, each with a device type number.</p>
+<p data-audio="30b139253bad441e">The same device can reach the guest over different transports. Over <a href="pci.html">PCI</a> it is a function with vendor id 0x1AF4 whose capabilities locate its virtio registers; over MMIO it is a register block at a fixed address the platform describes. Above the transport the protocol is the same.</p>
+<p data-audio="bb486a0235c7088d">Bringing a device up is a handshake through its status register. The driver resets the device by writing 0, sets ACKNOWLEDGE and DRIVER, then negotiates features: the device offers a bitmap of optional features, the driver writes back the subset it understands and sets FEATURES_OK, and a device that clears that bit again refuses the subset. Bit 32, VIRTIO_F_VERSION_1, marks a device that follows the 1.0 specification rather than the legacy interface. The driver then sets up its virtqueues and sets DRIVER_OK, and the device is live. A virtqueue is a <a href="descriptor-rings.html">descriptor ring</a> in three parts: a descriptor table, an available ring where the driver offers buffers, and a used ring where the device returns them. The driver writes a notify register when the available ring grows, and the device interrupts when the used ring does.</p>
+<p data-audio="ecb77f3ab7a53deb">The trap is acting on the requested features rather than the negotiated ones: a feature outside the negotiated set is off, and some features change the layout of the data the device exchanges.</p>
+<p data-audio="667db73567e42b97">In the driver kit, <code>VirtioAccess</code> runs this handshake. The kit resets the device and sets ACKNOWLEDGE and DRIVER before every probe; <code>NegotiateFeatures</code> takes the low 32 bits a driver understands, adds VIRTIO_F_VERSION_1 when offered and returns <code>false</code> when FEATURES_OK does not stick; <code>TryCreateQueue</code> builds a <code>Virtqueue</code> in the binding's DMA memory; and <code>SetDriverOk</code> comes before the first <code>Notify</code>. A driver calls <code>Reset()</code> in <code>OnDetach</code> so the device stops writing into rings the kit is about to free; see <a href="../drivers.html#the-virtio-access-object">The virtio access object</a> and <a href="../drivers.html#queues">Queues</a>.</p>
 
 </article>
 
@@ -103,9 +103,6 @@
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

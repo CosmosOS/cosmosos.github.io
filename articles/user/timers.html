@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -85,10 +85,10 @@
         </div>
 
         <article data-uid="">
-<h1 id="timers-and-alarms">Timers and alarms</h1>
+<h1 id="timers-and-alarms" data-audio="c2d74c6f74831f58">Timers and alarms</h1>
 
-<p>In this article, we will discuss delayed and repeating work on Cosmos Gen3: blocking for a while, running a callback later, and choosing between the two managers that offer to run one.</p>
-<p>The two managers are the thing to read first. <code>TimerManager</code> runs a callback from the timer interrupt; <code>AlarmManager</code> runs one on a kernel thread. They take the same arguments and read almost identically at the call site, and picking the wrong one hangs the kernel.</p>
+<p data-audio="b3c918b6d3213161">In this article, we will discuss delayed and repeating work on Cosmos Gen3: blocking for a while, running a callback later, and choosing between the two managers that offer to run one.</p>
+<p data-audio="eb7b9a57b734e846">The two managers are the thing to read first. <code>TimerManager</code> runs a callback from the timer interrupt; <code>AlarmManager</code> runs one on a kernel thread. They take the same arguments and read almost identically at the call site, and picking the wrong one hangs the kernel.</p>
 <table>
 <thead>
 <tr>
@@ -135,34 +135,34 @@
 </tr>
 </tbody>
 </table>
-<p>If you find bugs or something abnormal, please <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">submit an issue</a> on our repository.</p>
+<p data-audio="659020fab7b2cd2d">If you find bugs or something abnormal, please <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">submit an issue</a> on our repository.</p>
 <hr>
-<h2 id="enable-the-timer-in-your-kernel">Enable the timer in your kernel</h2>
-<p>Timer support is behind a feature switch. Make sure your kernel's <code>.csproj</code> does not turn it off (it defaults to <code>true</code>), and leave the scheduler on as well if you want alarms:</p>
+<h2 id="enable-the-timer-in-your-kernel" data-audio="efe7b3f358d01a0f">Enable the timer in your kernel</h2>
+<p data-audio="2a659ab97160efc2">Timer support is behind a feature switch. Make sure your kernel's <code>.csproj</code> does not turn it off (it defaults to <code>true</code>), and leave the scheduler on as well if you want alarms:</p>
 <pre><code class="lang-xml">&lt;PropertyGroup&gt;
   &lt;CosmosEnableTimer&gt;true&lt;/CosmosEnableTimer&gt;
   &lt;CosmosEnableScheduler&gt;true&lt;/CosmosEnableScheduler&gt;
 &lt;/PropertyGroup&gt;
 </code></pre>
-<p>These are the <code>using</code>s the snippets below rely on:</p>
+<p data-audio="dd4bc435ba68dd6c">These are the <code>using</code>s the snippets below rely on:</p>
 <pre><code class="lang-csharp">using System;
 using Cosmos.Kernel.System.Diagnostics;
 using Cosmos.Kernel.System.Timers;
 </code></pre>
-<p>The tick source is found and registered at boot, so <code>TimerManager</code> is ready as soon as your kernel runs. <code>TimerManager.IsEnabled</code> answers the compile-time question and <code>TimerManager.IsInitialized</code> the runtime one.</p>
+<p data-audio="5a580122adbb98f8">The tick source is found and registered at boot, so <code>TimerManager</code> is ready as soon as your kernel runs. <code>TimerManager.IsEnabled</code> answers the compile-time question and <code>TimerManager.IsInitialized</code> the runtime one.</p>
 <hr>
-<h2 id="waiting">Waiting</h2>
-<p><code>TimerManager.Wait</code> blocks the calling thread for a number of milliseconds. It is the simplest thing on this page and the one most kernels reach for, usually to pace a poll loop:</p>
+<h2 id="waiting" data-audio="6c33c0c067bb99c4">Waiting</h2>
+<p data-audio="dfd41b5cb8b6d319"><code>TimerManager.Wait</code> blocks the calling thread for a number of milliseconds. It is the simplest thing on this page and the one most kernels reach for, usually to pace a poll loop:</p>
 <pre><code class="lang-csharp">for (int i = 0; i &lt; 10; i++)
 {
     Console.WriteLine(&quot;tick &quot; + i);
     TimerManager.Wait(500);
 }
 </code></pre>
-<p>With <code>CosmosEnableTimer=false</code> this throws <code>InvalidOperationException</code> naming the switch, rather than returning at once and leaving a loop spinning.</p>
+<p data-audio="62b2f88cc7c76d83">With <code>CosmosEnableTimer=false</code> this throws <code>InvalidOperationException</code> naming the switch, rather than returning at once and leaving a loop spinning.</p>
 <hr>
-<h2 id="running-a-callback-later">Running a callback later</h2>
-<p><code>TimerManager.Schedule</code> runs a callback once after a delay, and <code>ScheduleRecurring</code> runs one every period. Both hand back a <code>SoftwareTimer</code> handle:</p>
+<h2 id="running-a-callback-later" data-audio="c495edb5f188947a">Running a callback later</h2>
+<p data-audio="ab5ce583da386888"><code>TimerManager.Schedule</code> runs a callback once after a delay, and <code>ScheduleRecurring</code> runs one every period. Both hand back a <code>SoftwareTimer</code> handle:</p>
 <pre><code class="lang-csharp">bool cursorVisible = false;
 
 /* Flipping a field is the shape an interrupt-context callback should have:
@@ -174,12 +174,12 @@ SoftwareTimer? blink = TimerManager.ScheduleRecurring(
 /* ... later ... */
 TimerManager.Cancel(blink);
 </code></pre>
-<p>The handle is read-only: <code>TimeoutNs</code>, <code>Recurring</code> and <code>IsActive</code> are what a caller can ask about a pending timer. Hand it back to <code>Cancel</code> to stop it. <code>Cancel</code> returns <code>true</code> only when the timer was still pending, so calling it twice, or on a one-shot that has already fired, is not an error.</p>
-<p><strong>The callback runs in interrupt context.</strong> It must not block, must not allocate, and must not take a lock, because the thread it interrupted may be holding one. It must also not let an exception escape: nothing above the interrupt dispatch catches one, and the kernel halts.</p>
-<p><code>Schedule</code> and <code>ScheduleRecurring</code> return <code>null</code> when the timer is compiled out or no tick source is registered, which is why the handle is nullable. <code>Cancel</code> accepts null and answers <code>false</code>.</p>
+<p data-audio="29a8e54cbcb71eec">The handle is read-only: <code>TimeoutNs</code>, <code>Recurring</code> and <code>IsActive</code> are what a caller can ask about a pending timer. Hand it back to <code>Cancel</code> to stop it. <code>Cancel</code> returns <code>true</code> only when the timer was still pending, so calling it twice, or on a one-shot that has already fired, is not an error.</p>
+<p data-audio="1ad5c130cd816d2a"><strong>The callback runs in interrupt context.</strong> It must not block, must not allocate, and must not take a lock, because the thread it interrupted may be holding one. It must also not let an exception escape: nothing above the interrupt dispatch catches one, and the kernel halts.</p>
+<p data-audio="449f1c82cac53a86"><code>Schedule</code> and <code>ScheduleRecurring</code> return <code>null</code> when the timer is compiled out or no tick source is registered, which is why the handle is nullable. <code>Cancel</code> accepts null and answers <code>false</code>.</p>
 <hr>
-<h2 id="running-a-callback-that-needs-to-do-real-work">Running a callback that needs to do real work</h2>
-<p>Anything the paragraph above forbids belongs on an alarm. <code>AlarmManager</code> keeps its own kernel thread and runs callbacks there, so an alarm callback may block, allocate, use scheduler primitives and take locks:</p>
+<h2 id="running-a-callback-that-needs-to-do-real-work" data-audio="a276d9e712db0ad1">Running a callback that needs to do real work</h2>
+<p data-audio="dcd4a39a6a5f7f09">Anything the paragraph above forbids belongs on an alarm. <code>AlarmManager</code> keeps its own kernel thread and runs callbacks there, so an alarm callback may block, allocate, use scheduler primitives and take locks:</p>
 <pre><code class="lang-csharp">ulong id = AlarmManager.ScheduleRecurring(
     () =&gt; Console.WriteLine(&quot;free pages: &quot; + MemoryDiagnostics.FreePages),
     TimeSpan.FromSeconds(5));
@@ -187,18 +187,18 @@ TimerManager.Cancel(blink);
 /* ... later ... */
 AlarmManager.Cancel(id);
 </code></pre>
-<p>The shape is deliberately the same as <code>TimerManager</code>'s so that switching between them is one word. What differs is what you get back: an alarm belongs to the alarm system rather than to a tick source's registry, so it is identified by a <code>ulong</code> id. Zero means the alarm was not scheduled, which happens when the scheduler is not running or the period is not positive.</p>
-<p><strong>The scheduling calls themselves are thread-context only.</strong> Every <code>AlarmManager</code> member takes the alarm list's mutex and parks if it is held. Calling one from an interrupt handler parks inside the handler and hangs, and a <code>TimerManager</code> callback is an interrupt handler. The <code>TimerManager</code> members mask interrupts instead of parking and carry no such restriction, so a timer callback that needs to do real work should signal a thread rather than schedule an alarm.</p>
-<p>A recurring alarm's period restarts when the callback fires, not when it returns, so a callback that runs longer than its period leaves the next firing already due.</p>
+<p data-audio="917c8590641e55c6">The shape is deliberately the same as <code>TimerManager</code>'s so that switching between them is one word. What differs is what you get back: an alarm belongs to the alarm system rather than to a tick source's registry, so it is identified by a <code>ulong</code> id. Zero means the alarm was not scheduled, which happens when the scheduler is not running or the period is not positive.</p>
+<p data-audio="31267cdfb781c230"><strong>The scheduling calls themselves are thread-context only.</strong> Every <code>AlarmManager</code> member takes the alarm list's mutex and parks if it is held. Calling one from an interrupt handler parks inside the handler and hangs, and a <code>TimerManager</code> callback is an interrupt handler. The <code>TimerManager</code> members mask interrupts instead of parking and carry no such restriction, so a timer callback that needs to do real work should signal a thread rather than schedule an alarm.</p>
+<p data-audio="a2e15b1613bf0e5e">A recurring alarm's period restarts when the callback fires, not when it returns, so a callback that runs longer than its period leaves the next firing already due.</p>
 <hr>
-<h2 id="changing-the-tick-rate">Changing the tick rate</h2>
-<p><code>TimerManager.Frequency</code> reads and writes the tick source's rate in hertz. Both tick sources start at 100 Hz, a 10 ms tick, which is the resolution of <code>TimerManager.Wait</code> and of a scheduled callback. Each tick source divides a fixed counter, so each accepts a bounded range: 19 Hz to 1193180 Hz on the x64 PIT, and 1 Hz up to <code>CNTFRQ_EL0</code> on the ARM64 generic timer. A value outside its range throws <code>ArgumentOutOfRangeException</code> rather than being quietly ignored:</p>
+<h2 id="changing-the-tick-rate" data-audio="82cfe276c54e054e">Changing the tick rate</h2>
+<p data-audio="30f9b78ffb3eb569"><code>TimerManager.Frequency</code> reads and writes the tick source's rate in hertz. Both tick sources start at 100 Hz, a 10 ms tick, which is the resolution of <code>TimerManager.Wait</code> and of a scheduled callback. Each tick source divides a fixed counter, so each accepts a bounded range: 19 Hz to 1193180 Hz on the x64 PIT, and 1 Hz up to <code>CNTFRQ_EL0</code> on the ARM64 generic timer. A value outside its range throws <code>ArgumentOutOfRangeException</code> rather than being quietly ignored:</p>
 <pre><code class="lang-csharp">Console.WriteLine(&quot;timer runs at &quot; + TimerManager.Frequency + &quot; Hz&quot;);
 TimerManager.Frequency = 1000;
 </code></pre>
-<p>Raising it makes scheduled callbacks fire closer to their deadline and makes the interrupt itself more expensive. There is rarely a reason to change it.</p>
+<p data-audio="9b3995f87591b3f9">Raising it makes scheduled callbacks fire closer to their deadline and makes the interrupt itself more expensive. There is rarely a reason to change it.</p>
 <hr>
-<h2 id="summary">Summary</h2>
+<h2 id="summary" data-audio="d3d604060513d7da">Summary</h2>
 <table>
 <thead>
 <tr>
@@ -252,9 +252,6 @@ TimerManager.Frequency = 1000;
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

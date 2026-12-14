@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,9 +88,9 @@
 
 
 <p><a id="timers-and-alarms"></a></p>
-<h1 id="minuteurs-et-alarmes">Minuteurs et alarmes</h1>
-<p>Dans cet article, nous verrons le travail différé et périodique sur Cosmos Gen3 : bloquer pendant un certain temps, exécuter un callback plus tard, et choisir entre les deux gestionnaires qui proposent de l'exécuter.</p>
-<p>C'est par ces deux gestionnaires qu'il faut commencer. <code>TimerManager</code> exécute un callback depuis l'interruption du minuteur ; <code>AlarmManager</code> en exécute un sur un thread du noyau. Ils prennent les mêmes arguments et se lisent presque à l'identique au point d'appel, et choisir le mauvais fige le noyau.</p>
+<h1 id="minuteurs-et-alarmes" data-audio="89fed29b069af877">Minuteurs et alarmes</h1>
+<p data-audio="f23d3e00962c891b">Dans cet article, nous verrons le travail différé et périodique sur Cosmos Gen3 : bloquer pendant un certain temps, exécuter un callback plus tard, et choisir entre les deux gestionnaires qui proposent de l'exécuter.</p>
+<p data-audio="2171cd5964a4067f">C'est par ces deux gestionnaires qu'il faut commencer. <code>TimerManager</code> exécute un callback depuis l'interruption du minuteur ; <code>AlarmManager</code> en exécute un sur un thread du noyau. Ils prennent les mêmes arguments et se lisent presque à l'identique au point d'appel, et choisir le mauvais fige le noyau.</p>
 <table>
 <thead>
 <tr>
@@ -137,37 +137,37 @@
 </tr>
 </tbody>
 </table>
-<p>Si vous trouvez des bugs ou quelque chose d'anormal, merci de <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">soumettre une issue</a> sur notre dépôt.</p>
+<p data-audio="981c6d699058da83">Si vous trouvez des bugs ou quelque chose d'anormal, merci de <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">soumettre une issue</a> sur notre dépôt.</p>
 <hr>
 <p><a id="enable-the-timer-in-your-kernel"></a></p>
-<h2 id="activer-le-minuteur-dans-votre-noyau">Activer le minuteur dans votre noyau</h2>
-<p>La prise en charge du minuteur dépend d'un commutateur de fonctionnalité. Assurez-vous que le <code>.csproj</code> de votre noyau ne la désactive pas (sa valeur par défaut est <code>true</code>), et laissez aussi l'ordonnanceur activé si vous voulez des alarmes :</p>
+<h2 id="activer-le-minuteur-dans-votre-noyau" data-audio="8d8564a7a3dd6739">Activer le minuteur dans votre noyau</h2>
+<p data-audio="da449a6ff9bc49a1">La prise en charge du minuteur dépend d'un commutateur de fonctionnalité. Assurez-vous que le <code>.csproj</code> de votre noyau ne la désactive pas (sa valeur par défaut est <code>true</code>), et laissez aussi l'ordonnanceur activé si vous voulez des alarmes :</p>
 <pre><code class="lang-xml">&lt;PropertyGroup&gt;
   &lt;CosmosEnableTimer&gt;true&lt;/CosmosEnableTimer&gt;
   &lt;CosmosEnableScheduler&gt;true&lt;/CosmosEnableScheduler&gt;
 &lt;/PropertyGroup&gt;
 </code></pre>
-<p>Voici les directives <code>using</code> sur lesquelles s'appuient les extraits ci-dessous :</p>
+<p data-audio="25a7445fed7fb3c7">Voici les directives <code>using</code> sur lesquelles s'appuient les extraits ci-dessous :</p>
 <pre><code class="lang-csharp">using System;
 using Cosmos.Kernel.System.Diagnostics;
 using Cosmos.Kernel.System.Timers;
 </code></pre>
-<p>La source de ticks est trouvée et enregistrée au démarrage, si bien que <code>TimerManager</code> est prêt dès que votre noyau s'exécute. <code>TimerManager.IsEnabled</code> répond à la question posée à la compilation et <code>TimerManager.IsInitialized</code> à celle posée à l'exécution.</p>
+<p data-audio="8afd58f513bed950">La source de ticks est trouvée et enregistrée au démarrage, si bien que <code>TimerManager</code> est prêt dès que votre noyau s'exécute. <code>TimerManager.IsEnabled</code> répond à la question posée à la compilation et <code>TimerManager.IsInitialized</code> à celle posée à l'exécution.</p>
 <hr>
 <p><a id="waiting"></a></p>
-<h2 id="attendre">Attendre</h2>
-<p><code>TimerManager.Wait</code> bloque le thread appelant pendant un nombre donné de millisecondes. C'est l'élément le plus simple de cette page et celui auquel la plupart des noyaux ont recours, généralement pour cadencer une boucle de scrutation :</p>
+<h2 id="attendre" data-audio="d8d90d084be99a4d">Attendre</h2>
+<p data-audio="6b3ef75a97bf676d"><code>TimerManager.Wait</code> bloque le thread appelant pendant un nombre donné de millisecondes. C'est l'élément le plus simple de cette page et celui auquel la plupart des noyaux ont recours, généralement pour cadencer une boucle de scrutation :</p>
 <pre><code class="lang-csharp">for (int i = 0; i &lt; 10; i++)
 {
     Console.WriteLine(&quot;tick &quot; + i);
     TimerManager.Wait(500);
 }
 </code></pre>
-<p>Avec <code>CosmosEnableTimer=false</code>, cet appel lève une <code>InvalidOperationException</code> qui nomme le commutateur, plutôt que de rendre la main immédiatement et de laisser une boucle tourner à vide.</p>
+<p data-audio="e2b6ed7ef2e719fb">Avec <code>CosmosEnableTimer=false</code>, cet appel lève une <code>InvalidOperationException</code> qui nomme le commutateur, plutôt que de rendre la main immédiatement et de laisser une boucle tourner à vide.</p>
 <hr>
 <p><a id="running-a-callback-later"></a></p>
-<h2 id="exécuter-un-callback-plus-tard">Exécuter un callback plus tard</h2>
-<p><code>TimerManager.Schedule</code> exécute un callback une seule fois après un délai, et <code>ScheduleRecurring</code> en exécute un à chaque période. Les deux renvoient un handle <code>SoftwareTimer</code> :</p>
+<h2 id="exécuter-un-callback-plus-tard" data-audio="65bb0c07b244d6f6">Exécuter un callback plus tard</h2>
+<p data-audio="61d268e3c1296757"><code>TimerManager.Schedule</code> exécute un callback une seule fois après un délai, et <code>ScheduleRecurring</code> en exécute un à chaque période. Les deux renvoient un handle <code>SoftwareTimer</code> :</p>
 <pre><code class="lang-csharp">bool cursorVisible = false;
 
 /* Flipping a field is the shape an interrupt-context callback should have:
@@ -179,13 +179,13 @@ SoftwareTimer? blink = TimerManager.ScheduleRecurring(
 /* ... later ... */
 TimerManager.Cancel(blink);
 </code></pre>
-<p>Le handle est en lecture seule : <code>TimeoutNs</code>, <code>Recurring</code> et <code>IsActive</code> sont ce qu'un appelant peut interroger sur un minuteur en attente. Rendez-le à <code>Cancel</code> pour l'arrêter. <code>Cancel</code> ne renvoie <code>true</code> que si le minuteur était encore en attente, si bien que l'appeler deux fois, ou sur un minuteur ponctuel qui s'est déjà déclenché, n'est pas une erreur.</p>
-<p><strong>Le callback s'exécute en contexte d'interruption.</strong> Il ne doit pas bloquer, ne doit pas allouer et ne doit pas prendre de verrou, car le thread qu'il a interrompu en détient peut-être un. Il ne doit pas non plus laisser s'échapper d'exception : rien au-dessus de la distribution des interruptions ne la rattrape, et le noyau s'arrête.</p>
-<p><code>Schedule</code> et <code>ScheduleRecurring</code> renvoient <code>null</code> quand le minuteur est exclu de la compilation ou qu'aucune source de ticks n'est enregistrée, c'est pourquoi le handle est nullable. <code>Cancel</code> accepte null et répond <code>false</code>.</p>
+<p data-audio="75b989dc77b568d5">Le handle est en lecture seule : <code>TimeoutNs</code>, <code>Recurring</code> et <code>IsActive</code> sont ce qu'un appelant peut interroger sur un minuteur en attente. Rendez-le à <code>Cancel</code> pour l'arrêter. <code>Cancel</code> ne renvoie <code>true</code> que si le minuteur était encore en attente, si bien que l'appeler deux fois, ou sur un minuteur ponctuel qui s'est déjà déclenché, n'est pas une erreur.</p>
+<p data-audio="f9ed5761903edce3"><strong>Le callback s'exécute en contexte d'interruption.</strong> Il ne doit pas bloquer, ne doit pas allouer et ne doit pas prendre de verrou, car le thread qu'il a interrompu en détient peut-être un. Il ne doit pas non plus laisser s'échapper d'exception : rien au-dessus de la distribution des interruptions ne la rattrape, et le noyau s'arrête.</p>
+<p data-audio="6d32e2a713d3347f"><code>Schedule</code> et <code>ScheduleRecurring</code> renvoient <code>null</code> quand le minuteur est exclu de la compilation ou qu'aucune source de ticks n'est enregistrée, c'est pourquoi le handle est nullable. <code>Cancel</code> accepte null et répond <code>false</code>.</p>
 <hr>
 <p><a id="running-a-callback-that-needs-to-do-real-work"></a></p>
-<h2 id="exécuter-un-callback-qui-doit-faire-un-vrai-travail">Exécuter un callback qui doit faire un vrai travail</h2>
-<p>Tout ce que le paragraphe ci-dessus interdit relève d'une alarme. <code>AlarmManager</code> possède son propre thread du noyau et y exécute les callbacks, si bien qu'un callback d'alarme peut bloquer, allouer, utiliser les primitives de l'ordonnanceur et prendre des verrous :</p>
+<h2 id="exécuter-un-callback-qui-doit-faire-un-vrai-travail" data-audio="7176b71411c00d05">Exécuter un callback qui doit faire un vrai travail</h2>
+<p data-audio="c8a7f7f506cd60b6">Tout ce que le paragraphe ci-dessus interdit relève d'une alarme. <code>AlarmManager</code> possède son propre thread du noyau et y exécute les callbacks, si bien qu'un callback d'alarme peut bloquer, allouer, utiliser les primitives de l'ordonnanceur et prendre des verrous :</p>
 <pre><code class="lang-csharp">ulong id = AlarmManager.ScheduleRecurring(
     () =&gt; Console.WriteLine(&quot;free pages: &quot; + MemoryDiagnostics.FreePages),
     TimeSpan.FromSeconds(5));
@@ -193,20 +193,20 @@ TimerManager.Cancel(blink);
 /* ... later ... */
 AlarmManager.Cancel(id);
 </code></pre>
-<p>La forme est volontairement la même que celle de <code>TimerManager</code>, afin que passer de l'un à l'autre se résume à changer un mot. Ce qui diffère, c'est ce que vous récupérez : une alarme appartient au système d'alarmes plutôt qu'au registre d'une source de ticks, elle est donc désignée par un identifiant <code>ulong</code>. Zéro signifie que l'alarme n'a pas été planifiée, ce qui arrive quand l'ordonnanceur ne tourne pas ou que la période n'est pas positive.</p>
-<p><strong>Les appels de planification eux-mêmes sont réservés au contexte de thread.</strong> Chaque membre d'<code>AlarmManager</code> prend le mutex de la liste des alarmes et se met en attente s'il est déjà détenu. En appeler un depuis un gestionnaire d'interruption provoque cette mise en attente à l'intérieur du gestionnaire d'interruption, qui se fige, et un callback de <code>TimerManager</code> est un gestionnaire d'interruption. Les membres de <code>TimerManager</code> masquent les interruptions au lieu de se mettre en attente et ne sont soumis à aucune restriction de ce genre, si bien qu'un callback de minuteur qui doit faire un vrai travail doit signaler un thread plutôt que planifier une alarme.</p>
-<p>La période d'une alarme récurrente repart au moment où le callback se déclenche, et non au moment où il se termine, si bien qu'un callback qui dure plus longtemps que sa période trouve le déclenchement suivant déjà échu.</p>
+<p data-audio="30cd1955923f9296">La forme est volontairement la même que celle de <code>TimerManager</code>, afin que passer de l'un à l'autre se résume à changer un mot. Ce qui diffère, c'est ce que vous récupérez : une alarme appartient au système d'alarmes plutôt qu'au registre d'une source de ticks, elle est donc désignée par un identifiant <code>ulong</code>. Zéro signifie que l'alarme n'a pas été planifiée, ce qui arrive quand l'ordonnanceur ne tourne pas ou que la période n'est pas positive.</p>
+<p data-audio="60247a4ea734af53"><strong>Les appels de planification eux-mêmes sont réservés au contexte de thread.</strong> Chaque membre d'<code>AlarmManager</code> prend le mutex de la liste des alarmes et se met en attente s'il est déjà détenu. En appeler un depuis un gestionnaire d'interruption provoque cette mise en attente à l'intérieur du gestionnaire d'interruption, qui se fige, et un callback de <code>TimerManager</code> est un gestionnaire d'interruption. Les membres de <code>TimerManager</code> masquent les interruptions au lieu de se mettre en attente et ne sont soumis à aucune restriction de ce genre, si bien qu'un callback de minuteur qui doit faire un vrai travail doit signaler un thread plutôt que planifier une alarme.</p>
+<p data-audio="2e6cba158fc6f5f2">La période d'une alarme récurrente repart au moment où le callback se déclenche, et non au moment où il se termine, si bien qu'un callback qui dure plus longtemps que sa période trouve le déclenchement suivant déjà échu.</p>
 <hr>
 <p><a id="changing-the-tick-rate"></a></p>
-<h2 id="changer-la-fréquence-des-ticks">Changer la fréquence des ticks</h2>
-<p><code>TimerManager.Frequency</code> lit et écrit la fréquence de la source de ticks en hertz. Les deux sources de ticks démarrent à 100 Hz, un tick de 10 ms, qui est la résolution de <code>TimerManager.Wait</code> et d'un rappel planifié. Chaque source de ticks divise un compteur fixe, chacune accepte donc une plage bornée : de 19 Hz à 1193180 Hz sur le PIT x64, et de 1 Hz jusqu'à <code>CNTFRQ_EL0</code> sur le minuteur générique ARM64. Une valeur hors de cette plage lève <code>ArgumentOutOfRangeException</code> plutôt que d'être ignorée en silence :</p>
+<h2 id="changer-la-fréquence-des-ticks" data-audio="55d6583ab99e20c4">Changer la fréquence des ticks</h2>
+<p data-audio="d82958fdb60d84da"><code>TimerManager.Frequency</code> lit et écrit la fréquence de la source de ticks en hertz. Les deux sources de ticks démarrent à 100 Hz, un tick de 10 ms, qui est la résolution de <code>TimerManager.Wait</code> et d'un rappel planifié. Chaque source de ticks divise un compteur fixe, chacune accepte donc une plage bornée : de 19 Hz à 1193180 Hz sur le PIT x64, et de 1 Hz jusqu'à <code>CNTFRQ_EL0</code> sur le minuteur générique ARM64. Une valeur hors de cette plage lève <code>ArgumentOutOfRangeException</code> plutôt que d'être ignorée en silence :</p>
 <pre><code class="lang-csharp">Console.WriteLine(&quot;timer runs at &quot; + TimerManager.Frequency + &quot; Hz&quot;);
 TimerManager.Frequency = 1000;
 </code></pre>
-<p>L'augmenter rapproche le déclenchement des callbacks planifiés de leur échéance et rend l'interruption elle-même plus coûteuse. Il y a rarement une raison de la modifier.</p>
+<p data-audio="94793c3305831854">L'augmenter rapproche le déclenchement des callbacks planifiés de leur échéance et rend l'interruption elle-même plus coûteuse. Il y a rarement une raison de la modifier.</p>
 <hr>
 <p><a id="summary"></a></p>
-<h2 id="résumé">Résumé</h2>
+<h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
 <table>
 <thead>
 <tr>
@@ -260,9 +260,6 @@ TimerManager.Frequency = 1000;
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

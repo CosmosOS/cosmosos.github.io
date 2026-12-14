@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,23 +88,23 @@
 
 
 <p><a id="writing-a-driver"></a></p>
-<h1 id="écrire-un-pilote">Écrire un pilote</h1>
-<p>Dans cet article, nous verrons comment écrire un pilote de périphérique pour Cosmos Gen3 : comment un pilote est mis en correspondance avec un périphérique, comment il accède au matériel, comment il remet un périphérique au noyau et comment on le teste sans matériel.</p>
-<p>Chaque noyau embarque déjà les pilotes fournis listés dans <a href="#what-the-kit-supports">Ce que le kit prend en charge</a> : vous écrivez donc un pilote quand votre matériel n'en fait pas partie. Une règle façonne tout le kit : un pilote n'accède au matériel et au noyau qu'à travers sa liaison, et la liaison enregistre tout ce que le pilote acquiert, afin que ce soit le kit, et non le pilote, qui le libère. La première moitié de cette page suit un pilote de la correspondance jusqu'au démontage ; la seconde passe chaque bus en revue, puis les pilotes de périphériques fournis ; les dernières sections montrent comment observer les pilotes à l'exécution, en tester un sans matériel et en distribuer un sous forme de bibliothèque. Chaque terme lié dispose d'une courte note de contexte dans le <a href="driver-glossary.html">glossaire des pilotes</a>.</p>
-<p>Si vous trouvez des bugs ou quelque chose d'anormal, merci de <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">soumettre une issue</a> sur notre dépôt.</p>
+<h1 id="écrire-un-pilote" data-audio="f56c9e4462abecf3">Écrire un pilote</h1>
+<p data-audio="01389cfde2e01472">Dans cet article, nous verrons comment écrire un pilote de périphérique pour Cosmos Gen3 : comment un pilote est mis en correspondance avec un périphérique, comment il accède au matériel, comment il remet un périphérique au noyau et comment on le teste sans matériel.</p>
+<p data-audio="cb94c0c872486b3e">Chaque noyau embarque déjà les pilotes fournis listés dans <a href="#what-the-kit-supports">Ce que le kit prend en charge</a> : vous écrivez donc un pilote quand votre matériel n'en fait pas partie. Une règle façonne tout le kit : un pilote n'accède au matériel et au noyau qu'à travers sa liaison, et la liaison enregistre tout ce que le pilote acquiert, afin que ce soit le kit, et non le pilote, qui le libère. La première moitié de cette page suit un pilote de la correspondance jusqu'au démontage ; la seconde passe chaque bus en revue, puis les pilotes de périphériques fournis ; les dernières sections montrent comment observer les pilotes à l'exécution, en tester un sans matériel et en distribuer un sous forme de bibliothèque. Chaque terme lié dispose d'une courte note de contexte dans le <a href="driver-glossary.html">glossaire des pilotes</a>.</p>
+<p data-audio="981c6d699058da83">Si vous trouvez des bugs ou quelque chose d'anormal, merci de <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">soumettre une issue</a> sur notre dépôt.</p>
 <hr>
 <p><a id="experimental-status"></a></p>
-<h2 id="statut-expérimental">Statut expérimental</h2>
-<p>Le kit de pilotes est expérimental : chaque type public sous <code>Cosmos.Kernel.HAL.DriverKit</code> et <code>Cosmos.Kernel.HAL.Devices</code>, à l'exception des types stables <code>IBlockDevice</code> et <code>MacAddress</code>, porte <code>[Experimental(&quot;COSMOS0003&quot;)]</code>. Vous pouvez les utiliser dès aujourd'hui, mais ils peuvent changer jusqu'à leur promotion dans l'API stable. Y faire référence provoque une erreur de build tant que votre projet ne l'a pas explicitement accepté :</p>
+<h2 id="statut-expérimental" data-audio="e5f1d1f24459f5cf">Statut expérimental</h2>
+<p data-audio="5c4a35c5a08cc8b4">Le kit de pilotes est expérimental : chaque type public sous <code>Cosmos.Kernel.HAL.DriverKit</code> et <code>Cosmos.Kernel.HAL.Devices</code>, à l'exception des types stables <code>IBlockDevice</code> et <code>MacAddress</code>, porte <code>[Experimental(&quot;COSMOS0003&quot;)]</code>. Vous pouvez les utiliser dès aujourd'hui, mais ils peuvent changer jusqu'à leur promotion dans l'API stable. Y faire référence provoque une erreur de build tant que votre projet ne l'a pas explicitement accepté :</p>
 <pre><code class="lang-xml">&lt;PropertyGroup&gt;
   &lt;NoWarn&gt;$(NoWarn);COSMOS0003&lt;/NoWarn&gt;
 &lt;/PropertyGroup&gt;
 </code></pre>
-<p>Consultez <a href="../dev/public-api.html">Suivi de l'API publique</a> pour savoir comment les API expérimentales sont promues.</p>
+<p data-audio="62e4a68cd0228db2">Consultez <a href="../dev/public-api.html">Suivi de l'API publique</a> pour savoir comment les API expérimentales sont promues.</p>
 <hr>
 <p><a id="what-the-kit-supports"></a></p>
-<h2 id="ce-que-le-kit-prend-en-charge">Ce que le kit prend en charge</h2>
-<p>Le kit prend en charge cinq bus sur du matériel réel (plateforme, PCI, virtio, USB et PS/2), plus un bus synthétique pour les tests (<a href="#testing-a-driver-over-the-synthetic-bus">Tester un pilote sur le bus synthétique</a>). Un pilote remet au noyau l'un des six types de périphériques suivants : un clavier, un pointeur, une interface réseau, un périphérique bloc, un écran ou une sortie audio. Le gestionnaire du noyau pour ce type (<code>KeyboardManager</code>, <code>MouseManager</code>, <code>NetworkManager</code>, <code>StorageManager</code>, <code>DisplayManager</code> ou <code>AudioManager</code>) récupère tout ce qu'un pilote publie. Chaque noyau reçoit aussi les pilotes ci-dessous via <code>Cosmos.Kernel.Drivers</code>. Ils utilisent la même API publique que vos pilotes, ce qui fait de leurs <a href="https://github.com/CosmosOS/Cosmos/tree/gen3/src/Cosmos.Kernel.Drivers">sources</a> les meilleurs exemples à lire, et <a href="#excluding-and-opting-in">Exclure et inclure explicitement</a> montre comment en retirer un :</p>
+<h2 id="ce-que-le-kit-prend-en-charge" data-audio="40caab584b2c8e97">Ce que le kit prend en charge</h2>
+<p data-audio="5dc264cff90bbb5e">Le kit prend en charge cinq bus sur du matériel réel (plateforme, PCI, virtio, USB et PS/2), plus un bus synthétique pour les tests (<a href="#testing-a-driver-over-the-synthetic-bus">Tester un pilote sur le bus synthétique</a>). Un pilote remet au noyau l'un des six types de périphériques suivants : un clavier, un pointeur, une interface réseau, un périphérique bloc, un écran ou une sortie audio. Le gestionnaire du noyau pour ce type (<code>KeyboardManager</code>, <code>MouseManager</code>, <code>NetworkManager</code>, <code>StorageManager</code>, <code>DisplayManager</code> ou <code>AudioManager</code>) récupère tout ce qu'un pilote publie. Chaque noyau reçoit aussi les pilotes ci-dessous via <code>Cosmos.Kernel.Drivers</code>. Ils utilisent la même API publique que vos pilotes, ce qui fait de leurs <a href="https://github.com/CosmosOS/Cosmos/tree/gen3/src/Cosmos.Kernel.Drivers">sources</a> les meilleurs exemples à lire, et <a href="#excluding-and-opting-in">Exclure et inclure explicitement</a> montre comment en retirer un :</p>
 <table>
 <thead>
 <tr>
@@ -135,11 +135,11 @@
 </tr>
 </tbody>
 </table>
-<p>Dans l'arborescence des sources, chaque pilote est rangé sous <code>&lt;bus&gt;/&lt;category&gt;/&lt;driver&gt;/</code> (par exemple <code>Pci/Network/E1000E/</code>), et son espace de noms suit le dossier, comme dans <code>Cosmos.Kernel.Drivers.Pci.Network.E1000E</code> ; c'est ce nom de type complet qu'attend <a href="#excluding-and-opting-in">Exclure et inclure explicitement</a>.</p>
+<p data-audio="2f3a262df68c3d3a">Dans l'arborescence des sources, chaque pilote est rangé sous <code>&lt;bus&gt;/&lt;category&gt;/&lt;driver&gt;/</code> (par exemple <code>Pci/Network/E1000E/</code>), et son espace de noms suit le dossier, comme dans <code>Cosmos.Kernel.Drivers.Pci.Network.E1000E</code> ; c'est ce nom de type complet qu'attend <a href="#excluding-and-opting-in">Exclure et inclure explicitement</a>.</p>
 <hr>
 <p><a id="what-a-driver-is"></a></p>
-<h2 id="ce-quest-un-pilote">Ce qu'est un pilote</h2>
-<p>Le kit repose sur cinq concepts :</p>
+<h2 id="ce-quest-un-pilote" data-audio="4fed7ba66b9f6ec1">Ce qu'est un pilote</h2>
+<p data-audio="178fed029fe41f55">Le kit repose sur cinq concepts :</p>
 <table>
 <thead>
 <tr>
@@ -170,7 +170,7 @@
 </tr>
 </tbody>
 </table>
-<p>Quand un nœud apparaît, le kit le propose tour à tour à chaque pilote correspondant jusqu'à ce que l'un d'eux renvoie <code>ProbeResult.Bound</code> ; tout ce qu'a acquis un pilote qui décline est libéré. Quand le nœud disparaît, le kit démonte la liaison à votre place : les nœuds enfants et les périphériques publiés partent en premier, la mémoire en dernier. Le diagramme suit un nœud de sa publication à son démontage :</p>
+<p data-audio="9a00ec0c66ed907a">Quand un nœud apparaît, le kit le propose tour à tour à chaque pilote correspondant jusqu'à ce que l'un d'eux renvoie <code>ProbeResult.Bound</code> ; tout ce qu'a acquis un pilote qui décline est libéré. Quand le nœud disparaît, le kit démonte la liaison à votre place : les nœuds enfants et les périphériques publiés partent en premier, la mémoire en dernier. Le diagramme suit un nœud de sa publication à son démontage :</p>
 <pre><code class="lang-mermaid">flowchart TD
     Bus[&quot;Bus or bus driver&quot;] --&gt;|&quot;publishes&quot;| Node[&quot;Node (DeviceNode)&lt;br/&gt;identity, resources, interrupts&quot;]
     Node --&gt;|&quot;matched against every driver's Matches&quot;| Candidates[&quot;Candidate drivers&lt;br/&gt;ordered by Priority, then specificity&quot;]
@@ -184,8 +184,8 @@
     Binding --&gt;|&quot;PublishChild (bus drivers)&quot;| Node
     Binding -.-&gt;|&quot;node removed&quot;| Teardown[&quot;Teardown: remove children, withdraw devices,&lt;br/&gt;disconnect interrupts, OnDetach, free memory&quot;]
 </code></pre>
-<p>Le pilote, la liaison et l'arbre des nœuds se trouvent dans <code>Cosmos.Kernel.HAL.DriverKit</code>. Ce que distribue une liaison se trouve un espace de noms plus bas, rangé par domaine : <code>Cosmos.Kernel.HAL.DriverKit.Resources</code> (fenêtres de registres, régions mappées, tampons DMA), <code>.Interrupts</code> (handles d'interruption, contrat du gestionnaire d'interruption) et <code>.Threading</code> (verrous, événements, threads, éléments de travail). Chaque type de bus a son propre espace de noms sous <code>.Buses</code>, et chaque type de périphérique celui de sa catégorie sous <code>Cosmos.Kernel.HAL.Devices</code>.</p>
-<p>Voici le plus petit pilote qui compile et se lie :</p>
+<p data-audio="a503d91869bccdf3">Le pilote, la liaison et l'arbre des nœuds se trouvent dans <code>Cosmos.Kernel.HAL.DriverKit</code>. Ce que distribue une liaison se trouve un espace de noms plus bas, rangé par domaine : <code>Cosmos.Kernel.HAL.DriverKit.Resources</code> (fenêtres de registres, régions mappées, tampons DMA), <code>.Interrupts</code> (handles d'interruption, contrat du gestionnaire d'interruption) et <code>.Threading</code> (verrous, événements, threads, éléments de travail). Chaque type de bus a son propre espace de noms sous <code>.Buses</code>, et chaque type de périphérique celui de sa catégorie sous <code>Cosmos.Kernel.HAL.Devices</code>.</p>
+<p data-audio="d2af1ccd1e0da689">Voici le plus petit pilote qui compile et se lie :</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.HAL.DriverKit;
 using Cosmos.Kernel.HAL.DriverKit.Buses.Synthetic;
 
@@ -207,13 +207,13 @@ public sealed class SampleDriver : Driver
     }
 }
 </code></pre>
-<p><code>Name</code> s'affiche dans le journal, <code>Matches</code> liste les nœuds que veut le pilote, et <code>Priority</code> (<code>0</code> par défaut) décide quel pilote correspondant se voit proposer un nœud en premier. <code>Probe</code>, l'occasion pour le pilote d'examiner le matériel et de décider s'il fait partie de ceux qu'il sert, est obligatoire ; <code>OnDetach</code> est facultatif.</p>
-<p>Chaque classe de pilote est instanciée une seule fois et se voit proposer chaque nœud auquel elle correspond : ses champs sont donc partagés entre les périphériques. Gardez l'état propre à chaque périphérique dans un objet créé dans <code>Probe</code> et stocké dans <code>binding.DriverState</code>.</p>
+<p data-audio="9bcd0e75b1f8e851"><code>Name</code> s'affiche dans le journal, <code>Matches</code> liste les nœuds que veut le pilote, et <code>Priority</code> (<code>0</code> par défaut) décide quel pilote correspondant se voit proposer un nœud en premier. <code>Probe</code>, l'occasion pour le pilote d'examiner le matériel et de décider s'il fait partie de ceux qu'il sert, est obligatoire ; <code>OnDetach</code> est facultatif.</p>
+<p data-audio="d9fd6d7171bd7caf">Chaque classe de pilote est instanciée une seule fois et se voit proposer chaque nœud auquel elle correspond : ses champs sont donc partagés entre les périphériques. Gardez l'état propre à chaque périphérique dans un objet créé dans <code>Probe</code> et stocké dans <code>binding.DriverState</code>.</p>
 <hr>
 <p><a id="when-drivers-are-bound"></a></p>
-<h2 id="quand-les-pilotes-sont-liés">Quand les pilotes sont liés</h2>
-<p>L'étape des pilotes s'exécute depuis <code>Kernel.Start</code>, une fois que le tas, le contrôleur d'interruptions et l'ordonnanceur sont en place et que les interruptions sont activées. Le kit propose chaque nœud publié jusque-là, y compris les enfants qu'un pilote de bus publie depuis son sondage, et rend la main quand tous ont été proposés. <code>OnBoot</code> et <code>BeforeRun</code> s'exécutent après elle, si bien que chaque périphérique lié y est utilisable.</p>
-<p>Le journal série montre chaque nœud, ses pilotes candidats et le résultat de la proposition. Cet extrait provient d'un noyau x64 lancé avec <code>cosmos run --nic virtio-net-pci</code> :</p>
+<h2 id="quand-les-pilotes-sont-liés" data-audio="c691af57ff3fdaf3">Quand les pilotes sont liés</h2>
+<p data-audio="064bf332c0c7d5a1">L'étape des pilotes s'exécute depuis <code>Kernel.Start</code>, une fois que le tas, le contrôleur d'interruptions et l'ordonnanceur sont en place et que les interruptions sont activées. Le kit propose chaque nœud publié jusque-là, y compris les enfants qu'un pilote de bus publie depuis son sondage, et rend la main quand tous ont été proposés. <code>OnBoot</code> et <code>BeforeRun</code> s'exécutent après elle, si bien que chaque périphérique lié y est utilisable.</p>
+<p data-audio="d80eac274be507ce">Le journal série montre chaque nœud, ses pilotes candidats et le résultat de la proposition. Cet extrait provient d'un noyau x64 lancé avec <code>cosmos run --nic virtio-net-pci</code> :</p>
 <pre><code>[Kernel] Starting drivers...
 [Drivers] manifest: HdAudioDriver(prio 0) EhciDriver(prio 0) OhciDriver(prio 0) PcieRootPortDriver(prio 0) ... VirtioBlkDriver(prio 0)
 [Drivers] engine started, worker thread
@@ -231,13 +231,13 @@ public sealed class SampleDriver : Driver
 [Drivers] virtio:pci:0000:00:02.0 offer VirtioNetDriver -&gt; bound
 [Kernel] Calling OnBoot()...
 </code></pre>
-<p>Chaque ligne <code>published</code> se termine par <code>(consumed)</code> quand un gestionnaire du noyau a pris le périphérique, ou par <code>(no consumer)</code> quand aucun ne l'a fait. Un nœud publié après le démarrage, comme un périphérique USB que l'on branche, suit le même chemin. Consultez <a href="startup.html">Démarrage du noyau</a> pour le reste de la séquence de démarrage.</p>
+<p data-audio="7323a6d9932ba156">Chaque ligne <code>published</code> se termine par <code>(consumed)</code> quand un gestionnaire du noyau a pris le périphérique, ou par <code>(no consumer)</code> quand aucun ne l'a fait. Un nœud publié après le démarrage, comme un périphérique USB que l'on branche, suit le même chemin. Consultez <a href="startup.html">Démarrage du noyau</a> pour le reste de la séquence de démarrage.</p>
 <hr>
 <p><a id="the-two-execution-contexts-and-the-guard"></a></p>
-<h2 id="les-deux-contextes-dexécution-et-le-garde-fou">Les deux contextes d'exécution et le garde-fou</h2>
-<p>Les sondages, les démontages et les éléments de travail s'exécutent un par un sur le thread de travail du kit, si bien qu'un pilote n'en voit jamais deux se chevaucher. Seuls les threads de pilote s'exécutent en même temps qu'eux.</p>
-<p>Un noyau compilé avec <code>CosmosEnableScheduler</code> désactivé n'a pas de thread de travail : le sondage fonctionne toujours, mais <code>WorkItem.Schedule</code>, <code>TrySchedulePeriodic</code> et <code>TryStartThread</code> renvoient <code>false</code>. Un pilote qui doit fonctionner dans un tel noyau vérifie ces résultats. Le moteur s'exécute alors de façon synchrone : le thread qui publie ou retire un nœud vide lui-même la file, et le journal indique <code>engine started, inline (no worker)</code>.</p>
-<p>Où qu'il s'exécute, le code d'un pilote se trouve dans l'un des deux <a href="driver-concepts/interrupt-context.html">contextes</a> : thread ou interruption.</p>
+<h2 id="les-deux-contextes-dexécution-et-le-garde-fou" data-audio="ed7e96bbec36b61d">Les deux contextes d'exécution et le garde-fou</h2>
+<p data-audio="e4247f2834e10758">Les sondages, les démontages et les éléments de travail s'exécutent un par un sur le thread de travail du kit, si bien qu'un pilote n'en voit jamais deux se chevaucher. Seuls les threads de pilote s'exécutent en même temps qu'eux.</p>
+<p data-audio="96c796d5eba023f9">Un noyau compilé avec <code>CosmosEnableScheduler</code> désactivé n'a pas de thread de travail : le sondage fonctionne toujours, mais <code>WorkItem.Schedule</code>, <code>TrySchedulePeriodic</code> et <code>TryStartThread</code> renvoient <code>false</code>. Un pilote qui doit fonctionner dans un tel noyau vérifie ces résultats. Le moteur s'exécute alors de façon synchrone : le thread qui publie ou retire un nœud vide lui-même la file, et le journal indique <code>engine started, inline (no worker)</code>.</p>
+<p data-audio="198f327cc2cbe2cd">Où qu'il s'exécute, le code d'un pilote se trouve dans l'un des deux <a href="driver-concepts/interrupt-context.html">contextes</a> : thread ou interruption.</p>
 <table>
 <thead>
 <tr>
@@ -274,40 +274,40 @@ public sealed class SampleDriver : Driver
 </tr>
 </tbody>
 </table>
-<p><code>Transmit</code> et <code>IAudioOutput.Write</code> sont les exceptions parmi les méthodes de périphérique : elles n'attendent jamais qu'il y ait de la place, et signalent plutôt une file pleine (<code>false</code>, ou une écriture partielle).</p>
-<p><strong>Un gestionnaire d'interruption s'exécute en contexte d'interruption.</strong> Il s'exécute sur la pile du thread qu'il a interrompu, interruptions masquées, si bien que ni un thread ni le minuteur ne peuvent s'exécuter sur ce CPU avant qu'il ne rende la main, et que s'il attend l'un ou l'autre, il attend indéfiniment. C'est pourquoi son <code>InterruptContext</code> ne propose que trois appels (<code>Mask()</code> pour masquer sa propre source, <code>Signal(DeviceEvent)</code> pour signaler un thread en attente et <code>Schedule(WorkItem)</code> pour planifier un travail qui a besoin du contexte de thread), et pourquoi il doit acquitter le périphérique et confier le reste à un élément de travail. Il peut aussi lire et écrire ses registres et ses tampons DMA, et remonter ses événements via un récepteur (l'objet que le kit renvoie quand un pilote publie un périphérique, voir <a href="#publishing-a-device">Publier un périphérique</a>). Il ne doit pas bloquer, et il ne doit pas allouer (pas de <code>new</code> d'un type référence, pas de construction de chaîne, pas de lambda qui capture). Les gestionnaires d'interruption propres au noyau allouent bel et bien, et le ramasse-miettes le tolère ; pour les gestionnaires d'interruption des pilotes, le kit l'interdit par règle de sécurité, car une allocation peut entraîner des mécanismes du runtime qui se comportent mal en contexte d'interruption, notamment la résolution du dispatch d'interface et la levée d'exceptions.</p>
-<p>Appeler depuis un gestionnaire d'interruption un membre du kit réservé au contexte de thread (une méthode de <code>DeviceBinding</code>, ou un membre d'objet d'accès comme un transfert <code>UsbAccess</code> ou <code>Ps2Access.TryCommand</code>) arrête le noyau par une panique qui nomme ce membre. Sur le bus synthétique, l'appel lève plutôt une exception : le kit enregistre l'erreur sur le nœud et masque la source, afin qu'un test puisse le vérifier. Rien ne détecte une allocation : le garde-fou ne s'exécute qu'à l'intérieur de ces membres du kit, jamais dans le code du pilote lui-même.</p>
+<p data-audio="cfcc0d80c0f0f90b"><code>Transmit</code> et <code>IAudioOutput.Write</code> sont les exceptions parmi les méthodes de périphérique : elles n'attendent jamais qu'il y ait de la place, et signalent plutôt une file pleine (<code>false</code>, ou une écriture partielle).</p>
+<p data-audio="830f38b848014cb2"><strong>Un gestionnaire d'interruption s'exécute en contexte d'interruption.</strong> Il s'exécute sur la pile du thread qu'il a interrompu, interruptions masquées, si bien que ni un thread ni le minuteur ne peuvent s'exécuter sur ce CPU avant qu'il ne rende la main, et que s'il attend l'un ou l'autre, il attend indéfiniment. C'est pourquoi son <code>InterruptContext</code> ne propose que trois appels (<code>Mask()</code> pour masquer sa propre source, <code>Signal(DeviceEvent)</code> pour signaler un thread en attente et <code>Schedule(WorkItem)</code> pour planifier un travail qui a besoin du contexte de thread), et pourquoi il doit acquitter le périphérique et confier le reste à un élément de travail. Il peut aussi lire et écrire ses registres et ses tampons DMA, et remonter ses événements via un récepteur (l'objet que le kit renvoie quand un pilote publie un périphérique, voir <a href="#publishing-a-device">Publier un périphérique</a>). Il ne doit pas bloquer, et il ne doit pas allouer (pas de <code>new</code> d'un type référence, pas de construction de chaîne, pas de lambda qui capture). Les gestionnaires d'interruption propres au noyau allouent bel et bien, et le ramasse-miettes le tolère ; pour les gestionnaires d'interruption des pilotes, le kit l'interdit par règle de sécurité, car une allocation peut entraîner des mécanismes du runtime qui se comportent mal en contexte d'interruption, notamment la résolution du dispatch d'interface et la levée d'exceptions.</p>
+<p data-audio="b78b2163ff8a7930">Appeler depuis un gestionnaire d'interruption un membre du kit réservé au contexte de thread (une méthode de <code>DeviceBinding</code>, ou un membre d'objet d'accès comme un transfert <code>UsbAccess</code> ou <code>Ps2Access.TryCommand</code>) arrête le noyau par une panique qui nomme ce membre. Sur le bus synthétique, l'appel lève plutôt une exception : le kit enregistre l'erreur sur le nœud et masque la source, afin qu'un test puisse le vérifier. Rien ne détecte une allocation : le garde-fou ne s'exécute qu'à l'intérieur de ces membres du kit, jamais dans le code du pilote lui-même.</p>
 <hr>
 <p><a id="the-attribute-and-the-manifest"></a></p>
-<h2 id="lattribut-et-le-manifeste">L'attribut et le manifeste</h2>
-<p>Le build enregistre chaque classe marquée <code>[Driver]</code> : un <a href="driver-concepts/source-generators.html">générateur de source</a> écrit dans le projet du noyau <code>DriverManifest.g.cs</code>, un fichier qui construit chaque pilote une fois au démarrage (<a href="../dev/build/driver-manifest.html">Manifeste des pilotes</a> décrit le générateur). Une classe de pilote doit dériver de <code>Driver</code>, être concrète et non générique, et avoir un constructeur sans paramètre. Elle peut être <code>internal</code> dans le projet du noyau, mais doit être <code>public</code> dans une bibliothèque de pilotes (<a href="#a-driver-library">Une bibliothèque de pilotes</a>). Une classe qui enfreint l'une de ces règles est laissée hors du manifeste avec l'avertissement <code>COSMOSGEN001</code>, et n'apparaît donc pas sur la ligne <code>manifest:</code> du journal de démarrage.</p>
-<p>L'attribut accepte deux options :</p>
+<h2 id="lattribut-et-le-manifeste" data-audio="92cf6142ad4dd74c">L'attribut et le manifeste</h2>
+<p data-audio="d544a316ab4dd0bd">Le build enregistre chaque classe marquée <code>[Driver]</code> : un <a href="driver-concepts/source-generators.html">générateur de source</a> écrit dans le projet du noyau <code>DriverManifest.g.cs</code>, un fichier qui construit chaque pilote une fois au démarrage (<a href="../dev/build/driver-manifest.html">Manifeste des pilotes</a> décrit le générateur). Une classe de pilote doit dériver de <code>Driver</code>, être concrète et non générique, et avoir un constructeur sans paramètre. Elle peut être <code>internal</code> dans le projet du noyau, mais doit être <code>public</code> dans une bibliothèque de pilotes (<a href="#a-driver-library">Une bibliothèque de pilotes</a>). Une classe qui enfreint l'une de ces règles est laissée hors du manifeste avec l'avertissement <code>COSMOSGEN001</code>, et n'apparaît donc pas sur la ligne <code>manifest:</code> du journal de démarrage.</p>
+<p data-audio="cb4c2ddada2505fe">L'attribut accepte deux options :</p>
 <ul>
-<li><code>[Driver(Feature = DriverFeature.Keyboard)]</code> n'enregistre le pilote que si le <a href="driver-concepts/trimming.html">commutateur de fonctionnalité</a> correspondant (<code>CosmosEnableKeyboard</code>) est activé ; sinon il est éliminé par le trimming, laissé hors du noyau compilé.</li>
-<li><code>[Driver(Default = false)]</code> n'enregistre le pilote que si le noyau l'inclut explicitement par son nom (<a href="#excluding-and-opting-in">Exclure et inclure explicitement</a>).</li>
+<li data-audio="13ff77c1a3d42eef"><code>[Driver(Feature = DriverFeature.Keyboard)]</code> n'enregistre le pilote que si le <a href="driver-concepts/trimming.html">commutateur de fonctionnalité</a> correspondant (<code>CosmosEnableKeyboard</code>) est activé ; sinon il est éliminé par le trimming, laissé hors du noyau compilé.</li>
+<li data-audio="1e61c5dd457d6cc4"><code>[Driver(Default = false)]</code> n'enregistre le pilote que si le noyau l'inclut explicitement par son nom (<a href="#excluding-and-opting-in">Exclure et inclure explicitement</a>).</li>
 </ul>
-<p>L'ordre du manifeste est déterministe (les pilotes propres au noyau d'abord, puis ceux des bibliothèques référencées) et il est affiché au démarrage.</p>
+<p data-audio="d454c072da37eff5">L'ordre du manifeste est déterministe (les pilotes propres au noyau d'abord, puis ceux des bibliothèques référencées) et il est affiché au démarrage.</p>
 <hr>
 <p><a id="identity-and-matches"></a></p>
-<h2 id="identité-et-correspondances">Identité et correspondances</h2>
-<p>Chaque nœud a une <code>DeviceIdentity</code>, définie par son bus : <code>BusName</code>, <code>Address</code>, et <code>Describe()</code> pour le journal. Le <code>Path</code> du nœud réunit les deux premiers (<code>pci:0000:00:03.0</code>) et c'est sous ce nom que le journal désigne le nœud.</p>
-<p>Le <code>Matches</code> d'un pilote est une liste de <code>DeviceMatch</code>. Chacun teste une identité et a une <code>Specificity</code> : le nombre de champs qu'il vérifie. Chaque type de bus a sa propre paire de types (<code>PciIdentity</code> et <code>PciMatch</code>, <code>UsbIdentity</code> et <code>UsbMatch</code>, ...), décrits avec leurs bus plus bas. Sur le bus synthétique, une correspondance désigne un seul périphérique ou tous :</p>
+<h2 id="identité-et-correspondances" data-audio="58bde5b1467a9936">Identité et correspondances</h2>
+<p data-audio="7e9c92f108786c27">Chaque nœud a une <code>DeviceIdentity</code>, définie par son bus : <code>BusName</code>, <code>Address</code>, et <code>Describe()</code> pour le journal. Le <code>Path</code> du nœud réunit les deux premiers (<code>pci:0000:00:03.0</code>) et c'est sous ce nom que le journal désigne le nœud.</p>
+<p data-audio="9f35244497f17b23">Le <code>Matches</code> d'un pilote est une liste de <code>DeviceMatch</code>. Chacun teste une identité et a une <code>Specificity</code> : le nombre de champs qu'il vérifie. Chaque type de bus a sa propre paire de types (<code>PciIdentity</code> et <code>PciMatch</code>, <code>UsbIdentity</code> et <code>UsbMatch</code>, ...), décrits avec leurs bus plus bas. Sur le bus synthétique, une correspondance désigne un seul périphérique ou tous :</p>
 <pre><code class="lang-csharp">// This device and no other: specificity 1.
 private readonly DeviceMatch[] _matches = [SyntheticMatch.Key(&quot;kbd&quot;)];
 
 // Every synthetic device: specificity 0.
 private readonly DeviceMatch[] _matches = [SyntheticMatch.Any()];
 </code></pre>
-<p>Quand un nœud apparaît, le kit <a href="driver-concepts/driver-matching.html">ordonne les pilotes correspondants</a> par <code>Priority</code>, puis par spécificité (la plus élevée d'abord), puis par ordre du manifeste, et propose le nœud à chacun jusqu'à ce que l'un d'eux renvoie <code>Bound</code> :</p>
+<p data-audio="540eea74a0ec610d">Quand un nœud apparaît, le kit <a href="driver-concepts/driver-matching.html">ordonne les pilotes correspondants</a> par <code>Priority</code>, puis par spécificité (la plus élevée d'abord), puis par ordre du manifeste, et propose le nœud à chacun jusqu'à ce que l'un d'eux renvoie <code>Bound</code> :</p>
 <pre><code>[Drivers] synthetic:prio candidates: HighPriorityDriver(prio 10, spec 1) LowPriorityDriver(prio 0, spec 1)
 [Drivers] synthetic:prio offer HighPriorityDriver -&gt; bound
 </code></pre>
-<p>Pour remplacer un pilote fourni pour le même matériel, donnez au vôtre une <code>Priority</code> supérieure à <code>0</code> : chaque pilote fourni la laisse à <code>0</code>, la valeur par défaut. Un nœud qu'aucun pilote ne prend est journalisé <code>no driver</code> et reste <code>Unbound</code>.</p>
+<p data-audio="7b3f71d22dc8539a">Pour remplacer un pilote fourni pour le même matériel, donnez au vôtre une <code>Priority</code> supérieure à <code>0</code> : chaque pilote fourni la laisse à <code>0</code>, la valeur par défaut. Un nœud qu'aucun pilote ne prend est journalisé <code>no driver</code> et reste <code>Unbound</code>.</p>
 <hr>
 <p><a id="probe-and-the-binding"></a></p>
-<h2 id="probe-et-la-liaison">Probe et la liaison</h2>
-<p><code>Probe</code> est le seul point d'entrée obligatoire, et <code>DeviceBinding</code> est le seul moyen pour le pilote d'accéder au matériel et au noyau. Tout ce que le pilote acquiert à travers elle (fenêtres de registres, mémoire DMA, interruptions, événements, éléments de travail, threads, périphériques publiés, nœuds enfants) est enregistré sur la liaison et libéré par le kit, si bien qu'un pilote n'écrit jamais de code de nettoyage.</p>
-<p>Un sondage lit le nœud (<code>binding.Node.Resources</code>, <code>binding.Node.Interrupts</code>, et <code>binding.Node.Access&lt;T&gt;()</code>, l'objet d'accès, que le bus fournit pour dialoguer avec le périphérique et qui est décrit avec chaque bus plus bas), acquiert ce dont il a besoin, crée son état propre au périphérique, publie le périphérique et rend la main. Voici un pilote complet, pour un clavier sur le bus synthétique :</p>
+<h2 id="probe-et-la-liaison" data-audio="736d83da49ac3114">Probe et la liaison</h2>
+<p data-audio="3656834e81c99688"><code>Probe</code> est le seul point d'entrée obligatoire, et <code>DeviceBinding</code> est le seul moyen pour le pilote d'accéder au matériel et au noyau. Tout ce que le pilote acquiert à travers elle (fenêtres de registres, mémoire DMA, interruptions, événements, éléments de travail, threads, périphériques publiés, nœuds enfants) est enregistré sur la liaison et libéré par le kit, si bien qu'un pilote n'écrit jamais de code de nettoyage.</p>
+<p data-audio="ef2f7cfc784b032d">Un sondage lit le nœud (<code>binding.Node.Resources</code>, <code>binding.Node.Interrupts</code>, et <code>binding.Node.Access&lt;T&gt;()</code>, l'objet d'accès, que le bus fournit pour dialoguer avec le périphérique et qui est décrit avec chaque bus plus bas), acquiert ce dont il a besoin, crée son état propre au périphérique, publie le périphérique et rend la main. Voici un pilote complet, pour un clavier sur le bus synthétique :</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.HAL.DriverKit;
 using Cosmos.Kernel.HAL.DriverKit.Buses.Synthetic;
 using Cosmos.Kernel.HAL.DriverKit.Interrupts;
@@ -362,7 +362,7 @@ public sealed class SyntheticKeyboardDriver : Driver
     }
 }
 </code></pre>
-<p>L'objet d'état est une classe ordinaire, pas un <code>Driver</code> : il en existe un par périphérique, et il implémente le contrat du périphérique, possède le gestionnaire d'interruption et détient chaque objet du kit que le sondage a acquis :</p>
+<p data-audio="1af47a25eb5bb9cd">L'objet d'état est une classe ordinaire, pas un <code>Driver</code> : il en existe un par périphérique, et il implémente le contrat du périphérique, possède le gestionnaire d'interruption et détient chaque objet du kit que le sondage a acquis :</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.HAL.Devices.Input;
 using Cosmos.Kernel.HAL.DriverKit;
 using Cosmos.Kernel.HAL.DriverKit.Interrupts;
@@ -425,38 +425,38 @@ public sealed class KeyboardState : IKeyboard
     }
 }
 </code></pre>
-<p>Aucune des deux classes n'alloue de pages, ne programme de contrôleur d'interruptions, n'enregistre le clavier auprès d'un gestionnaire ni ne libère quoi que ce soit : la liaison fait tout cela. Les sections ci-dessous couvrent ses membres ; leurs exemples sont des extraits du <code>Probe</code> d'un pilote ou de son objet d'état.</p>
+<p data-audio="ea5bd8f1ee110c14">Aucune des deux classes n'alloue de pages, ne programme de contrôleur d'interruptions, n'enregistre le clavier auprès d'un gestionnaire ni ne libère quoi que ce soit : la liaison fait tout cela. Les sections ci-dessous couvrent ses membres ; leurs exemples sont des extraits du <code>Probe</code> d'un pilote ou de son objet d'état.</p>
 <p><a id="register-windows"></a></p>
-<h3 id="fenêtres-de-registres">Fenêtres de registres</h3>
-<p>On accède aux <a href="driver-concepts/registers.html">registres</a> d'un périphérique à travers une fenêtre de registres : <code>binding.MapRegisters(resourceIndex)</code> mappe l'une des <code>Node.Resources</code> et renvoie une <code>RegisterWindow</code>, avec <code>Read8</code> à <code>Read64</code> et <code>Write8</code> à <code>Write64</code> à un décalage donné en octets. Chaque accès fait l'objet d'un contrôle de bornes et, sur une fenêtre mémoire, doit aussi être aligné sur sa largeur. Chaque accès porte les <a href="driver-concepts/barriers.html">barrières</a> dont il a besoin, si bien qu'une écriture dans le doorbell arrive toujours après les écritures en mémoire DMA qui la précèdent. Le même code fonctionne sur une fenêtre mémoire, sur la fenêtre RAM d'un nœud synthétique et sur une plage de ports x64, sauf qu'une plage de ports n'a pas d'accès 64 bits : <code>Read64</code> et <code>Write64</code> y lèvent <code>NotSupportedException</code>. Les accesseurs sont sûrs depuis un gestionnaire d'interruption, et lèvent une exception une fois la liaison démontée.</p>
+<h3 id="fenêtres-de-registres" data-audio="8233ac0267ae2bdf">Fenêtres de registres</h3>
+<p data-audio="8c653997ef75fd39">On accède aux <a href="driver-concepts/registers.html">registres</a> d'un périphérique à travers une fenêtre de registres : <code>binding.MapRegisters(resourceIndex)</code> mappe l'une des <code>Node.Resources</code> et renvoie une <code>RegisterWindow</code>, avec <code>Read8</code> à <code>Read64</code> et <code>Write8</code> à <code>Write64</code> à un décalage donné en octets. Chaque accès fait l'objet d'un contrôle de bornes et, sur une fenêtre mémoire, doit aussi être aligné sur sa largeur. Chaque accès porte les <a href="driver-concepts/barriers.html">barrières</a> dont il a besoin, si bien qu'une écriture dans le doorbell arrive toujours après les écritures en mémoire DMA qui la précèdent. Le même code fonctionne sur une fenêtre mémoire, sur la fenêtre RAM d'un nœud synthétique et sur une plage de ports x64, sauf qu'une plage de ports n'a pas d'accès 64 bits : <code>Read64</code> et <code>Write64</code> y lèvent <code>NotSupportedException</code>. Les accesseurs sont sûrs depuis un gestionnaire d'interruption, et lèvent une exception une fois la liaison démontée.</p>
 <p><a id="bulk-regions"></a></p>
-<h3 id="régions-en-bloc">Régions en bloc</h3>
-<p><code>binding.MapRegion(resourceIndex, RegionCaching)</code> mappe une ressource comme de la mémoire ordinaire, pour un framebuffer ou une file de commandes, et renvoie une <code>DeviceRegion</code>. Contrairement à ceux d'une fenêtre de registres, ses accès ne sont ni vérifiés ni ordonnés ; un sondage mappe un framebuffer et y dessine à travers un span :</p>
+<h3 id="régions-en-bloc" data-audio="11ddf2d7e67fe005">Régions en bloc</h3>
+<p data-audio="3974e0bd5ba61c9e"><code>binding.MapRegion(resourceIndex, RegionCaching)</code> mappe une ressource comme de la mémoire ordinaire, pour un framebuffer ou une file de commandes, et renvoie une <code>DeviceRegion</code>. Contrairement à ceux d'une fenêtre de registres, ses accès ne sont ni vérifiés ni ordonnés ; un sondage mappe un framebuffer et y dessine à travers un span :</p>
 <pre><code class="lang-csharp">// In Probe:
 DeviceRegion framebuffer = binding.MapRegion(1, RegionCaching.WriteCombining);
 framebuffer.Span.Fill(0);
 Span&lt;uint&gt; pixels = framebuffer.As&lt;uint&gt;();
 pixels[0] = 0x00FF0000;
 </code></pre>
-<p>Le second argument indique au CPU comment mettre la région en cache. Choisissez-le selon ce que contient la région :</p>
+<p data-audio="4c52f60ac6acf983">Le second argument indique au CPU comment mettre la région en cache. Choisissez-le selon ce que contient la région :</p>
 <ul>
-<li><code>RegionCaching.Device</code> pour les commandes que lit le périphérique, comme une file de commandes : chaque lecture et chaque écriture va directement au périphérique, dans l'ordre.</li>
-<li><code>RegionCaching.WriteCombining</code> pour un framebuffer : les écritures sont regroupées en rafales, ce qui est bien plus rapide pour dessiner des pixels.</li>
-<li><code>RegionCaching.Normal</code> pour de la RAM ordinaire partagée avec le périphérique.</li>
+<li data-audio="7e78e8e0206f1fca"><code>RegionCaching.Device</code> pour les commandes que lit le périphérique, comme une file de commandes : chaque lecture et chaque écriture va directement au périphérique, dans l'ordre.</li>
+<li data-audio="2bbb7d050ff5825a"><code>RegionCaching.WriteCombining</code> pour un framebuffer : les écritures sont regroupées en rafales, ce qui est bien plus rapide pour dessiner des pixels.</li>
+<li data-audio="601d214bdf7564d1"><code>RegionCaching.Normal</code> pour de la RAM ordinaire partagée avec le périphérique.</li>
 </ul>
-<p>Sur x64, <code>WriteCombining</code> est appliqué à chaque bloc de 2 Mio que la région couvre entièrement ; un bloc qu'elle partage avec autre chose reste en <code>Device</code>. Tout autre choix, et tout choix sur ARM64, est aujourd'hui mappé en <code>Device</code> ; la fenêtre RAM d'un nœud synthétique garde le mappage normal du noyau quel que soit le choix. Choisissez quand même la bonne valeur : le kit l'enregistre dans <code>DeviceRegion.Caching</code> et l'appliquera dès que la plateforme le prendra en charge.</p>
+<p data-audio="787ae2dfbcd50154">Sur x64, <code>WriteCombining</code> est appliqué à chaque bloc de 2 Mio que la région couvre entièrement ; un bloc qu'elle partage avec autre chose reste en <code>Device</code>. Tout autre choix, et tout choix sur ARM64, est aujourd'hui mappé en <code>Device</code> ; la fenêtre RAM d'un nœud synthétique garde le mappage normal du noyau quel que soit le choix. Choisissez quand même la bonne valeur : le kit l'enregistre dans <code>DeviceRegion.Caching</code> et l'appliquera dès que la plateforme le prendra en charge.</p>
 <p><a id="dma-memory"></a></p>
-<h3 id="mémoire-dma">Mémoire DMA</h3>
-<p><code>binding.AllocateDma(length, alignment)</code> renvoie un <code>DmaBuffer</code> : une mémoire mise à zéro et <a href="driver-concepts/physical-addresses.html">physiquement contiguë</a>, avec <code>PhysicalAddress</code> pour le périphérique et <code>Span</code> pour le CPU.</p>
-<p>La mémoire <a href="driver-concepts/dma.html">DMA</a> contient généralement un <a href="driver-concepts/descriptor-rings.html">anneau de descripteurs</a> : un tableau fixe de descripteurs, chacun pointant vers un tampon de données, que le pilote et le périphérique se renvoient l'un à l'autre comme une file circulaire. Le pilote écrit dans un registre (le doorbell) quand il cède de nouveaux descripteurs, et le périphérique marque chacun comme terminé. Une carte réseau, par exemple, a un anneau de réception que le périphérique remplit de trames entrantes et un anneau d'émission que le pilote remplit de trames sortantes.</p>
-<p>Pour un périphérique qui n'adresse que 32 bits, <code>TryAllocateDma</code> prend une contrainte et renvoie <code>false</code> au lieu de lever une exception quand le tampon ne la respecte pas. Le kit n'a pas encore de réserve de mémoire basse : il alloue comme d'habitude et libère le tampon quand celui-ci se termine au-dessus de 4 Gio :</p>
+<h3 id="mémoire-dma" data-audio="5bdf119b76e4b9ef">Mémoire DMA</h3>
+<p data-audio="55f490bc34817875"><code>binding.AllocateDma(length, alignment)</code> renvoie un <code>DmaBuffer</code> : une mémoire mise à zéro et <a href="driver-concepts/physical-addresses.html">physiquement contiguë</a>, avec <code>PhysicalAddress</code> pour le périphérique et <code>Span</code> pour le CPU.</p>
+<p data-audio="a57cff6f85e63138">La mémoire <a href="driver-concepts/dma.html">DMA</a> contient généralement un <a href="driver-concepts/descriptor-rings.html">anneau de descripteurs</a> : un tableau fixe de descripteurs, chacun pointant vers un tampon de données, que le pilote et le périphérique se renvoient l'un à l'autre comme une file circulaire. Le pilote écrit dans un registre (le doorbell) quand il cède de nouveaux descripteurs, et le périphérique marque chacun comme terminé. Une carte réseau, par exemple, a un anneau de réception que le périphérique remplit de trames entrantes et un anneau d'émission que le pilote remplit de trames sortantes.</p>
+<p data-audio="61f0bd1548ad589d">Pour un périphérique qui n'adresse que 32 bits, <code>TryAllocateDma</code> prend une contrainte et renvoie <code>false</code> au lieu de lever une exception quand le tampon ne la respecte pas. Le kit n'a pas encore de réserve de mémoire basse : il alloue comme d'habitude et libère le tampon quand celui-ci se termine au-dessus de 4 Gio :</p>
 <pre><code class="lang-csharp">// In Probe:
 if (!binding.TryAllocateDma(RingBytes, 4096, DmaConstraints.Addressable32Bit, out DmaBuffer? ring))
 {
     return ProbeResult.Declined(&quot;no DMA memory below 4 GiB&quot;);
 }
 </code></pre>
-<p>Le DMA est cohérent, seul l'ordre compte donc. Appelez <code>DmaBuffer.WriteBarrier()</code> entre le remplissage d'un descripteur et sa remise au périphérique, et <code>DmaBuffer.ReadBarrier()</code> entre la lecture d'un indicateur écrit par le périphérique et la lecture des données qu'il protège. Remettre un descripteur au périphérique s'écrit ainsi ; l'écriture dans le doorbell qui suit n'a besoin d'aucune barrière, car les écritures de registres portent la leur :</p>
+<p data-audio="291ea807eb242bba">Le DMA est cohérent, seul l'ordre compte donc. Appelez <code>DmaBuffer.WriteBarrier()</code> entre le remplissage d'un descripteur et sa remise au périphérique, et <code>DmaBuffer.ReadBarrier()</code> entre la lecture d'un indicateur écrit par le périphérique et la lecture des données qu'il protège. Remettre un descripteur au périphérique s'écrit ainsi ; l'écriture dans le doorbell qui suit n'a besoin d'aucune barrière, car les écritures de registres portent la leur :</p>
 <pre><code class="lang-csharp">// When sending, for example in Transmit:
 Span&lt;byte&gt; descriptors = ring.Span;
 descriptors[8] = 0x01;                   // fill the descriptor
@@ -465,10 +465,10 @@ descriptors[0] = OwnedByDevice;          // then hand it over
 
 window.Write32(DoorbellOffset, 1);       // no barrier needed
 </code></pre>
-<p>Ne remettez jamais un tableau managé à un périphérique : le ramasse-miettes ne sait pas que le périphérique le détient.</p>
+<p data-audio="b295bcae423d5ce5">Ne remettez jamais un tableau managé à un périphérique : le ramasse-miettes ne sait pas que le périphérique le détient.</p>
 <p><a id="interrupts"></a></p>
-<h3 id="interruptions">Interruptions</h3>
-<p><code>binding.TryRequestInterrupt(source, handler, out handle)</code> connecte un gestionnaire d'interruption à l'une des <code>Node.Interrupts</code>. Elle renvoie <code>false</code> quand la plateforme ne peut pas acheminer cette interruption, afin que le pilote puisse décliner ou scruter à la place, c'est-à-dire lire l'état du périphérique à intervalles réguliers, au rythme d'un minuteur, plutôt qu'attendre une interruption. Le gestionnaire d'interruption est actif dès que l'appel renvoie <code>true</code>, ce qui permet à un sondage d'envoyer une commande et d'attendre l'interruption ; armez le périphérique en dernier, par l'écriture de registre qui lui permet de commencer à lever des interruptions, s'il ne doit pas interrompre plus tôt. Le sondage connecte son gestionnaire d'interruption et garde le handle :</p>
+<h3 id="interruptions" data-audio="2351b75ad2457e4c">Interruptions</h3>
+<p data-audio="d85864f902407a3d"><code>binding.TryRequestInterrupt(source, handler, out handle)</code> connecte un gestionnaire d'interruption à l'une des <code>Node.Interrupts</code>. Elle renvoie <code>false</code> quand la plateforme ne peut pas acheminer cette interruption, afin que le pilote puisse décliner ou scruter à la place, c'est-à-dire lire l'état du périphérique à intervalles réguliers, au rythme d'un minuteur, plutôt qu'attendre une interruption. Le gestionnaire d'interruption est actif dès que l'appel renvoie <code>true</code>, ce qui permet à un sondage d'envoyer une commande et d'attendre l'interruption ; armez le périphérique en dernier, par l'écriture de registre qui lui permet de commencer à lever des interruptions, s'il ne doit pas interrompre plus tôt. Le sondage connecte son gestionnaire d'interruption et garde le handle :</p>
 <pre><code class="lang-csharp">// In Probe:
 if (!binding.TryRequestInterrupt(binding.Node.Interrupts[0], state.OnInterrupt, out InterruptHandle? handle))
 {
@@ -477,7 +477,7 @@ if (!binding.TryRequestInterrupt(binding.Node.Interrupts[0], state.OnInterrupt, 
 
 state.Handle = handle;
 </code></pre>
-<p>Le gestionnaire d'interruption s'exécute en contexte d'interruption : il <a href="driver-concepts/interrupt-delivery.html">acquitte le périphérique</a> et laisse le vrai travail à un élément de travail. Ici, c'est une méthode <code>OnInterrupt</code> de l'objet d'état :</p>
+<p data-audio="68168da45efb6a8c">Le gestionnaire d'interruption s'exécute en contexte d'interruption : il <a href="driver-concepts/interrupt-delivery.html">acquitte le périphérique</a> et laisse le vrai travail à un élément de travail. Ici, c'est une méthode <code>OnInterrupt</code> de l'objet d'état :</p>
 <pre><code class="lang-csharp">// In the state object, in interrupt context:
 public void OnInterrupt(InterruptContext context)
 {
@@ -486,11 +486,11 @@ public void OnInterrupt(InterruptContext context)
     context.Schedule(ReceiveWork);
 }
 </code></pre>
-<p>L'<code>InterruptHandle</code> masque et démasque la source (<code>Mask()</code>, <code>Unmask()</code>) depuis n'importe quel contexte. Un gestionnaire d'interruption qui lève une exception laisse sa source masquée.</p>
+<p data-audio="64ff95f85f4bfc56">L'<code>InterruptHandle</code> masque et démasque la source (<code>Mask()</code>, <code>Unmask()</code>) depuis n'importe quel contexte. Un gestionnaire d'interruption qui lève une exception laisse sa source masquée.</p>
 <p><a id="events-and-waiting"></a></p>
-<h3 id="événements-et-attente">Événements et attente</h3>
-<p><code>binding.CreateEvent()</code> renvoie un <code>DeviceEvent</code>. Un gestionnaire d'interruption le signale avec <code>context.Signal(evt)</code> ; un thread l'attend avec <code>binding.Wait(evt, timeoutMilliseconds)</code>, qui renvoie <code>true</code> sur un signal, et <code>false</code> à l'expiration du délai ou une fois le démontage commencé.</p>
-<p>Un sondage peut envoyer une commande et attendre que le périphérique réponde. Le gestionnaire d'interruption appelle <code>context.Signal(CommandDone)</code>, et le sondage attend sur le même événement :</p>
+<h3 id="événements-et-attente" data-audio="3145e57273e99ca0">Événements et attente</h3>
+<p data-audio="45fc96d6d37f17a0"><code>binding.CreateEvent()</code> renvoie un <code>DeviceEvent</code>. Un gestionnaire d'interruption le signale avec <code>context.Signal(evt)</code> ; un thread l'attend avec <code>binding.Wait(evt, timeoutMilliseconds)</code>, qui renvoie <code>true</code> sur un signal, et <code>false</code> à l'expiration du délai ou une fois le démontage commencé.</p>
+<p data-audio="5d55d4f755f07961">Un sondage peut envoyer une commande et attendre que le périphérique réponde. Le gestionnaire d'interruption appelle <code>context.Signal(CommandDone)</code>, et le sondage attend sur le même événement :</p>
 <pre><code class="lang-csharp">// In Probe:
 state.CommandDone = binding.CreateEvent();
 // ... connect the interrupt, then send the command
@@ -501,14 +501,14 @@ if (!binding.Wait(state.CommandDone, 100))
     return ProbeResult.Failed(&quot;the device did not answer the reset&quot;);
 }
 </code></pre>
-<p>Pour de courtes attentes en contexte de thread, <code>binding.Delay(microseconds)</code> fait une attente active en tournant sur le CPU, ce qui convient à un registre qui a besoin de quelques microsecondes après une écriture, et <code>binding.Sleep(milliseconds)</code> cède le CPU pour que d'autres threads s'exécutent pendant ce temps :</p>
+<p data-audio="8dcfadf0f437ef31">Pour de courtes attentes en contexte de thread, <code>binding.Delay(microseconds)</code> fait une attente active en tournant sur le CPU, ce qui convient à un registre qui a besoin de quelques microsecondes après une écriture, et <code>binding.Sleep(milliseconds)</code> cède le CPU pour que d'autres threads s'exécutent pendant ce temps :</p>
 <pre><code class="lang-csharp">// In Probe or a work item:
 window.Write32(ControlOffset, ResetBit);
 binding.Delay(10);   // the device needs 10 µs before the next access
 </code></pre>
 <p><a id="work-items"></a></p>
-<h3 id="éléments-de-travail">Éléments de travail</h3>
-<p>Un gestionnaire d'interruption confie son vrai travail à un élément de travail : <code>binding.CreateWorkItem(callback)</code> renvoie un <code>WorkItem</code> dont le callback s'exécute sur le thread de travail du kit une fois planifié. <code>context.Schedule(item)</code> depuis un gestionnaire d'interruption, ou <code>item.Schedule()</code> depuis n'importe où, le met en file sans allouer ; l'appel renvoie <code>false</code> quand l'élément est déjà en file, qu'il a été annulé par le démontage, ou que le noyau n'a pas de thread de travail. Créez les éléments de travail dans <code>Probe</code> et planifiez-les plus tard :</p>
+<h3 id="éléments-de-travail" data-audio="458ed2369fdf3b30">Éléments de travail</h3>
+<p data-audio="428a2ca6eef5e668">Un gestionnaire d'interruption confie son vrai travail à un élément de travail : <code>binding.CreateWorkItem(callback)</code> renvoie un <code>WorkItem</code> dont le callback s'exécute sur le thread de travail du kit une fois planifié. <code>context.Schedule(item)</code> depuis un gestionnaire d'interruption, ou <code>item.Schedule()</code> depuis n'importe où, le met en file sans allouer ; l'appel renvoie <code>false</code> quand l'élément est déjà en file, qu'il a été annulé par le démontage, ou que le noyau n'a pas de thread de travail. Créez les éléments de travail dans <code>Probe</code> et planifiez-les plus tard :</p>
 <pre><code class="lang-csharp">// In Probe: create the work item once.
 state.ReceiveWork = binding.CreateWorkItem(state.DrainReceiveRing);
 
@@ -522,8 +522,8 @@ public void DrainReceiveRing()
 }
 </code></pre>
 <p><a id="periodic-work"></a></p>
-<h3 id="travail-périodique">Travail périodique</h3>
-<p><code>binding.TrySchedulePeriodic(intervalMilliseconds, item)</code> exécute un élément de travail à intervalle régulier jusqu'au démontage, l'intervalle étant arrondi au tick du minuteur. Elle renvoie <code>false</code> quand le noyau n'a pas de minuteur ou pas d'ordonnanceur. Le kit ne scrute jamais à la place d'un pilote : un pilote qui doit scruter planifie donc son propre élément de travail, ici une méthode <code>OnPoll</code> de l'objet d'état :</p>
+<h3 id="travail-périodique" data-audio="e8a540cddbbab0be">Travail périodique</h3>
+<p data-audio="9dd5bf88082a1b68"><code>binding.TrySchedulePeriodic(intervalMilliseconds, item)</code> exécute un élément de travail à intervalle régulier jusqu'au démontage, l'intervalle étant arrondi au tick du minuteur. Elle renvoie <code>false</code> quand le noyau n'a pas de minuteur ou pas d'ordonnanceur. Le kit ne scrute jamais à la place d'un pilote : un pilote qui doit scruter planifie donc son propre élément de travail, ici une méthode <code>OnPoll</code> de l'objet d'état :</p>
 <pre><code class="lang-csharp">// In Probe:
 WorkItem poll = binding.CreateWorkItem(state.OnPoll);
 if (!binding.TrySchedulePeriodic(20, poll))
@@ -532,8 +532,8 @@ if (!binding.TrySchedulePeriodic(20, poll))
 }
 </code></pre>
 <p><a id="driver-threads"></a></p>
-<h3 id="threads-de-pilote">Threads de pilote</h3>
-<p>Un travail qui doit attendre dans une boucle obtient son propre thread : <code>binding.TryStartThread(name, entry, out thread)</code> en démarre un, et renvoie <code>false</code> quand l'ordonnanceur ne tourne pas. Le thread boucle sur les événements de la liaison et se termine dès que <code>IsDetaching</code> est vrai ; le démontage réveille chaque thread en attente, puis attend la fin du thread :</p>
+<h3 id="threads-de-pilote" data-audio="2f74eb7f50e5e244">Threads de pilote</h3>
+<p data-audio="5977959766d55460">Un travail qui doit attendre dans une boucle obtient son propre thread : <code>binding.TryStartThread(name, entry, out thread)</code> en démarre un, et renvoie <code>false</code> quand l'ordonnanceur ne tourne pas. Le thread boucle sur les événements de la liaison et se termine dès que <code>IsDetaching</code> est vrai ; le démontage réveille chaque thread en attente, puis attend la fin du thread :</p>
 <pre><code class="lang-csharp">// In the state object, on the driver thread:
 public void ThreadMain()
 {
@@ -546,7 +546,7 @@ public void ThreadMain()
     }
 }
 </code></pre>
-<p>Le démontage attend une demi-seconde pour chaque thread. Un thread qui tourne encore au-delà empêche la libération de la mémoire de la liaison, car il peut encore y accéder : le kit laisse fuir cette mémoire volontairement et journalise <code>thread &quot;name&quot; did not stop in 500 ms; n resources leaked</code>. Le sondage démarre le thread une fois son état en place :</p>
+<p data-audio="dcc5a66cfd838a7c">Le démontage attend une demi-seconde pour chaque thread. Un thread qui tourne encore au-delà empêche la libération de la mémoire de la liaison, car il peut encore y accéder : le kit laisse fuir cette mémoire volontairement et journalise <code>thread &quot;name&quot; did not stop in 500 ms; n resources leaked</code>. Le sondage démarre le thread une fois son état en place :</p>
 <pre><code class="lang-csharp">// In Probe:
 DrainState state = new(binding);
 binding.DriverState = state;
@@ -557,8 +557,8 @@ if (!binding.TryStartThread(&quot;drain&quot;, state.ThreadMain, out DriverThrea
 }
 </code></pre>
 <p><a id="device-locks"></a></p>
-<h3 id="verrous-de-périphérique">Verrous de périphérique</h3>
-<p><code>binding.CreateLock()</code> renvoie un <code>DeviceLock</code>, pour un périphérique sollicité depuis plusieurs contextes à la fois, comme un <code>Transmit</code> qu'appelle la pile réseau pendant que l'élément de travail du pilote vide l'anneau de réception. <code>Acquire()</code> désactive les interruptions jusqu'à la libération de la portée, si bien qu'un gestionnaire d'interruption ne peut jamais interrompre un thread qui détient le verrou pour ensuite tourner dessus, et qu'un gestionnaire d'interruption peut lui aussi prendre le verrou. Le détenteur ne doit pas attendre avec les interruptions désactivées, si bien que le verrou n'est jamais conservé pendant <code>Sleep</code>, <code>Wait</code> ou <code>Delay</code>, ni pendant un appel de récepteur ou une publication, qui peuvent revenir directement dans le pilote : la pile réseau peut répondre à une trame reçue en appelant <code>Transmit</code> avant que <code>Receive</code> ne rende la main. Le verrou n'est pas réentrant : un détenteur qui l'acquiert de nouveau tourne donc indéfiniment. Dans l'objet d'état, <code>Transmit</code> le prend autour de son travail sur l'anneau :</p>
+<h3 id="verrous-de-périphérique" data-audio="ccd5916739d2183c">Verrous de périphérique</h3>
+<p data-audio="91401d73291eae3c"><code>binding.CreateLock()</code> renvoie un <code>DeviceLock</code>, pour un périphérique sollicité depuis plusieurs contextes à la fois, comme un <code>Transmit</code> qu'appelle la pile réseau pendant que l'élément de travail du pilote vide l'anneau de réception. <code>Acquire()</code> désactive les interruptions jusqu'à la libération de la portée, si bien qu'un gestionnaire d'interruption ne peut jamais interrompre un thread qui détient le verrou pour ensuite tourner dessus, et qu'un gestionnaire d'interruption peut lui aussi prendre le verrou. Le détenteur ne doit pas attendre avec les interruptions désactivées, si bien que le verrou n'est jamais conservé pendant <code>Sleep</code>, <code>Wait</code> ou <code>Delay</code>, ni pendant un appel de récepteur ou une publication, qui peuvent revenir directement dans le pilote : la pile réseau peut répondre à une trame reçue en appelant <code>Transmit</code> avant que <code>Receive</code> ne rende la main. Le verrou n'est pas réentrant : un détenteur qui l'acquiert de nouveau tourne donc indéfiniment. Dans l'objet d'état, <code>Transmit</code> le prend autour de son travail sur l'anneau :</p>
 <pre><code class="lang-csharp">// In the state object, called by the network stack:
 public bool Transmit(ReadOnlySpan&lt;byte&gt; frame)
 {
@@ -572,8 +572,8 @@ public bool Transmit(ReadOnlySpan&lt;byte&gt; frame)
 }
 </code></pre>
 <p><a id="publishing-a-device"></a></p>
-<h3 id="publier-un-périphérique">Publier un périphérique</h3>
-<p>Un type de périphérique se compose d'une petite interface que le pilote implémente et d'un récepteur que le kit lui renvoie et à travers lequel le pilote signale les événements :</p>
+<h3 id="publier-un-périphérique" data-audio="bdd42f8ab4b9c052">Publier un périphérique</h3>
+<p data-audio="3785e4f695dc1c12">Un type de périphérique se compose d'une petite interface que le pilote implémente et d'un récepteur que le kit lui renvoie et à travers lequel le pilote signale les événements :</p>
 <table>
 <thead>
 <tr>
@@ -622,9 +622,9 @@ public bool Transmit(ReadOnlySpan&lt;byte&gt; frame)
 </tr>
 </tbody>
 </table>
-<p>Pour chaque type de périphérique, les types correspondants se trouvent dans l'espace de noms de sa catégorie sous <code>Cosmos.Kernel.HAL.Devices</code>, les mêmes catégories que celles des dossiers des pilotes : les types clavier et pointeur dans <code>Cosmos.Kernel.HAL.Devices.Input</code> ; les types réseau dans <code>Cosmos.Kernel.HAL.Devices.Network</code>, à côté de <code>MacAddress</code>, le type que renvoie <code>INetworkInterface.MacAddress</code> ; les types écran dans <code>Cosmos.Kernel.HAL.Devices.Display</code> ; les types audio dans <code>Cosmos.Kernel.HAL.Devices.Audio</code>, à côté de <code>AudioFormat</code> ; et <code>IBlockDevice</code> dans <code>Cosmos.Kernel.HAL.Devices.Storage</code>.</p>
-<p>Le gestionnaire du noyau pour ce type récupère le périphérique dès qu'il est publié, et le démontage le retire avant de libérer quoi que ce soit d'autre. Les récepteurs n'allouent jamais, et ignorent les rapports une fois le périphérique retiré.</p>
-<p>Avec un objet d'état <code>NicState</code> qui implémente <code>INetworkInterface</code>, le sondage le publie et garde le récepteur qu'il reçoit en retour :</p>
+<p data-audio="554cc04d8b1b8b54">Pour chaque type de périphérique, les types correspondants se trouvent dans l'espace de noms de sa catégorie sous <code>Cosmos.Kernel.HAL.Devices</code>, les mêmes catégories que celles des dossiers des pilotes : les types clavier et pointeur dans <code>Cosmos.Kernel.HAL.Devices.Input</code> ; les types réseau dans <code>Cosmos.Kernel.HAL.Devices.Network</code>, à côté de <code>MacAddress</code>, le type que renvoie <code>INetworkInterface.MacAddress</code> ; les types écran dans <code>Cosmos.Kernel.HAL.Devices.Display</code> ; les types audio dans <code>Cosmos.Kernel.HAL.Devices.Audio</code>, à côté de <code>AudioFormat</code> ; et <code>IBlockDevice</code> dans <code>Cosmos.Kernel.HAL.Devices.Storage</code>.</p>
+<p data-audio="3bba42acf2670a72">Le gestionnaire du noyau pour ce type récupère le périphérique dès qu'il est publié, et le démontage le retire avant de libérer quoi que ce soit d'autre. Les récepteurs n'allouent jamais, et ignorent les rapports une fois le périphérique retiré.</p>
+<p data-audio="8183d16ca5868809">Avec un objet d'état <code>NicState</code> qui implémente <code>INetworkInterface</code>, le sondage le publie et garde le récepteur qu'il reçoit en retour :</p>
 <pre><code class="lang-csharp">// In Probe:
 NicState state = new(binding);
 binding.DriverState = state;
@@ -633,18 +633,18 @@ state.Sink = binding.PublishNetwork(state);
 // In the receive work item, for each frame the device received:
 Sink?.Receive(frame);
 </code></pre>
-<p>Le journal enregistre le début et la fin, ici pour l'exemple de clavier ci-dessus :</p>
+<p data-audio="3d365f1f006e7f70">Le journal enregistre le début et la fin, ici pour l'exemple de clavier ci-dessus :</p>
 <pre><code>[Drivers] synthetic:kbd synthetic-keyboard published keyboard &quot;synthetic-kbd&quot; (consumed)
 [Drivers] synthetic:kbd synthetic-keyboard withdrew keyboard &quot;synthetic-kbd&quot;
 </code></pre>
-<p>Chaque type a aussi sa propre règle. Un pilote de clavier signale des scancodes bruts, le code du jeu 1 pour une touche qui s'enfonce ou se relâche, que <code>KeyboardManager</code> transforme en touches. Un pilote réseau appelle <code>NetworkSink.Receive</code> depuis le contexte de thread, jamais depuis son gestionnaire d'interruption, et confie les trames reçues à un élément de travail : le récepteur lui-même n'alloue pas, mais la pile réseau derrière lui copie la trame, ce qui demande le contexte de thread. Un pilote audio est le cas inverse, puisque <code>AudioSink.BufferCompleted</code> peut être appelé directement depuis le gestionnaire d'interruption. Son <code>Write</code> copie des trames audio entières (un échantillon par canal) dans le tampon du périphérique, autant que le tampon peut en contenir, et ne bloque jamais ; c'est par une écriture partielle que le périphérique indique qu'il est plein.</p>
-<p><code>PublishBlockDevice</code> enregistre le disque auprès de <code>StorageManager</code> et parcourt ses partitions avant de rendre la main : le périphérique doit donc être prêt à être lu quand le pilote le publie. Si le gestionnaire refuse le disque (sa table est pleine, ou le disque est déjà enregistré), <code>PublishBlockDevice</code> lève <code>InvalidOperationException</code> et le sondage échoue.</p>
-<p>Un pilote d'écran publie l'écran tel qu'il l'a trouvé : <code>Mode</code> est vide tant que rien n'en définit un, et <code>Framebuffer</code> vaut <code>null</code> quand le CPU ne peut pas y dessiner. Le même objet peut aussi implémenter <code>IDisplayModes</code> pour changer de mode et <code>IHardwareCursor</code> pour un curseur matériel. Le framebuffer du chargeur d'amorçage est publié comme écran du firmware au démarrage, et retiré quand un pilote se lie à la fonction PCI dont la fenêtre mémoire le contient.</p>
-<p>Consultez <a href="graphics.html">Graphismes</a>, <a href="audio.html">Audio</a> et <a href="filesystem.html">Système de fichiers</a> pour le côté consommateur.</p>
+<p data-audio="a9a84550c5fc28cc">Chaque type a aussi sa propre règle. Un pilote de clavier signale des scancodes bruts, le code du jeu 1 pour une touche qui s'enfonce ou se relâche, que <code>KeyboardManager</code> transforme en touches. Un pilote réseau appelle <code>NetworkSink.Receive</code> depuis le contexte de thread, jamais depuis son gestionnaire d'interruption, et confie les trames reçues à un élément de travail : le récepteur lui-même n'alloue pas, mais la pile réseau derrière lui copie la trame, ce qui demande le contexte de thread. Un pilote audio est le cas inverse, puisque <code>AudioSink.BufferCompleted</code> peut être appelé directement depuis le gestionnaire d'interruption. Son <code>Write</code> copie des trames audio entières (un échantillon par canal) dans le tampon du périphérique, autant que le tampon peut en contenir, et ne bloque jamais ; c'est par une écriture partielle que le périphérique indique qu'il est plein.</p>
+<p data-audio="ec02b83ac2bb2c82"><code>PublishBlockDevice</code> enregistre le disque auprès de <code>StorageManager</code> et parcourt ses partitions avant de rendre la main : le périphérique doit donc être prêt à être lu quand le pilote le publie. Si le gestionnaire refuse le disque (sa table est pleine, ou le disque est déjà enregistré), <code>PublishBlockDevice</code> lève <code>InvalidOperationException</code> et le sondage échoue.</p>
+<p data-audio="c77fb629a1ee29bf">Un pilote d'écran publie l'écran tel qu'il l'a trouvé : <code>Mode</code> est vide tant que rien n'en définit un, et <code>Framebuffer</code> vaut <code>null</code> quand le CPU ne peut pas y dessiner. Le même objet peut aussi implémenter <code>IDisplayModes</code> pour changer de mode et <code>IHardwareCursor</code> pour un curseur matériel. Le framebuffer du chargeur d'amorçage est publié comme écran du firmware au démarrage, et retiré quand un pilote se lie à la fonction PCI dont la fenêtre mémoire le contient.</p>
+<p data-audio="0fc915950f44ed09">Consultez <a href="graphics.html">Graphismes</a>, <a href="audio.html">Audio</a> et <a href="filesystem.html">Système de fichiers</a> pour le côté consommateur.</p>
 <p><a id="publishing-child-nodes"></a></p>
-<h3 id="publier-des-nœuds-enfants">Publier des nœuds enfants</h3>
-<p>Un pilote de bus publie les périphériques qu'il trouve sous forme de nœuds enfants : <code>binding.PublishChild(identity, resources, interrupts, access)</code> en ajoute un sous son nœud, qui sera proposé aux pilotes comme n'importe quel autre, et <code>binding.RetractChild(child, hardwarePresent)</code> le retire. Les enfants disparaissent avec leur parent, et leurs pilotes voient <code>DetachCause.ParentRetracted</code>.</p>
-<p>Un pilote de bus publie soit un type de bus que le kit définit déjà, soit sa propre paire d'identité et de correspondance. Les pilotes de transport virtio fournis font le premier choix : ils publient leur périphérique avec la <code>VirtioIdentity</code> du kit, aucune ressource, les neuf sources d'interruption d'un <code>VirtioAccess</code>, et cet accès comme objet d'accès (<a href="#virtio-devices">Périphériques virtio</a>). Le cœur d'énumération USB du kit fait de même sous le nœud d'un pilote de contrôleur hôte (xHCI, EHCI ou OHCI) ou sous celui du pilote de hub, avec une <code>UsbIdentity</code>, aucune ressource, aucune source d'interruption et un <code>UsbAccess</code> (<a href="#usb-devices">Périphériques USB</a>). Un bus qui vous est propre a besoin d'une identité et d'une correspondance :</p>
+<h3 id="publier-des-nœuds-enfants" data-audio="98a9bddd6cb8e15b">Publier des nœuds enfants</h3>
+<p data-audio="9d4c5aba5b56480b">Un pilote de bus publie les périphériques qu'il trouve sous forme de nœuds enfants : <code>binding.PublishChild(identity, resources, interrupts, access)</code> en ajoute un sous son nœud, qui sera proposé aux pilotes comme n'importe quel autre, et <code>binding.RetractChild(child, hardwarePresent)</code> le retire. Les enfants disparaissent avec leur parent, et leurs pilotes voient <code>DetachCause.ParentRetracted</code>.</p>
+<p data-audio="a319a8cd45e49170">Un pilote de bus publie soit un type de bus que le kit définit déjà, soit sa propre paire d'identité et de correspondance. Les pilotes de transport virtio fournis font le premier choix : ils publient leur périphérique avec la <code>VirtioIdentity</code> du kit, aucune ressource, les neuf sources d'interruption d'un <code>VirtioAccess</code>, et cet accès comme objet d'accès (<a href="#virtio-devices">Périphériques virtio</a>). Le cœur d'énumération USB du kit fait de même sous le nœud d'un pilote de contrôleur hôte (xHCI, EHCI ou OHCI) ou sous celui du pilote de hub, avec une <code>UsbIdentity</code>, aucune ressource, aucune source d'interruption et un <code>UsbAccess</code> (<a href="#usb-devices">Périphériques USB</a>). Un bus qui vous est propre a besoin d'une identité et d'une correspondance :</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.HAL.DriverKit;
 
 namespace MyOS.Drivers;
@@ -685,7 +685,7 @@ public sealed class ChildMatch : DeviceMatch
     }
 }
 </code></pre>
-<p>Le sondage du pilote de bus publie alors un enfant avec cette identité, ses registres en ressource 0 :</p>
+<p data-audio="95a03db48173f511">Le sondage du pilote de bus publie alors un enfant avec cette identité, ses registres en ressource 0 :</p>
 <pre><code class="lang-csharp">// In the bus driver:
 public override ProbeResult Probe(DeviceBinding binding)
 {
@@ -699,14 +699,14 @@ public override ProbeResult Probe(DeviceBinding binding)
     return ProbeResult.Bound;
 }
 </code></pre>
-<p>Les ressources se construisent avec <code>DeviceResource.MemoryWindow</code>, <code>PortRange</code>, <code>RamWindow</code> ou <code>None</code> (un emplacement non attribué qui préserve les indices qui le suivent). Les interruptions sont des sous-classes d'<code>InterruptSource</code> fournies par le bus.</p>
+<p data-audio="115694fd18f3e48f">Les ressources se construisent avec <code>DeviceResource.MemoryWindow</code>, <code>PortRange</code>, <code>RamWindow</code> ou <code>None</code> (un emplacement non attribué qui préserve les indices qui le suivent). Les interruptions sont des sous-classes d'<code>InterruptSource</code> fournies par le bus.</p>
 <p><a id="logging"></a></p>
-<h3 id="journalisation">Journalisation</h3>
-<p><code>binding.Log(message)</code> écrit une ligne dans le journal série depuis le contexte de thread : <code>[Drivers] synthetic:kbd synthetic-keyboard: message</code>.</p>
+<h3 id="journalisation" data-audio="b39758accc9a3043">Journalisation</h3>
+<p data-audio="a891805232bb72c4"><code>binding.Log(message)</code> écrit une ligne dans le journal série depuis le contexte de thread : <code>[Drivers] synthetic:kbd synthetic-keyboard: message</code>.</p>
 <hr>
 <p><a id="declining-and-failing"></a></p>
-<h2 id="décliner-et-échouer">Décliner et échouer</h2>
-<p><code>Probe</code> renvoie l'un des trois résultats suivants :</p>
+<h2 id="décliner-et-échouer" data-audio="a5a47bf7e56a3010">Décliner et échouer</h2>
+<p data-audio="d940ae60e1ebf159"><code>Probe</code> renvoie l'un des trois résultats suivants :</p>
 <table>
 <thead>
 <tr>
@@ -729,24 +729,24 @@ public override ProbeResult Probe(DeviceBinding binding)
 </tr>
 </tbody>
 </table>
-<p>Pour tout résultat autre que <code>Bound</code>, le kit libère tout ce que le sondage a acquis, puis propose le nœud au candidat suivant. La raison est affichée dans le journal :</p>
+<p data-audio="85a4bf2c13dec6ab">Pour tout résultat autre que <code>Bound</code>, le kit libère tout ce que le sondage a acquis, puis propose le nœud au candidat suivant. La raison est affichée dans le journal :</p>
 <pre><code>[Drivers] synthetic:decline offer DecliningDriver -&gt; declined: declined on purpose
 [Drivers] synthetic:decline offer AnyKeyDriver -&gt; bound
 [Drivers] synthetic:throw offer ThrowingDriver -&gt; failed: probe threw on purpose
 </code></pre>
 <hr>
 <p><a id="teardown-and-ondetach"></a></p>
-<h2 id="démontage-et-ondetach">Démontage et OnDetach</h2>
-<p>Quand un nœud disparaît (le périphérique est débranché, son parent est retiré, ou un test le retire), le kit démonte sa liaison dans un ordre fixe :</p>
+<h2 id="démontage-et-ondetach" data-audio="ddec51a1f4e0eaa8">Démontage et OnDetach</h2>
+<p data-audio="e690298219469218">Quand un nœud disparaît (le périphérique est débranché, son parent est retiré, ou un test le retire), le kit démonte sa liaison dans un ordre fixe :</p>
 <ol>
-<li><code>IsDetaching</code> passe à vrai, et la liaison refuse toute nouvelle acquisition.</li>
-<li>Les nœuds enfants sont retirés.</li>
-<li>Les périphériques publiés sont retirés, si bien que le noyau cesse de les utiliser.</li>
-<li>Les interruptions sont déconnectées, et les éléments de travail, le travail périodique et les threads de pilote sont arrêtés.</li>
-<li><code>OnDetach</code> s'exécute.</li>
-<li>La mémoire est libérée : tampons DMA, fenêtres de registres et régions.</li>
+<li data-audio="94dcb305f2bc4490"><code>IsDetaching</code> passe à vrai, et la liaison refuse toute nouvelle acquisition.</li>
+<li data-audio="5be0f05a6f16899b">Les nœuds enfants sont retirés.</li>
+<li data-audio="db2f008f9d9433f1">Les périphériques publiés sont retirés, si bien que le noyau cesse de les utiliser.</li>
+<li data-audio="7772a74f345d650a">Les interruptions sont déconnectées, et les éléments de travail, le travail périodique et les threads de pilote sont arrêtés.</li>
+<li data-audio="fe4bd9459b51e55d"><code>OnDetach</code> s'exécute.</li>
+<li data-audio="a85857c174e2580d">La mémoire est libérée : tampons DMA, fenêtres de registres et régions.</li>
 </ol>
-<p><code>OnDetach</code> est facultatif. C'est l'endroit où arrêter le matériel, car les interruptions et les threads sont déjà arrêtés et les registres sont encore mappés. Vérifiez d'abord <code>reason.HardwarePresent</code> : il vaut <code>false</code> quand le périphérique a été <a href="driver-concepts/hot-plug.html">débranché</a>, et il ne faut alors pas toucher aux registres, car une écriture dans une fenêtre dont le périphérique a disparu peut déclencher une exception matérielle ou atteindre un autre périphérique. Le <code>OnDetach</code> de l'exemple de clavier ne désactive le périphérique que s'il est encore là :</p>
+<p data-audio="159d53d9742fb822"><code>OnDetach</code> est facultatif. C'est l'endroit où arrêter le matériel, car les interruptions et les threads sont déjà arrêtés et les registres sont encore mappés. Vérifiez d'abord <code>reason.HardwarePresent</code> : il vaut <code>false</code> quand le périphérique a été <a href="driver-concepts/hot-plug.html">débranché</a>, et il ne faut alors pas toucher aux registres, car une écriture dans une fenêtre dont le périphérique a disparu peut déclencher une exception matérielle ou atteindre un autre périphérique. Le <code>OnDetach</code> de l'exemple de clavier ne désactive le périphérique que s'il est encore là :</p>
 <pre><code class="lang-csharp">// In the driver:
 public override void OnDetach(DeviceBinding binding, DetachReason reason)
 {
@@ -756,14 +756,14 @@ public override void OnDetach(DeviceBinding binding, DetachReason reason)
     }
 }
 </code></pre>
-<p><code>reason.Cause</code> en donne la raison : <code>DetachCause.Retracted</code> quand le nœud lui-même a été retiré, <code>DetachCause.ParentRetracted</code> quand c'est son parent qui l'a été. Le journal montre le retrait du périphérique, puis le nœud qui quitte l'arbre :</p>
+<p data-audio="56c70b8e6c7f0478"><code>reason.Cause</code> en donne la raison : <code>DetachCause.Retracted</code> quand le nœud lui-même a été retiré, <code>DetachCause.ParentRetracted</code> quand c'est son parent qui l'a été. Le journal montre le retrait du périphérique, puis le nœud qui quitte l'arbre :</p>
 <pre><code>[Drivers] synthetic:kbd synthetic-keyboard withdrew keyboard &quot;synthetic-kbd&quot;
 [Drivers] synthetic:kbd retracted
 </code></pre>
 <hr>
 <p><a id="buses"></a></p>
-<h2 id="bus">Bus</h2>
-<p>Les <a href="driver-concepts/buses.html">bus</a> s'imbriquent. La description de la machine, c'est-à-dire le code de plateforme qui décrit les périphériques fixes de la machine au démarrage, publie les nœuds racines, et les pilotes de bus publient les périphériques qu'ils trouvent en dessous. Sur une machine x64, par exemple, l'arbre ressemble à ceci :</p>
+<h2 id="bus" data-audio="86c6bda48e903b7c">Bus</h2>
+<p data-audio="b9ddeb03626f0fd8">Les <a href="driver-concepts/buses.html">bus</a> s'imbriquent. La description de la machine, c'est-à-dire le code de plateforme qui décrit les périphériques fixes de la machine au démarrage, publie les nœuds racines, et les pilotes de bus publient les périphériques qu'ils trouvent en dessous. Sur une machine x64, par exemple, l'arbre ressemble à ceci :</p>
 <pre><code>platform:i8042@60                    I8042Driver
 ├── ps2:kbd                          Ps2KeyboardDriver
 └── ps2:aux                          Ps2MouseDriver
@@ -773,12 +773,12 @@ platform:pci@cf8                     PciHostDriver
 └── pci:0000:00:04.0                 XhciDriver
     └── usb:1-1:0                    UsbKeyboardDriver
 </code></pre>
-<p>Un pilote ne voit que son propre nœud : un pilote virtio ne sait jamais quel transport porte son périphérique, et un pilote USB ne voit jamais le contrôleur ni les hubs au-dessus de lui.</p>
-<p>Chaque type de bus a son propre espace de noms, <code>Cosmos.Kernel.HAL.DriverKit.Buses.&lt;Bus&gt;</code> (<code>Platform</code>, <code>Pci</code>, <code>Virtio</code>, <code>Usb</code>, <code>Ps2</code>, et <code>Synthetic</code> pour les tests), et nomme ses types de la même façon : <code>&lt;Bus&gt;Identity</code> pour ce qu'est un nœud, <code>&lt;Bus&gt;Match</code> pour ce à quoi un pilote se lie, et <code>&lt;Bus&gt;Access</code> pour la façon dont le pilote accède au périphérique. Le bus de plateforme fait exception : ses pilotes mappent plutôt les ressources du nœud, et seul le nœud de l'hôte PCI porte un objet d'accès, <code>PciHostAccess</code>.</p>
-<p>Les nœuds de plateforme et le pilote de l'hôte PCI viennent d'abord, ci-dessous ; les quatre sections suivantes passent tour à tour en revue les bus auxquels un pilote se lie : PCI, virtio, USB et PS/2.</p>
+<p data-audio="ca05c695675ff163">Un pilote ne voit que son propre nœud : un pilote virtio ne sait jamais quel transport porte son périphérique, et un pilote USB ne voit jamais le contrôleur ni les hubs au-dessus de lui.</p>
+<p data-audio="6d8af1dba96f671d">Chaque type de bus a son propre espace de noms, <code>Cosmos.Kernel.HAL.DriverKit.Buses.&lt;Bus&gt;</code> (<code>Platform</code>, <code>Pci</code>, <code>Virtio</code>, <code>Usb</code>, <code>Ps2</code>, et <code>Synthetic</code> pour les tests), et nomme ses types de la même façon : <code>&lt;Bus&gt;Identity</code> pour ce qu'est un nœud, <code>&lt;Bus&gt;Match</code> pour ce à quoi un pilote se lie, et <code>&lt;Bus&gt;Access</code> pour la façon dont le pilote accède au périphérique. Le bus de plateforme fait exception : ses pilotes mappent plutôt les ressources du nœud, et seul le nœud de l'hôte PCI porte un objet d'accès, <code>PciHostAccess</code>.</p>
+<p data-audio="b821a1a45adbe852">Les nœuds de plateforme et le pilote de l'hôte PCI viennent d'abord, ci-dessous ; les quatre sections suivantes passent tour à tour en revue les bus auxquels un pilote se lie : PCI, virtio, USB et PS/2.</p>
 <p><a id="platform-nodes"></a></p>
-<h3 id="nœuds-de-plateforme">Nœuds de plateforme</h3>
-<p>Les nœuds de plateforme sont les racines : des périphériques que rien ne peut énumérer, et que la description de la machine publie au démarrage. Un noyau ne peut pas publier les siens.</p>
+<h3 id="nœuds-de-plateforme" data-audio="97b210ddce324248">Nœuds de plateforme</h3>
+<p data-audio="bf2cd60fda2fbfcc">Les nœuds de plateforme sont les racines : des périphériques que rien ne peut énumérer, et que la description de la machine publie au démarrage. Un noyau ne peut pas publier les siens.</p>
 <table>
 <thead>
 <tr>
@@ -810,22 +810,22 @@ platform:pci@cf8                     PciHostDriver
 </tr>
 </tbody>
 </table>
-<p>Sur ARM64, ils proviennent d'ACPI, du device tree ou de la disposition fixe de la machine virt. Les deux hôtes PCI diffèrent par la façon dont ils accèdent à l'espace de configuration : <code>pci-host-legacy</code> par les ports <code>0xCF8</code> et <code>0xCFC</code>, <code>pci-host-ecam-generic</code> par une fenêtre mémoire. Un pilote met en correspondance un nœud de plateforme par l'une de ses chaînes compatibles :</p>
+<p data-audio="e16de81856a6dc0a">Sur ARM64, ils proviennent d'ACPI, du device tree ou de la disposition fixe de la machine virt. Les deux hôtes PCI diffèrent par la façon dont ils accèdent à l'espace de configuration : <code>pci-host-legacy</code> par les ports <code>0xCF8</code> et <code>0xCFC</code>, <code>pci-host-ecam-generic</code> par une fenêtre mémoire. Un pilote met en correspondance un nœud de plateforme par l'une de ses chaînes compatibles :</p>
 <pre><code class="lang-csharp">// In the driver:
 private readonly DeviceMatch[] _matches = [PlatformMatch.Compatible(&quot;virtio,mmio&quot;)];
 </code></pre>
-<p><code>PlatformMatch.Any()</code> correspond à chaque nœud de plateforme.</p>
+<p data-audio="afc0b32d1a8d02a0"><code>PlatformMatch.Any()</code> correspond à chaque nœud de plateforme.</p>
 <p><a id="the-pci-host-driver"></a></p>
-<h3 id="le-pilote-de-lhôte-pci">Le pilote de l'hôte PCI</h3>
-<p><code>PciHostDriver</code> se lie au nœud de l'hôte PCI, parcourt chaque bus derrière lui en suivant les ponts, et publie un nœud <code>pci:</code> par fonction trouvée. Les fonctions situées derrière un emplacement PCI Express à branchement à chaud sont publiées par <code>PcieRootPortDriver</code> à la place, au démarrage pour un périphérique déjà présent dans un emplacement alimenté, et plus tard quand un périphérique y est branché. Une fonction à laquelle aucun pilote ne correspond est laissée telle que le <a href="driver-concepts/firmware-handoff.html">firmware</a> l'a configurée.</p>
+<h3 id="le-pilote-de-lhôte-pci" data-audio="80f1caf4a5d884c5">Le pilote de l'hôte PCI</h3>
+<p data-audio="1c13f5bf8b1df30e"><code>PciHostDriver</code> se lie au nœud de l'hôte PCI, parcourt chaque bus derrière lui en suivant les ponts, et publie un nœud <code>pci:</code> par fonction trouvée. Les fonctions situées derrière un emplacement PCI Express à branchement à chaud sont publiées par <code>PcieRootPortDriver</code> à la place, au démarrage pour un périphérique déjà présent dans un emplacement alimenté, et plus tard quand un périphérique y est branché. Une fonction à laquelle aucun pilote ne correspond est laissée telle que le <a href="driver-concepts/firmware-handoff.html">firmware</a> l'a configurée.</p>
 <hr>
 <p><a id="pci-devices"></a></p>
-<h2 id="périphériques-pci">Périphériques PCI</h2>
-<p>Un nœud PCI est une <a href="driver-concepts/pci.html">fonction</a> : son identité lue dans l'en-tête de configuration, six ressources (ses registres d'adresse de base), ses sources d'interruption (la ligne héritée, puis ses messages MSI-X) et un <code>PciAccess</code> pour son espace de configuration. Le pilote fourni <code>E1000EDriver</code> est un bon modèle, et les exemples ci-dessous en reprennent les étapes.</p>
+<h2 id="périphériques-pci" data-audio="3a76270225a35b29">Périphériques PCI</h2>
+<p data-audio="f444cc1eafccd82b">Un nœud PCI est une <a href="driver-concepts/pci.html">fonction</a> : son identité lue dans l'en-tête de configuration, six ressources (ses registres d'adresse de base), ses sources d'interruption (la ligne héritée, puis ses messages MSI-X) et un <code>PciAccess</code> pour son espace de configuration. Le pilote fourni <code>E1000EDriver</code> est un bon modèle, et les exemples ci-dessous en reprennent les étapes.</p>
 <p><a id="pci-identity-and-match"></a></p>
-<h3 id="identité-et-correspondance-pci">Identité et correspondance PCI</h3>
-<p><code>PciIdentity</code> contient les champs d'en-tête sur lesquels un pilote établit la correspondance : <code>VendorId</code>, <code>DeviceId</code>, <code>SubsystemVendorId</code>, <code>SubsystemId</code>, <code>ClassCode</code>, <code>Subclass</code>, <code>ProgIf</code> et <code>Revision</code>, plus l'adresse de la fonction. Le chemin du nœud est <code>pci:&lt;segment&gt;:&lt;bus&gt;:&lt;device&gt;.&lt;function&gt;</code>, par exemple <code>pci:0000:00:03.0</code>.</p>
-<p><code>PciMatch</code> accepte n'importe lequel de ces champs ; chaque champ fourni doit correspondre exactement, et la spécificité est le nombre de champs fournis :</p>
+<h3 id="identité-et-correspondance-pci" data-audio="af562e1f5eec6835">Identité et correspondance PCI</h3>
+<p data-audio="7d0c34a459439d99"><code>PciIdentity</code> contient les champs d'en-tête sur lesquels un pilote établit la correspondance : <code>VendorId</code>, <code>DeviceId</code>, <code>SubsystemVendorId</code>, <code>SubsystemId</code>, <code>ClassCode</code>, <code>Subclass</code>, <code>ProgIf</code> et <code>Revision</code>, plus l'adresse de la fonction. Le chemin du nœud est <code>pci:&lt;segment&gt;:&lt;bus&gt;:&lt;device&gt;.&lt;function&gt;</code>, par exemple <code>pci:0000:00:03.0</code>.</p>
+<p data-audio="e164b34605605814"><code>PciMatch</code> accepte n'importe lequel de ces champs ; chaque champ fourni doit correspondre exactement, et la spécificité est le nombre de champs fournis :</p>
 <pre><code class="lang-csharp">// In the driver:
 using Cosmos.Kernel.HAL.DriverKit.Buses.Pci;
 
@@ -835,20 +835,20 @@ private readonly DeviceMatch[] _matches =
     new PciMatch(classCode: 0x02),                      // every network controller: specificity 1
 ];
 </code></pre>
-<p>Une correspondance doit définir au moins un champ. Préférez les identifiants de périphérique que vous avez testés à une correspondance par classe : une correspondance par classe lie chaque fonction de cette classe, y compris des puces dont les registres diffèrent de celle que vous avez testée. Une correspondance par classe n'est justifiée que là où une spécification fixe la disposition des registres, comme la spécification HD Audio le fait pour <code>HdAudioDriver</code> ; le pilote E1000E fourni correspond à huit identifiants de périphérique Intel et à rien d'autre.</p>
+<p data-audio="942ed472c1b0c70c">Une correspondance doit définir au moins un champ. Préférez les identifiants de périphérique que vous avez testés à une correspondance par classe : une correspondance par classe lie chaque fonction de cette classe, y compris des puces dont les registres diffèrent de celle que vous avez testée. Une correspondance par classe n'est justifiée que là où une spécification fixe la disposition des registres, comme la spécification HD Audio le fait pour <code>HdAudioDriver</code> ; le pilote E1000E fourni correspond à huit identifiants de périphérique Intel et à rien d'autre.</p>
 <p><a id="the-pci-access-object"></a></p>
-<h3 id="lobjet-daccès-pci">L'objet d'accès PCI</h3>
-<p><code>binding.Node.Access&lt;PciAccess&gt;()</code> donne accès à l'espace de configuration de la fonction :</p>
+<h3 id="lobjet-daccès-pci" data-audio="f8a6e5e27d7f4c7a">L'objet d'accès PCI</h3>
+<p data-audio="9a1ff93d010374b0"><code>binding.Node.Access&lt;PciAccess&gt;()</code> donne accès à l'espace de configuration de la fonction :</p>
 <ul>
-<li><code>ReadConfig8/16/32</code> et <code>WriteConfig8/16/32</code> lisent et écrivent un registre à un décalage aligné sur sa largeur. Un décalage au-delà de l'espace de configuration auquel l'hôte accède lève <code>ArgumentOutOfRangeException</code> : cet espace fait 256 octets sur x64, dont l'hôte utilise les ports hérités, et 4 Kio avec ECAM.</li>
-<li><code>FindCapability(id)</code> renvoie le décalage d'une capacité, ou 0.</li>
-<li><code>EnableMemorySpace</code>, <code>EnableIoSpace</code> et <code>EnableBusMastering</code> activent ce que le pilote utilise : le décodage fait répondre les registres, le <a href="driver-concepts/dma.html">bus mastering</a> permet au périphérique d'atteindre la mémoire DMA.</li>
-<li><code>Bars</code> décrit les six registres d'adresse de base (section suivante).</li>
+<li data-audio="73b55561c503b023"><code>ReadConfig8/16/32</code> et <code>WriteConfig8/16/32</code> lisent et écrivent un registre à un décalage aligné sur sa largeur. Un décalage au-delà de l'espace de configuration auquel l'hôte accède lève <code>ArgumentOutOfRangeException</code> : cet espace fait 256 octets sur x64, dont l'hôte utilise les ports hérités, et 4 Kio avec ECAM.</li>
+<li data-audio="7583d66a052cab1e"><code>FindCapability(id)</code> renvoie le décalage d'une capacité, ou 0.</li>
+<li data-audio="ba37a7493e527317"><code>EnableMemorySpace</code>, <code>EnableIoSpace</code> et <code>EnableBusMastering</code> activent ce que le pilote utilise : le décodage fait répondre les registres, le <a href="driver-concepts/dma.html">bus mastering</a> permet au périphérique d'atteindre la mémoire DMA.</li>
+<li data-audio="58cb76a1125eae56"><code>Bars</code> décrit les six registres d'adresse de base (section suivante).</li>
 </ul>
-<p>Avant le premier sondage, le kit désactive le bus mastering et les interruptions sur la fonction : un sondage active donc lui-même ce dont il a besoin. Le kit recommence après chaque sondage qui n'a pas abouti à une liaison, avant que la mémoire de ce sondage ne soit libérée, afin que le périphérique cesse d'y écrire, et encore une fois après le démontage d'une liaison alors que le périphérique est toujours présent. Si tous les pilotes déclinent, le kit restaure ce que le firmware avait configuré.</p>
+<p data-audio="db0bd84ac87b909a">Avant le premier sondage, le kit désactive le bus mastering et les interruptions sur la fonction : un sondage active donc lui-même ce dont il a besoin. Le kit recommence après chaque sondage qui n'a pas abouti à une liaison, avant que la mémoire de ce sondage ne soit libérée, afin que le périphérique cesse d'y écrire, et encore une fois après le démontage d'une liaison alors que le périphérique est toujours présent. Si tous les pilotes déclinent, le kit restaure ce que le firmware avait configuré.</p>
 <p><a id="bar-resources"></a></p>
-<h3 id="ressources-bar">Ressources BAR</h3>
-<p>Les <code>Node.Resources</code> d'un nœud PCI comptent toujours six entrées, une par registre d'adresse de base : une <code>MemoryWindow</code>, une <code>PortRange</code>, ou <code>None</code> pour un registre qui n'est pas attribué (ou qui est la moitié haute d'un registre 64 bits). Mapper une entrée <code>None</code> lève une exception, vérifiez donc d'abord <code>pci.Bars[i]</code> :</p>
+<h3 id="ressources-bar" data-audio="6849051da735a13c">Ressources BAR</h3>
+<p data-audio="917a4a93b07fa2d5">Les <code>Node.Resources</code> d'un nœud PCI comptent toujours six entrées, une par registre d'adresse de base : une <code>MemoryWindow</code>, une <code>PortRange</code>, ou <code>None</code> pour un registre qui n'est pas attribué (ou qui est la moitié haute d'un registre 64 bits). Mapper une entrée <code>None</code> lève une exception, vérifiez donc d'abord <code>pci.Bars[i]</code> :</p>
 <pre><code class="lang-csharp">// In Probe:
 PciAccess pci = binding.Node.Access&lt;PciAccess&gt;();
 PciBar bar0 = pci.Bars[0];
@@ -862,8 +862,8 @@ pci.EnableMemorySpace(true);
 pci.EnableBusMastering(true);
 </code></pre>
 <p><a id="the-legacy-line"></a></p>
-<h3 id="la-ligne-héritée">La ligne héritée</h3>
-<p><code>Node.Interrupts[0]</code> est la <a href="driver-concepts/interrupt-delivery.html">ligne d'interruption héritée</a> de la fonction. Le kit ne la route que sur x64, pour les lignes 3 à 15, et attribue chaque ligne à une seule fonction plutôt que de la partager : <code>TryRequestInterrupt</code> renvoie donc <code>false</code> sur ARM64, pour toute autre ligne, et pour une ligne que détient un autre pilote. Même quand la connexion réussit, le kit programme la ligne en déclenchement sur front, ce que QEMU délivre mais qu'un vrai chipset, dont les lignes PCI sont déclenchées sur niveau et partagées, peut ne pas délivrer. Associez-la à un vidage périodique qui maintient le périphérique en marche si la ligne ne se déclenche jamais :</p>
+<h3 id="la-ligne-héritée" data-audio="61ae9180370322ae">La ligne héritée</h3>
+<p data-audio="6088cc339c9c064d"><code>Node.Interrupts[0]</code> est la <a href="driver-concepts/interrupt-delivery.html">ligne d'interruption héritée</a> de la fonction. Le kit ne la route que sur x64, pour les lignes 3 à 15, et attribue chaque ligne à une seule fonction plutôt que de la partager : <code>TryRequestInterrupt</code> renvoie donc <code>false</code> sur ARM64, pour toute autre ligne, et pour une ligne que détient un autre pilote. Même quand la connexion réussit, le kit programme la ligne en déclenchement sur front, ce que QEMU délivre mais qu'un vrai chipset, dont les lignes PCI sont déclenchées sur niveau et partagées, peut ne pas délivrer. Associez-la à un vidage périodique qui maintient le périphérique en marche si la ligne ne se déclenche jamais :</p>
 <pre><code class="lang-csharp">// In Probe:
 WorkItem drain = binding.CreateWorkItem(state.Drain);
 state.DrainWork = drain;
@@ -875,10 +875,10 @@ if (!hasLine &amp;&amp; !polling)
     return ProbeResult.Declined(&quot;no interrupt and no timer to poll with&quot;);
 }
 </code></pre>
-<p>Le gestionnaire d'interruption acquitte le périphérique et planifie le même vidage, qui doit donc pouvoir s'exécuter sans risque à tout moment.</p>
+<p data-audio="36895278df52b338">Le gestionnaire d'interruption acquitte le périphérique et planifie le même vidage, qui doit donc pouvoir s'exécuter sans risque à tout moment.</p>
 <p><a id="message-interrupts"></a></p>
-<h3 id="interruptions-par-message">Interruptions par message</h3>
-<p>Quand la fonction prend en charge MSI-X, <code>Node.Interrupts[1]</code> et les suivantes sont ses messages, jusqu'à 32. Ils nécessitent que le décodage mémoire soit activé, car la table MSI-X se trouve dans un BAR, et leur connexion renvoie <code>false</code> là où la plateforme ne peut pas router de messages (ARM64 sans ITS GICv3, le service de traduction du contrôleur d'interruptions ARM pour les interruptions par message ; la machine virt de QEMU utilise par défaut GICv2, qui n'en a pas). Connecter un message désactive la ligne héritée, si bien que les deux ne sont jamais actives en même temps :</p>
+<h3 id="interruptions-par-message" data-audio="a125018bbdbe19e3">Interruptions par message</h3>
+<p data-audio="6fdfa5a9023e0f67">Quand la fonction prend en charge MSI-X, <code>Node.Interrupts[1]</code> et les suivantes sont ses messages, jusqu'à 32. Ils nécessitent que le décodage mémoire soit activé, car la table MSI-X se trouve dans un BAR, et leur connexion renvoie <code>false</code> là où la plateforme ne peut pas router de messages (ARM64 sans ITS GICv3, le service de traduction du contrôleur d'interruptions ARM pour les interruptions par message ; la machine virt de QEMU utilise par défaut GICv2, qui n'en a pas). Connecter un message désactive la ligne héritée, si bien que les deux ne sont jamais actives en même temps :</p>
 <pre><code class="lang-csharp">// In Probe:
 pci.EnableMemorySpace(true);   // before requesting a message
 
@@ -886,31 +886,31 @@ bool hasMessage = binding.Node.Interrupts.Count &gt; 1
     &amp;&amp; binding.TryRequestInterrupt(binding.Node.Interrupts[1], state.OnInterrupt, out _);
 </code></pre>
 <p><a id="hot-plug-slots"></a></p>
-<h3 id="emplacements-de-branchement-à-chaud">Emplacements de branchement à chaud</h3>
-<p>Une fonction située derrière un emplacement PCI Express à <a href="driver-concepts/hot-plug.html">branchement à chaud</a> est publiée quand son périphérique est branché (ou au démarrage, quand l'emplacement contient déjà un périphérique alimenté), et retirée quand il est enlevé ; <code>PcieRootPortDriver</code> gère l'emplacement. Si le firmware a laissé les registres de la fonction non attribués, le kit les place avant que la fonction ne soit proposée, et un registre qui ne tient pas dans les fenêtres d'adresses de l'emplacement reste non attribué. Un pilote n'a donc besoin de rien de particulier : il vérifie <code>Bars</code> comme d'habitude, et ne touche pas aux registres dans <code>OnDetach</code> quand <code>reason.HardwarePresent</code> vaut <code>false</code>.</p>
+<h3 id="emplacements-de-branchement-à-chaud" data-audio="682abc2dfd469bb1">Emplacements de branchement à chaud</h3>
+<p data-audio="50e073cdad0630c3">Une fonction située derrière un emplacement PCI Express à <a href="driver-concepts/hot-plug.html">branchement à chaud</a> est publiée quand son périphérique est branché (ou au démarrage, quand l'emplacement contient déjà un périphérique alimenté), et retirée quand il est enlevé ; <code>PcieRootPortDriver</code> gère l'emplacement. Si le firmware a laissé les registres de la fonction non attribués, le kit les place avant que la fonction ne soit proposée, et un registre qui ne tient pas dans les fenêtres d'adresses de l'emplacement reste non attribué. Un pilote n'a donc besoin de rien de particulier : il vérifie <code>Bars</code> comme d'habitude, et ne touche pas aux registres dans <code>OnDetach</code> quand <code>reason.HardwarePresent</code> vaut <code>false</code>.</p>
 <hr>
 <p><a id="virtio-devices"></a></p>
-<h2 id="périphériques-virtio">Périphériques virtio</h2>
-<p>Un nœud virtio est un périphérique <a href="driver-concepts/virtio.html">virtio</a>, publié par un pilote de transport sur PCI ou MMIO. Il n'a pas de ressources, mais neuf sources d'interruption et un <code>VirtioAccess</code> qui parle le protocole virtio, si bien qu'un pilote fonctionne de la même façon sur les deux transports. Le pilote fourni <code>VirtioNetDriver</code> est un bon modèle, et les exemples ci-dessous en reprennent les étapes.</p>
+<h2 id="périphériques-virtio" data-audio="92115b197dc0b52b">Périphériques virtio</h2>
+<p data-audio="9500a32804df2fd2">Un nœud virtio est un périphérique <a href="driver-concepts/virtio.html">virtio</a>, publié par un pilote de transport sur PCI ou MMIO. Il n'a pas de ressources, mais neuf sources d'interruption et un <code>VirtioAccess</code> qui parle le protocole virtio, si bien qu'un pilote fonctionne de la même façon sur les deux transports. Le pilote fourni <code>VirtioNetDriver</code> est un bon modèle, et les exemples ci-dessous en reprennent les étapes.</p>
 <p><a id="virtio-identity-and-match"></a></p>
-<h3 id="identité-et-correspondance-virtio">Identité et correspondance virtio</h3>
-<p><code>VirtioIdentity</code> porte le <code>DeviceType</code> (<code>VirtioDeviceType.Network</code>, <code>Block</code>, <code>Gpu</code>, <code>Input</code>, ...) et le transport, qui apparaît dans le chemin du nœud (<code>virtio:pci:0000:00:02.0</code>, <code>virtio:mmio:a003e00</code>) mais n'importe jamais au pilote. Un pilote établit la correspondance sur le type de périphérique :</p>
+<h3 id="identité-et-correspondance-virtio" data-audio="6ebb00a7e79900dd">Identité et correspondance virtio</h3>
+<p data-audio="62ce787e467a1a92"><code>VirtioIdentity</code> porte le <code>DeviceType</code> (<code>VirtioDeviceType.Network</code>, <code>Block</code>, <code>Gpu</code>, <code>Input</code>, ...) et le transport, qui apparaît dans le chemin du nœud (<code>virtio:pci:0000:00:02.0</code>, <code>virtio:mmio:a003e00</code>) mais n'importe jamais au pilote. Un pilote établit la correspondance sur le type de périphérique :</p>
 <pre><code class="lang-csharp">// In the driver:
 using Cosmos.Kernel.HAL.DriverKit.Buses.Virtio;
 
 private readonly DeviceMatch[] _matches = [VirtioMatch.DeviceType(VirtioDeviceType.Network)];
 </code></pre>
 <p><a id="the-virtio-access-object"></a></p>
-<h3 id="lobjet-daccès-virtio">L'objet d'accès virtio</h3>
-<p><code>binding.Node.Access&lt;VirtioAccess&gt;()</code> est le périphérique. Un sondage l'utilise dans cet ordre :</p>
+<h3 id="lobjet-daccès-virtio" data-audio="637733fb7f5528b8">L'objet d'accès virtio</h3>
+<p data-audio="2888318946f2add2"><code>binding.Node.Access&lt;VirtioAccess&gt;()</code> est le périphérique. Un sondage l'utilise dans cet ordre :</p>
 <ol>
-<li><code>NegotiateFeatures(requestedLow, out negotiatedLow)</code> avec les bits de fonctionnalité que comprend le pilote, parmi les 32 bits de poids faible ; le kit ajoute lui-même <code>VIRTIO_F_VERSION_1</code> quand le périphérique le propose. Elle renvoie <code>false</code> quand le périphérique les rejette.</li>
-<li><code>TryCreateQueue</code> pour chaque file (<a href="#queues">Files</a>).</li>
-<li><code>ReadConfig8/16/32</code> et <code>WriteConfig8</code> pour la configuration propre au périphérique, comme l'adresse MAC d'une carte réseau.</li>
-<li><code>TryRequestInterrupt</code> sur les sources de file et de configuration (<a href="#virtio-interrupt-sources">Sources d'interruption virtio</a>).</li>
-<li><code>SetDriverOk()</code>, après quoi le périphérique est actif.</li>
+<li data-audio="97c5800f0d83fa96"><code>NegotiateFeatures(requestedLow, out negotiatedLow)</code> avec les bits de fonctionnalité que comprend le pilote, parmi les 32 bits de poids faible ; le kit ajoute lui-même <code>VIRTIO_F_VERSION_1</code> quand le périphérique le propose. Elle renvoie <code>false</code> quand le périphérique les rejette.</li>
+<li data-audio="7d81908487a9dad9"><code>TryCreateQueue</code> pour chaque file (<a href="#queues">Files</a>).</li>
+<li data-audio="5dc2b99ebf38dd73"><code>ReadConfig8/16/32</code> et <code>WriteConfig8</code> pour la configuration propre au périphérique, comme l'adresse MAC d'une carte réseau.</li>
+<li data-audio="31c50d56a3fc1b4e"><code>TryRequestInterrupt</code> sur les sources de file et de configuration (<a href="#virtio-interrupt-sources">Sources d'interruption virtio</a>).</li>
+<li data-audio="bf611bb4b91ee0d4"><code>SetDriverOk()</code>, après quoi le périphérique est actif.</li>
 </ol>
-<p>Le kit réinitialise le périphérique avant chaque sondage, si bien qu'un sondage commence par la négociation :</p>
+<p data-audio="77a253218dbc5516">Le kit réinitialise le périphérique avant chaque sondage, si bien qu'un sondage commence par la négociation :</p>
 <pre><code class="lang-csharp">// In Probe:
 VirtioAccess dev = binding.Node.Access&lt;VirtioAccess&gt;();
 if (!dev.NegotiateFeatures(FeatureMac | FeatureStatus, out uint features))
@@ -918,17 +918,17 @@ if (!dev.NegotiateFeatures(FeatureMac | FeatureStatus, out uint features))
     return ProbeResult.Failed(&quot;the device rejected the feature set&quot;);
 }
 </code></pre>
-<p><code>Reset()</code> arrête le périphérique ; un pilote l'appelle dans <code>OnDetach</code>.</p>
+<p data-audio="b5ed1b66e73553cc"><code>Reset()</code> arrête le périphérique ; un pilote l'appelle dans <code>OnDetach</code>.</p>
 <p><a id="queues"></a></p>
-<h3 id="files">Files</h3>
-<p>Une virtqueue est un anneau (<a href="#dma-memory">Mémoire DMA</a>) que partagent le pilote et le périphérique. <code>dev.TryCreateQueue(binding, index, preferredSize, out Virtqueue? queue)</code> en alloue une et l'active sur le périphérique. Une <code>Virtqueue</code> propose :</p>
+<h3 id="files" data-audio="6f8094fcd217aa13">Files</h3>
+<p data-audio="d48fcf75be5000e9">Une virtqueue est un anneau (<a href="#dma-memory">Mémoire DMA</a>) que partagent le pilote et le périphérique. <code>dev.TryCreateQueue(binding, index, preferredSize, out Virtqueue? queue)</code> en alloue une et l'active sur le périphérique. Une <code>Virtqueue</code> propose :</p>
 <ul>
-<li><code>TryAllocateDescriptor(out index)</code> et <code>FreeDescriptor(index)</code>.</li>
-<li><code>SetDescriptor(index, physicalAddress, length, flags, next)</code> : <code>VirtqueueDescriptorFlags.Write</code> pour un tampon que remplit le périphérique, <code>Next</code> avec l'indice du descripteur suivant dans <code>next</code> pour les chaîner (<code>next</code> vaut 0 par défaut).</li>
-<li><code>Submit(head)</code> remet une chaîne de descripteurs au périphérique, et <code>Notify()</code> actionne le doorbell.</li>
-<li><code>TryTakeUsed(out id, out length)</code> reprend ce que le périphérique a terminé.</li>
+<li data-audio="011f4cded2374674"><code>TryAllocateDescriptor(out index)</code> et <code>FreeDescriptor(index)</code>.</li>
+<li data-audio="e323c793757bb62f"><code>SetDescriptor(index, physicalAddress, length, flags, next)</code> : <code>VirtqueueDescriptorFlags.Write</code> pour un tampon que remplit le périphérique, <code>Next</code> avec l'indice du descripteur suivant dans <code>next</code> pour les chaîner (<code>next</code> vaut 0 par défaut).</li>
+<li data-audio="f50c654b1fbdf27f"><code>Submit(head)</code> remet une chaîne de descripteurs au périphérique, et <code>Notify()</code> actionne le doorbell.</li>
+<li data-audio="8dd5fc466edec089"><code>TryTakeUsed(out id, out length)</code> reprend ce que le périphérique a terminé.</li>
 </ul>
-<p>Une file n'est pas thread-safe : protégez-la avec un <code>DeviceLock</code> quand <code>Transmit</code> et un élément de travail la partagent. Les tampons peuvent être soumis avant <code>SetDriverOk</code>, mais <code>Notify</code> seulement après :</p>
+<p data-audio="10b950090b3e179d">Une file n'est pas thread-safe : protégez-la avec un <code>DeviceLock</code> quand <code>Transmit</code> et un élément de travail la partagent. Les tampons peuvent être soumis avant <code>SetDriverOk</code>, mais <code>Notify</code> seulement après :</p>
 <pre><code class="lang-csharp">// In Probe:
 if (!dev.TryCreateQueue(binding, ReceiveQueue, 128, out Virtqueue? receiveQueue))
 {
@@ -952,8 +952,8 @@ receiveQueue.Notify();
 state.Sink = binding.PublishNetwork(state);
 </code></pre>
 <p><a id="virtio-interrupt-sources"></a></p>
-<h3 id="sources-dinterruption-virtio">Sources d'interruption virtio</h3>
-<p><code>dev.QueueInterrupt(n)</code> est l'interruption de la file <code>n</code>, et <code>dev.ConfigInterrupt</code> se déclenche quand la configuration du périphérique change. Quand le transport n'a pas pu les router (ARM64 sans ITS GICv3, par exemple), <code>TryRequestInterrupt</code> renvoie <code>false</code> et le pilote scrute à la place :</p>
+<h3 id="sources-dinterruption-virtio" data-audio="1974725ac1735362">Sources d'interruption virtio</h3>
+<p data-audio="da5198848bf54b15"><code>dev.QueueInterrupt(n)</code> est l'interruption de la file <code>n</code>, et <code>dev.ConfigInterrupt</code> se déclenche quand la configuration du périphérique change. Quand le transport n'a pas pu les router (ARM64 sans ITS GICv3, par exemple), <code>TryRequestInterrupt</code> renvoie <code>false</code> et le pilote scrute à la place :</p>
 <pre><code class="lang-csharp">// In Probe:
 WorkItem drain = binding.CreateWorkItem(state.Drain);
 bool hasInterrupt = binding.TryRequestInterrupt(dev.QueueInterrupt(ReceiveQueue), state.OnInterrupt, out _);
@@ -962,7 +962,7 @@ if (!hasInterrupt &amp;&amp; !binding.TrySchedulePeriodic(50, drain))
     return ProbeResult.Declined(&quot;no interrupt and no timer to poll with&quot;);
 }
 </code></pre>
-<p>Dans <code>OnDetach</code>, réinitialisez le périphérique pour qu'il cesse d'écrire dans la mémoire que le kit s'apprête à libérer, puis laissez aux transferts DMA en cours un instant pour aboutir :</p>
+<p data-audio="a5bd2fd1ab15f7eb">Dans <code>OnDetach</code>, réinitialisez le périphérique pour qu'il cesse d'écrire dans la mémoire que le kit s'apprête à libérer, puis laissez aux transferts DMA en cours un instant pour aboutir :</p>
 <pre><code class="lang-csharp">// In the driver:
 public override void OnDetach(DeviceBinding binding, DetachReason reason)
 {
@@ -974,10 +974,10 @@ public override void OnDetach(DeviceBinding binding, DetachReason reason)
 }
 </code></pre>
 <p><a id="the-transport-drivers"></a></p>
-<h3 id="les-pilotes-de-transport">Les pilotes de transport</h3>
-<p><code>VirtioPciTransportDriver</code> se lie à chaque fonction PCI virtio (fabricant <code>0x1AF4</code>), en n'utilisant que l'interface moderne et les messages MSI-X. <code>VirtioMmioTransportDriver</code> se lie aux nœuds de plateforme <code>virtio,mmio</code> sur ARM64. Un pilote feuille n'a jamais affaire ni à l'un ni à l'autre.</p>
+<h3 id="les-pilotes-de-transport" data-audio="1636d8204f472bd3">Les pilotes de transport</h3>
+<p data-audio="83a94563564f6618"><code>VirtioPciTransportDriver</code> se lie à chaque fonction PCI virtio (fabricant <code>0x1AF4</code>), en n'utilisant que l'interface moderne et les messages MSI-X. <code>VirtioMmioTransportDriver</code> se lie aux nœuds de plateforme <code>virtio,mmio</code> sur ARM64. Un pilote feuille n'a jamais affaire ni à l'un ni à l'autre.</p>
 <p><a id="the-shipped-leaf-drivers"></a></p>
-<h3 id="les-pilotes-feuilles-fournis">Les pilotes feuilles fournis</h3>
+<h3 id="les-pilotes-feuilles-fournis" data-audio="60263f9dcf50fd91">Les pilotes feuilles fournis</h3>
 <table>
 <thead>
 <tr>
@@ -1011,12 +1011,12 @@ public override void OnDetach(DeviceBinding binding, DetachReason reason)
 </table>
 <hr>
 <p><a id="usb-devices"></a></p>
-<h2 id="périphériques-usb">Périphériques USB</h2>
-<p>Un nœud USB est une <a href="driver-concepts/usb.html">interface</a> d'un périphérique USB, publiée par le pilote du contrôleur hôte pour un périphérique sur un port racine, ou par le pilote de hub pour un périphérique derrière un hub. Il n'a ni ressources ni sources d'interruption, mais un <code>UsbAccess</code> pour tout ce que fait un pilote de classe. Un périphérique à plusieurs interfaces donne plusieurs nœuds. Un pilote de classe ne voit jamais le contrôleur ni les hubs au-dessus de lui ; les pilotes fournis <code>UsbKeyboardDriver</code>, <code>UsbMouseDriver</code> et <code>UsbMassStorageDriver</code> sont de bons modèles.</p>
+<h2 id="périphériques-usb" data-audio="1c951c67a7376d49">Périphériques USB</h2>
+<p data-audio="1643353c34eabc9d">Un nœud USB est une <a href="driver-concepts/usb.html">interface</a> d'un périphérique USB, publiée par le pilote du contrôleur hôte pour un périphérique sur un port racine, ou par le pilote de hub pour un périphérique derrière un hub. Il n'a ni ressources ni sources d'interruption, mais un <code>UsbAccess</code> pour tout ce que fait un pilote de classe. Un périphérique à plusieurs interfaces donne plusieurs nœuds. Un pilote de classe ne voit jamais le contrôleur ni les hubs au-dessus de lui ; les pilotes fournis <code>UsbKeyboardDriver</code>, <code>UsbMouseDriver</code> et <code>UsbMassStorageDriver</code> sont de bons modèles.</p>
 <p><a id="usb-identity-and-match"></a></p>
-<h3 id="identité-et-correspondance-usb">Identité et correspondance USB</h3>
-<p><code>UsbIdentity</code> contient le <code>VendorId</code>, le <code>ProductId</code> et la classe du périphérique, ainsi que la classe, la sous-classe et le protocole de l'interface. Le chemin du nœud est la chaîne des ports suivie du numéro d'interface : <code>usb:1-1:0</code> est l'interface 0 du périphérique sur le port racine 1 du premier contrôleur, et <code>usb:1-2.1:0</code> un périphérique sur le port 1 d'un hub branché sur le port racine 2.</p>
-<p><code>UsbMatch</code> fonctionne comme <code>PciMatch</code> : chaque champ fourni doit correspondre exactement, et la spécificité est le nombre de champs fournis. Un pilote de classe établit généralement la correspondance sur la classe, la sous-classe et le protocole de l'interface. Les pilotes de clavier et de souris fournis correspondent à l'interface HID boot, que chaque clavier et chaque souris de PC déclarent afin que le firmware puisse s'en servir :</p>
+<h3 id="identité-et-correspondance-usb" data-audio="18d604953ec38043">Identité et correspondance USB</h3>
+<p data-audio="b735858498e6d7ec"><code>UsbIdentity</code> contient le <code>VendorId</code>, le <code>ProductId</code> et la classe du périphérique, ainsi que la classe, la sous-classe et le protocole de l'interface. Le chemin du nœud est la chaîne des ports suivie du numéro d'interface : <code>usb:1-1:0</code> est l'interface 0 du périphérique sur le port racine 1 du premier contrôleur, et <code>usb:1-2.1:0</code> un périphérique sur le port 1 d'un hub branché sur le port racine 2.</p>
+<p data-audio="611ec4c47596a352"><code>UsbMatch</code> fonctionne comme <code>PciMatch</code> : chaque champ fourni doit correspondre exactement, et la spécificité est le nombre de champs fournis. Un pilote de classe établit généralement la correspondance sur la classe, la sous-classe et le protocole de l'interface. Les pilotes de clavier et de souris fournis correspondent à l'interface HID boot, que chaque clavier et chaque souris de PC déclarent afin que le firmware puisse s'en servir :</p>
 <pre><code class="lang-csharp">// In the driver:
 using Cosmos.Kernel.HAL.DriverKit.Buses.Usb;
 
@@ -1026,16 +1026,16 @@ private readonly DeviceMatch[] _matches =
 ];
 </code></pre>
 <p><a id="the-usb-access-object"></a></p>
-<h3 id="lobjet-daccès-usb">L'objet d'accès USB</h3>
-<p><code>binding.Node.Access&lt;UsbAccess&gt;()</code> représente l'interface USB. Ses membres s'exécutent en contexte de thread :</p>
+<h3 id="lobjet-daccès-usb" data-audio="c4390273018918c5">L'objet d'accès USB</h3>
+<p data-audio="0e74e1c2eb26270e"><code>binding.Node.Access&lt;UsbAccess&gt;()</code> représente l'interface USB. Ses membres s'exécutent en contexte de thread :</p>
 <ul>
-<li><code>Endpoints</code> liste les endpoints de l'interface, et <code>FindEndpoint(type, isIn)</code> en trouve un.</li>
-<li><code>ControlIn</code>, <code>ControlOut</code> et <code>GetDescriptor</code> envoient des requêtes de contrôle au périphérique. Chacune renvoie un <code>UsbTransferStatus</code> : <code>Success</code>, <code>Stall</code>, <code>Timeout</code>, <code>Error</code> ou <code>Disconnected</code>.</li>
-<li><code>OpenInterruptPipe(binding, endpoint, handler, out pipe)</code> ouvre un <a href="driver-concepts/usb.html">endpoint interrupt IN</a> et appelle la routine de traitement pour chaque rapport qu'envoie le périphérique.</li>
-<li><code>OpenBulkPipe(binding, endpoint, out pipe)</code> ouvre un endpoint bulk, et <code>BulkIn</code> et <code>BulkOut</code> y font transiter des données en attendant la fin du transfert.</li>
-<li><code>IsDisconnected</code> passe à vrai une fois le périphérique débranché ; chaque transfert renvoie alors <code>Disconnected</code>, vérifiez-le donc plutôt que de réessayer.</li>
+<li data-audio="a25bf55c08882de2"><code>Endpoints</code> liste les endpoints de l'interface, et <code>FindEndpoint(type, isIn)</code> en trouve un.</li>
+<li data-audio="4af74872976e4b53"><code>ControlIn</code>, <code>ControlOut</code> et <code>GetDescriptor</code> envoient des requêtes de contrôle au périphérique. Chacune renvoie un <code>UsbTransferStatus</code> : <code>Success</code>, <code>Stall</code>, <code>Timeout</code>, <code>Error</code> ou <code>Disconnected</code>.</li>
+<li data-audio="f052b574c1da35dd"><code>OpenInterruptPipe(binding, endpoint, handler, out pipe)</code> ouvre un <a href="driver-concepts/usb.html">endpoint interrupt IN</a> et appelle la routine de traitement pour chaque rapport qu'envoie le périphérique.</li>
+<li data-audio="ea08d6b583a261e1"><code>OpenBulkPipe(binding, endpoint, out pipe)</code> ouvre un endpoint bulk, et <code>BulkIn</code> et <code>BulkOut</code> y font transiter des données en attendant la fin du transfert.</li>
+<li data-audio="be04e2cc82342b0c"><code>IsDisconnected</code> passe à vrai une fois le périphérique débranché ; chaque transfert renvoie alors <code>Disconnected</code>, vérifiez-le donc plutôt que de réessayer.</li>
 </ul>
-<p>Les pipes sont enregistrés sur la liaison, si bien que le kit les ferme quand le sondage décline ou que le périphérique disparaît. Le pilote de stockage de masse ouvre deux pipes bulk ; si le second échoue, le kit ferme quand même le premier :</p>
+<p data-audio="28a43f8d2a38c14a">Les pipes sont enregistrés sur la liaison, si bien que le kit les ferme quand le sondage décline ou que le périphérique disparaît. Le pilote de stockage de masse ouvre deux pipes bulk ; si le second échoue, le kit ferme quand même le premier :</p>
 <pre><code class="lang-csharp">// In Probe:
 UsbAccess usb = binding.Node.Access&lt;UsbAccess&gt;();
 UsbEndpoint? bulkIn = usb.FindEndpoint(UsbEndpointType.Bulk, isIn: true);
@@ -1050,7 +1050,7 @@ if (!usb.OpenBulkPipe(binding, bulkIn, out UsbPipe? inPipe) || !usb.OpenBulkPipe
     return ProbeResult.Failed(&quot;could not open the bulk pipes&quot;);
 }
 </code></pre>
-<p>La routine qui traite les rapports peut s'exécuter en contexte d'interruption : elle suit donc les règles d'un gestionnaire d'interruption, c'est-à-dire pas de blocage, pas d'allocation, et pas d'appel à <code>UsbAccess</code> ni à <code>DeviceBinding</code>. Elle peut appeler un récepteur, <code>DeviceEvent.Signal</code> et <code>Interlocked</code>. Le pilote de clavier publie d'abord son clavier, afin que cette routine ait toujours un récepteur, puis ouvre le pipe de rapports :</p>
+<p data-audio="9e6929b0ab8689c4">La routine qui traite les rapports peut s'exécuter en contexte d'interruption : elle suit donc les règles d'un gestionnaire d'interruption, c'est-à-dire pas de blocage, pas d'allocation, et pas d'appel à <code>UsbAccess</code> ni à <code>DeviceBinding</code>. Elle peut appeler un récepteur, <code>DeviceEvent.Signal</code> et <code>Interlocked</code>. Le pilote de clavier publie d'abord son clavier, afin que cette routine ait toujours un récepteur, puis ouvre le pipe de rapports :</p>
 <pre><code class="lang-csharp">// In Probe:
 UsbEndpoint? reports = usb.FindEndpoint(UsbEndpointType.Interrupt, isIn: true);
 if (reports is null)
@@ -1071,21 +1071,21 @@ public void OnReport(ReadOnlySpan&lt;byte&gt; report)
 }
 </code></pre>
 <p><a id="the-host-controller-contract"></a></p>
-<h3 id="le-contrat-du-contrôleur-hôte">Le contrat du contrôleur hôte</h3>
-<p>Un pilote de contrôleur hôte se lie au nœud du contrôleur lui-même et implémente <code>UsbHostController</code> et <code>UsbDevice</code>, avec ses pipes dérivés de <code>UsbPipe</code>. Il crée un <code>UsbBus</code>, dont <code>Attach(port, speed)</code> et <code>Detach(port)</code> énumèrent un périphérique et publient ou retirent ses nœuds d'interface. <code>XhciDriver</code>, <code>EhciDriver</code> et <code>OhciDriver</code> implémentent ce contrat, <code>XhciDriver</code> servant d'implémentation de référence ; un pilote de classe n'a affaire à rien de tout cela.</p>
-<h3 id="hubs">Hubs</h3>
-<p><code>UsbHubDriver</code> se lie à chaque interface de hub. Il confie les périphériques présents sur les ports du hub à la même énumération par <code>ConfigureAsHub</code>, <code>AttachChild</code> et <code>DetachChild</code>, et surveille les ports depuis un thread, si bien qu'un périphérique derrière un hub est proposé comme n'importe quel autre, sous la forme <code>usb:1-2.1:0</code>.</p>
+<h3 id="le-contrat-du-contrôleur-hôte" data-audio="e1ad07a605ecaed8">Le contrat du contrôleur hôte</h3>
+<p data-audio="7e808e3163927ff7">Un pilote de contrôleur hôte se lie au nœud du contrôleur lui-même et implémente <code>UsbHostController</code> et <code>UsbDevice</code>, avec ses pipes dérivés de <code>UsbPipe</code>. Il crée un <code>UsbBus</code>, dont <code>Attach(port, speed)</code> et <code>Detach(port)</code> énumèrent un périphérique et publient ou retirent ses nœuds d'interface. <code>XhciDriver</code>, <code>EhciDriver</code> et <code>OhciDriver</code> implémentent ce contrat, <code>XhciDriver</code> servant d'implémentation de référence ; un pilote de classe n'a affaire à rien de tout cela.</p>
+<h3 id="hubs" data-audio="39b09714e4c9a564">Hubs</h3>
+<p data-audio="b0577414add5681c"><code>UsbHubDriver</code> se lie à chaque interface de hub. Il confie les périphériques présents sur les ports du hub à la même énumération par <code>ConfigureAsHub</code>, <code>AttachChild</code> et <code>DetachChild</code>, et surveille les ports depuis un thread, si bien qu'un périphérique derrière un hub est proposé comme n'importe quel autre, sous la forme <code>usb:1-2.1:0</code>.</p>
 <p><a id="the-xhci-driver"></a></p>
-<h3 id="le-pilote-xhci">Le pilote xHCI</h3>
-<p><code>XhciDriver</code> se lie à chaque contrôleur xHCI. Il énumère pendant son sondage les périphériques déjà branchés, si bien qu'une clé USB est prête avant <code>OnBoot</code>, et gère le branchement à chaud depuis un thread. Il utilise un message MSI-X là où la plateforme en achemine un, et scrute sinon le contrôleur toutes les 20 ms. Les endpoints isochrones, les endpoints interrupt OUT et les streams ne sont pas pris en charge.</p>
+<h3 id="le-pilote-xhci" data-audio="774b3807798d32b1">Le pilote xHCI</h3>
+<p data-audio="3fda941f386a9757"><code>XhciDriver</code> se lie à chaque contrôleur xHCI. Il énumère pendant son sondage les périphériques déjà branchés, si bien qu'une clé USB est prête avant <code>OnBoot</code>, et gère le branchement à chaud depuis un thread. Il utilise un message MSI-X là où la plateforme en achemine un, et scrute sinon le contrôleur toutes les 20 ms. Les endpoints isochrones, les endpoints interrupt OUT et les streams ne sont pas pris en charge.</p>
 <p><a id="the-ehci-driver"></a></p>
-<h3 id="le-pilote-ehci">Le pilote EHCI</h3>
-<p><code>EhciDriver</code> se lie à chaque contrôleur EHCI, l'hôte USB 2.0 qui a précédé xHCI sur les PC et que portent encore de nombreuses cartes embarquées. Ses ports racines n'acceptent que des périphériques high-speed : le pilote confie donc un périphérique full-speed ou low-speed branché sur l'un d'eux au contrôleur compagnon qui partage le port, lequel l'énumère sur un bus qui lui est propre (<a href="#the-ohci-driver">Le pilote OHCI</a>) ; sur un port sans compagnon, le périphérique est journalisé et laissé de côté. Sur les cartes qui placent plutôt un hub high-speed devant les ports, comme le font les chipsets Intel, un tel périphérique arrive derrière ce hub, où <code>UsbHubDriver</code> l'énumère et où le contrôleur l'atteint à travers le traducteur de transactions du hub, si bien qu'il est proposé comme n'importe quel autre (<a href="#hubs">Hubs</a>). Il énumère pendant son sondage les périphériques déjà branchés, si bien qu'une clé USB est prête avant <code>OnBoot</code>, et gère le branchement à chaud depuis un thread. Il utilise la ligne héritée de la fonction là où la plateforme en achemine une, ce que le kit ne fait que sur x64, et scrute sinon le contrôleur toutes les 20 ms. Les endpoints isochrones, les endpoints interrupt OUT, les structures de données au-delà de 4 Gio, la mise en veille, et la remise en service d'un contrôleur arrêté sur une erreur système de l'hôte ne sont pas pris en charge, et un hub est piloté à travers un seul traducteur de transactions.</p>
+<h3 id="le-pilote-ehci" data-audio="00382b731c3aaabc">Le pilote EHCI</h3>
+<p data-audio="adbd713806c4c758"><code>EhciDriver</code> se lie à chaque contrôleur EHCI, l'hôte USB 2.0 qui a précédé xHCI sur les PC et que portent encore de nombreuses cartes embarquées. Ses ports racines n'acceptent que des périphériques high-speed : le pilote confie donc un périphérique full-speed ou low-speed branché sur l'un d'eux au contrôleur compagnon qui partage le port, lequel l'énumère sur un bus qui lui est propre (<a href="#the-ohci-driver">Le pilote OHCI</a>) ; sur un port sans compagnon, le périphérique est journalisé et laissé de côté. Sur les cartes qui placent plutôt un hub high-speed devant les ports, comme le font les chipsets Intel, un tel périphérique arrive derrière ce hub, où <code>UsbHubDriver</code> l'énumère et où le contrôleur l'atteint à travers le traducteur de transactions du hub, si bien qu'il est proposé comme n'importe quel autre (<a href="#hubs">Hubs</a>). Il énumère pendant son sondage les périphériques déjà branchés, si bien qu'une clé USB est prête avant <code>OnBoot</code>, et gère le branchement à chaud depuis un thread. Il utilise la ligne héritée de la fonction là où la plateforme en achemine une, ce que le kit ne fait que sur x64, et scrute sinon le contrôleur toutes les 20 ms. Les endpoints isochrones, les endpoints interrupt OUT, les structures de données au-delà de 4 Gio, la mise en veille, et la remise en service d'un contrôleur arrêté sur une erreur système de l'hôte ne sont pas pris en charge, et un hub est piloté à travers un seul traducteur de transactions.</p>
 <p><a id="the-ohci-driver"></a></p>
-<h3 id="le-pilote-ohci">Le pilote OHCI</h3>
-<p><code>OhciDriver</code> se lie à chaque contrôleur OHCI, l'interface d'hôte USB 1.1 de nombreux chipsets, dont ceux d'AMD et de NVIDIA (UHCI, l'hôte USB 1.1 des chipsets Intel et VIA, n'a pas de pilote), seul ou comme compagnon d'un EHCI, auquel cas il sert les périphériques full-speed et low-speed que lui confie le pilote EHCI. Rien ne coordonne les deux pilotes : le passage de relais est un bit du registre de port de l'EHCI, que l'OHCI voit comme une simple connexion sur son propre port racine, depuis son sondage quand il se lie après l'EHCI et depuis son thread de branchement à chaud quand il s'est lié en premier ; un passage de relais dans ce dernier ordre nécessite donc l'ordonnanceur. Il énumère pendant son sondage les périphériques déjà branchés, si bien qu'une clé USB est prête avant <code>OnBoot</code>, et gère le branchement à chaud depuis un thread, comme <code>XhciDriver</code>. Il utilise la ligne héritée de la fonction là où la plateforme en achemine une, ce que le kit ne fait que sur x64, et scrute sinon le contrôleur toutes les 20 ms. Les endpoints isochrones, les endpoints interrupt OUT, la mise en veille, et la remise en service d'un contrôleur arrêté sur une erreur irrécupérable ne sont pas pris en charge.</p>
+<h3 id="le-pilote-ohci" data-audio="b645b7698ae1517f">Le pilote OHCI</h3>
+<p data-audio="8a68f45ca17cb7b1"><code>OhciDriver</code> se lie à chaque contrôleur OHCI, l'interface d'hôte USB 1.1 de nombreux chipsets, dont ceux d'AMD et de NVIDIA (UHCI, l'hôte USB 1.1 des chipsets Intel et VIA, n'a pas de pilote), seul ou comme compagnon d'un EHCI, auquel cas il sert les périphériques full-speed et low-speed que lui confie le pilote EHCI. Rien ne coordonne les deux pilotes : le passage de relais est un bit du registre de port de l'EHCI, que l'OHCI voit comme une simple connexion sur son propre port racine, depuis son sondage quand il se lie après l'EHCI et depuis son thread de branchement à chaud quand il s'est lié en premier ; un passage de relais dans ce dernier ordre nécessite donc l'ordonnanceur. Il énumère pendant son sondage les périphériques déjà branchés, si bien qu'une clé USB est prête avant <code>OnBoot</code>, et gère le branchement à chaud depuis un thread, comme <code>XhciDriver</code>. Il utilise la ligne héritée de la fonction là où la plateforme en achemine une, ce que le kit ne fait que sur x64, et scrute sinon le contrôleur toutes les 20 ms. Les endpoints isochrones, les endpoints interrupt OUT, la mise en veille, et la remise en service d'un contrôleur arrêté sur une erreur irrécupérable ne sont pas pris en charge.</p>
 <p><a id="the-usb-class-drivers"></a></p>
-<h3 id="les-pilotes-de-classe-usb">Les pilotes de classe USB</h3>
+<h3 id="les-pilotes-de-classe-usb" data-audio="e332f306bb4a6991">Les pilotes de classe USB</h3>
 <table>
 <thead>
 <tr>
@@ -1117,7 +1117,7 @@ public void OnReport(ReadOnlySpan&lt;byte&gt; report)
 </tr>
 </tbody>
 </table>
-<p>Une unité est un disque logique derrière un périphérique de stockage de masse, comme un emplacement d'un lecteur de cartes. Une clé USB présente au démarrage apparaît ainsi dans le journal :</p>
+<p data-audio="ade6f88ddc6a1e47">Une unité est un disque logique derrière un périphérique de stockage de masse, comme un emplacement d'un lecteur de cartes. Une clé USB présente au démarrage apparaît ainsi dans le journal :</p>
 <pre><code>[Drivers] pci:0000:00:03.0 XhciDriver: usb 1-1: 46f4:0001 SuperSpeed, 1 interface(s)
 [Drivers] pci:0000:00:03.0 offer XhciDriver -&gt; bound
 [Drivers] usb:1-1:0 candidates: UsbMassStorageDriver(prio 0, spec 3)
@@ -1127,25 +1127,25 @@ public void OnReport(ReadOnlySpan&lt;byte&gt; report)
 </code></pre>
 <hr>
 <p><a id="ps2-devices"></a></p>
-<h2 id="périphériques-ps2">Périphériques PS/2</h2>
-<p>Un nœud PS/2 est un port du <a href="driver-concepts/ps2.html">contrôleur 8042</a>, publié par <code>I8042Driver</code> : <code>ps2:kbd</code> pour le port clavier et <code>ps2:aux</code> pour le port souris. Il n'a pas de ressources, mais une source d'interruption et un <code>Ps2Access</code> pour dialoguer avec le périphérique. C'est le pilote de classe qui découvre ce qui est branché. PS/2 n'existe que sur x64.</p>
+<h2 id="périphériques-ps2" data-audio="8abea50e128b5777">Périphériques PS/2</h2>
+<p data-audio="a24caef828537621">Un nœud PS/2 est un port du <a href="driver-concepts/ps2.html">contrôleur 8042</a>, publié par <code>I8042Driver</code> : <code>ps2:kbd</code> pour le port clavier et <code>ps2:aux</code> pour le port souris. Il n'a pas de ressources, mais une source d'interruption et un <code>Ps2Access</code> pour dialoguer avec le périphérique. C'est le pilote de classe qui découvre ce qui est branché. PS/2 n'existe que sur x64.</p>
 <p><a id="ps2-identity-and-match"></a></p>
-<h3 id="identité-et-correspondance-ps2">Identité et correspondance PS/2</h3>
-<p>Un pilote correspond à un seul port, jamais aux deux, puisqu'un clavier et une souris parlent des protocoles différents :</p>
+<h3 id="identité-et-correspondance-ps2" data-audio="7670a72c2e43ab4d">Identité et correspondance PS/2</h3>
+<p data-audio="b60a673c0140af40">Un pilote correspond à un seul port, jamais aux deux, puisqu'un clavier et une souris parlent des protocoles différents :</p>
 <pre><code class="lang-csharp">// In the driver:
 using Cosmos.Kernel.HAL.DriverKit.Buses.Ps2;
 
 private readonly DeviceMatch[] _matches = [Ps2Match.Port(Ps2Port.Keyboard)];
 </code></pre>
 <p><a id="the-ps2-access-object"></a></p>
-<h3 id="lobjet-daccès-ps2">L'objet d'accès PS/2</h3>
-<p><code>binding.Node.Access&lt;Ps2Access&gt;()</code> est le port :</p>
+<h3 id="lobjet-daccès-ps2" data-audio="6f76e2e6d8ac8304">L'objet d'accès PS/2</h3>
+<p data-audio="953162e1eca057af"><code>binding.Node.Access&lt;Ps2Access&gt;()</code> est le port :</p>
 <ul>
-<li><code>TryCommand(command, arguments, reply, out replyLength, timeoutMilliseconds)</code> envoie une commande et ses arguments, attend que le périphérique acquitte chaque octet, et recueille la réponse. Contexte de thread.</li>
-<li><code>TryReceive(out value)</code> prend l'octet suivant que le périphérique a envoyé de lui-même, comme un scancode. N'importe quel contexte : c'est donc ce qu'utilise le gestionnaire d'interruption.</li>
-<li><code>DeliversUnattended</code> vaut <code>false</code> quand le contrôleur ne peut ni interrompre ni être scruté ; déclinez alors le port.</li>
+<li data-audio="89b2353f82020d27"><code>TryCommand(command, arguments, reply, out replyLength, timeoutMilliseconds)</code> envoie une commande et ses arguments, attend que le périphérique acquitte chaque octet, et recueille la réponse. Contexte de thread.</li>
+<li data-audio="19de5a1a841dbf5a"><code>TryReceive(out value)</code> prend l'octet suivant que le périphérique a envoyé de lui-même, comme un scancode. N'importe quel contexte : c'est donc ce qu'utilise le gestionnaire d'interruption.</li>
+<li data-audio="11d55bfcd86e0d47"><code>DeliversUnattended</code> vaut <code>false</code> quand le contrôleur ne peut ni interrompre ni être scruté ; déclinez alors le port.</li>
 </ul>
-<p>Les octets qui répondent à une commande vont à <code>TryCommand</code>, jamais à <code>TryReceive</code>. Un sondage de souris publie son pointeur avant d'activer l'envoi des données, et un sondage de clavier réinitialise le périphérique, publie le clavier, connecte l'interruption du port, puis active le balayage des touches :</p>
+<p data-audio="9bd58d89168ecdf8">Les octets qui répondent à une commande vont à <code>TryCommand</code>, jamais à <code>TryReceive</code>. Un sondage de souris publie son pointeur avant d'activer l'envoi des données, et un sondage de clavier réinitialise le périphérique, publie le clavier, connecte l'interruption du port, puis active le balayage des touches :</p>
 <pre><code class="lang-csharp">// In Probe:
 Ps2Access ps2 = binding.Node.Access&lt;Ps2Access&gt;();
 if (!ps2.DeliversUnattended)
@@ -1180,13 +1180,13 @@ public void OnInterrupt(InterruptContext context)
 }
 </code></pre>
 <p><a id="the-controller-contract"></a></p>
-<h3 id="le-contrat-du-contrôleur">Le contrat du contrôleur</h3>
-<p><code>Ps2Controller</code> est ce qu'implémente un pilote de contrôleur pour envoyer des octets à un port et restituer les octets qu'il lit. <code>I8042Driver</code> en détient la seule implémentation, et un pilote de classe ne s'en sert jamais.</p>
+<h3 id="le-contrat-du-contrôleur" data-audio="4e5b62844383b54e">Le contrat du contrôleur</h3>
+<p data-audio="5ad5433223b16fce"><code>Ps2Controller</code> est ce qu'implémente un pilote de contrôleur pour envoyer des octets à un port et restituer les octets qu'il lit. <code>I8042Driver</code> en détient la seule implémentation, et un pilote de classe ne s'en sert jamais.</p>
 <p><a id="the-8042-driver"></a></p>
-<h3 id="le-pilote-8042">Le pilote 8042</h3>
-<p><code>I8042Driver</code> se lie à <code>platform:i8042@60</code>. Il teste le contrôleur et ses deux ports, connecte l'IRQ 1 et l'IRQ 12 (ou scrute toutes les 20 ms quand il ne le peut pas), et publie un nœud par port fonctionnel. C'est le seul pilote qui touche aux ports <code>0x60</code> et <code>0x64</code> ; le redémarrage x64 du noyau écrit aussi <code>0xFE</code> sur <code>0x64</code>.</p>
+<h3 id="le-pilote-8042" data-audio="01fa80ccf02f2f60">Le pilote 8042</h3>
+<p data-audio="4da3ccff2d014d32"><code>I8042Driver</code> se lie à <code>platform:i8042@60</code>. Il teste le contrôleur et ses deux ports, connecte l'IRQ 1 et l'IRQ 12 (ou scrute toutes les 20 ms quand il ne le peut pas), et publie un nœud par port fonctionnel. C'est le seul pilote qui touche aux ports <code>0x60</code> et <code>0x64</code> ; le redémarrage x64 du noyau écrit aussi <code>0xFE</code> sur <code>0x64</code>.</p>
 <p><a id="the-ps2-class-drivers"></a></p>
-<h3 id="les-pilotes-de-classe-ps2">Les pilotes de classe PS/2</h3>
+<h3 id="les-pilotes-de-classe-ps2" data-audio="47af489e2f3eb18b">Les pilotes de classe PS/2</h3>
 <table>
 <thead>
 <tr>
@@ -1208,7 +1208,7 @@ public void OnInterrupt(InterruptContext context)
 </tr>
 </tbody>
 </table>
-<p>Les deux sont publiés pendant l'étape des pilotes, si bien qu'un noyau les trouve dans <code>OnBoot</code>. PS/2 n'a pas de branchement à chaud. Le journal de démarrage montre les deux ports liés :</p>
+<p data-audio="dbb11bc55bf149f6">Les deux sont publiés pendant l'étape des pilotes, si bien qu'un noyau les trouve dans <code>OnBoot</code>. PS/2 n'a pas de branchement à chaud. Le journal de démarrage montre les deux ports liés :</p>
 <pre><code>[Drivers] ps2:kbd Ps2KeyboardDriver published keyboard &quot;ps2-keyboard&quot; (consumed)
 [Drivers] ps2:kbd Ps2KeyboardDriver: MF2 keyboard (id ab 41), scanning
 [Drivers] ps2:kbd offer Ps2KeyboardDriver -&gt; bound
@@ -1218,10 +1218,10 @@ public void OnInterrupt(InterruptContext context)
 </code></pre>
 <hr>
 <p><a id="shipped-device-drivers"></a></p>
-<h2 id="pilotes-de-périphériques-fournis">Pilotes de périphériques fournis</h2>
-<p>Les bus ci-dessus portent aussi les pilotes fournis pour les écrans, les disques et le son. Ils publient par les mêmes appels que les vôtres, et sont listés ici selon le type de périphérique qu'ils publient.</p>
+<h2 id="pilotes-de-périphériques-fournis" data-audio="737576ad3887e9c2">Pilotes de périphériques fournis</h2>
+<p data-audio="be2b054598acf96e">Les bus ci-dessus portent aussi les pilotes fournis pour les écrans, les disques et le son. Ils publient par les mêmes appels que les vôtres, et sont listés ici selon le type de périphérique qu'ils publient.</p>
 <p><a id="the-display-drivers"></a></p>
-<h3 id="les-pilotes-décran">Les pilotes d'écran</h3>
+<h3 id="les-pilotes-décran" data-audio="96e12e39fe58dcff">Les pilotes d'écran</h3>
 <table>
 <thead>
 <tr>
@@ -1253,9 +1253,9 @@ public void OnInterrupt(InterruptContext context)
 </tr>
 </tbody>
 </table>
-<p><code>AmdDcnDriver</code> et <code>IntelGraphicsDriver</code> conservent le mode que le firmware UEFI a défini plutôt que de changer de mode. Ils basculent entre trois images, en VRAM à la mise à jour verticale pour AMD et en mémoire volée (stolen memory) au retour vertical pour Intel, si bien que rien ne se déchire, et tous deux dessinent un curseur matériel. Tous deux déclinent après un démarrage hérité (CSM), CSM étant le mode de compatibilité BIOS du firmware, ou sur une surface dans laquelle ils ne peuvent pas dessiner. <code>AmdDcnDriver</code> décline aussi sur un portable en mode GPU discret seul, et <code>IntelGraphicsDriver</code> sur un identifiant de périphérique absent de la table qu'il partage avec le pilote i915 de Linux. Un refus enregistre sa raison sur la proposition, où <code>DriverDiagnostics</code> la signale. S'il reste trop peu de mémoire volée après la surface du firmware, <code>IntelGraphicsDriver</code> dessine sans basculement ou sans curseur, et le journal de liaison indique lequel des deux.</p>
+<p data-audio="2973767de06b8540"><code>AmdDcnDriver</code> et <code>IntelGraphicsDriver</code> conservent le mode que le firmware UEFI a défini plutôt que de changer de mode. Ils basculent entre trois images, en VRAM à la mise à jour verticale pour AMD et en mémoire volée (stolen memory) au retour vertical pour Intel, si bien que rien ne se déchire, et tous deux dessinent un curseur matériel. Tous deux déclinent après un démarrage hérité (CSM), CSM étant le mode de compatibilité BIOS du firmware, ou sur une surface dans laquelle ils ne peuvent pas dessiner. <code>AmdDcnDriver</code> décline aussi sur un portable en mode GPU discret seul, et <code>IntelGraphicsDriver</code> sur un identifiant de périphérique absent de la table qu'il partage avec le pilote i915 de Linux. Un refus enregistre sa raison sur la proposition, où <code>DriverDiagnostics</code> la signale. S'il reste trop peu de mémoire volée après la surface du firmware, <code>IntelGraphicsDriver</code> dessine sans basculement ou sans curseur, et le journal de liaison indique lequel des deux.</p>
 <p><a id="the-storage-drivers"></a></p>
-<h3 id="les-pilotes-de-stockage">Les pilotes de stockage</h3>
+<h3 id="les-pilotes-de-stockage" data-audio="b62fd67dba0f769c">Les pilotes de stockage</h3>
 <table>
 <thead>
 <tr>
@@ -1282,16 +1282,16 @@ public void OnInterrupt(InterruptContext context)
 </tr>
 </tbody>
 </table>
-<p>Un espace de noms NVMe est l'un des disques qu'expose un contrôleur, d'où le second nombre dans le nom d'un disque NVMe. Une clé USB est prise en charge par <code>UsbMassStorageDriver</code> (<a href="#the-usb-class-drivers">Les pilotes de classe USB</a>). Chaque disque est enregistré auprès de <code>StorageManager</code> quand il est publié.</p>
-<p>Un lecteur de CD-ROM est publié de la même façon, comme un périphérique bloc à secteurs de 2048 octets dont <code>WriteBlock</code> lève <code>IOException</code> et dont <code>Flush</code> n'a rien à faire, et il dit ce qu'il est par une seconde interface sur le même objet, <code>IRemovableMedia</code> : <code>IsReadOnly</code>, <code>IsRemovable</code> et <code>HasMedia</code>, trouvée par un test de type comme <code>IHardwareCursor</code> l'est sur un affichage ; le kit appelle une telle interface une facette. <code>AhciDriver</code> ne met un lecteur en service que lorsqu'un disque s'y trouve et que le lecteur le déclare prêt, si bien que <code>HasMedia</code> est vrai pour chaque lecteur qu'il publie ; un lecteur sans disque est journalisé et ignoré, parce que le pilote ne guette pas un disque inséré plus tard et qu'un lecteur publié vide resterait vide pour le noyau. Le gestionnaire de stockage lit cette facette pour porter le disque comme une seule partition couvrant tout le support sans le scanner à la recherche d'une table, puisqu'un support en lecture seule n'en porte aucune qu'un noyau pourrait écrire et que le MBR protecteur d'une ISO compte en unités de 512 octets qu'un périphérique à secteurs de 2048 octets lirait de travers, et pour garder le lecteur après tous les disques inscriptibles dans son ordre, si bien que <code>StorageManager.PrimaryDevice</code> n'est le CD que sur une machine sans disque. Le pilote ISO 9660 le monte (<a href="filesystem.html#read-a-cd-rom-or-an-iso-image">Lire un CD-ROM ou une image ISO</a>).</p>
+<p data-audio="00bb4d6c53b0abf7">Un espace de noms NVMe est l'un des disques qu'expose un contrôleur, d'où le second nombre dans le nom d'un disque NVMe. Une clé USB est prise en charge par <code>UsbMassStorageDriver</code> (<a href="#the-usb-class-drivers">Les pilotes de classe USB</a>). Chaque disque est enregistré auprès de <code>StorageManager</code> quand il est publié.</p>
+<p data-audio="09fd7f750ccfa08a">Un lecteur de CD-ROM est publié de la même façon, comme un périphérique bloc à secteurs de 2048 octets dont <code>WriteBlock</code> lève <code>IOException</code> et dont <code>Flush</code> n'a rien à faire, et il dit ce qu'il est par une seconde interface sur le même objet, <code>IRemovableMedia</code> : <code>IsReadOnly</code>, <code>IsRemovable</code> et <code>HasMedia</code>, trouvée par un test de type comme <code>IHardwareCursor</code> l'est sur un affichage ; le kit appelle une telle interface une facette. <code>AhciDriver</code> ne met un lecteur en service que lorsqu'un disque s'y trouve et que le lecteur le déclare prêt, si bien que <code>HasMedia</code> est vrai pour chaque lecteur qu'il publie ; un lecteur sans disque est journalisé et ignoré, parce que le pilote ne guette pas un disque inséré plus tard et qu'un lecteur publié vide resterait vide pour le noyau. Le gestionnaire de stockage lit cette facette pour porter le disque comme une seule partition couvrant tout le support sans le scanner à la recherche d'une table, puisqu'un support en lecture seule n'en porte aucune qu'un noyau pourrait écrire et que le MBR protecteur d'une ISO compte en unités de 512 octets qu'un périphérique à secteurs de 2048 octets lirait de travers, et pour garder le lecteur après tous les disques inscriptibles dans son ordre, si bien que <code>StorageManager.PrimaryDevice</code> n'est le CD que sur une machine sans disque. Le pilote ISO 9660 le monte (<a href="filesystem.html#read-a-cd-rom-or-an-iso-image">Lire un CD-ROM ou une image ISO</a>).</p>
 <p><a id="the-audio-driver"></a></p>
-<h3 id="le-pilote-audio">Le pilote audio</h3>
-<p><code>HdAudioDriver</code> se lie à tout contrôleur PCI qui annonce l'interface de programmation HD Audio, en établissant la correspondance par classe plutôt que par identifiant de périphérique, car la spécification fixe la disposition des registres, et publie une sortie audio auprès d'<code>AudioManager</code> (<a href="audio.html">Audio</a>). Il n'est enregistré que si <code>CosmosEnableAudio</code> est activé.</p>
+<h3 id="le-pilote-audio" data-audio="dda5e3e21b49fab9">Le pilote audio</h3>
+<p data-audio="abe49aaae86983c4"><code>HdAudioDriver</code> se lie à tout contrôleur PCI qui annonce l'interface de programmation HD Audio, en établissant la correspondance par classe plutôt que par identifiant de périphérique, car la spécification fixe la disposition des registres, et publie une sortie audio auprès d'<code>AudioManager</code> (<a href="audio.html">Audio</a>). Il n'est enregistré que si <code>CosmosEnableAudio</code> est activé.</p>
 <hr>
 <p><a id="observing-drivers"></a></p>
-<h2 id="observer-les-pilotes">Observer les pilotes</h2>
-<p>Le kit rend compte de ce qu'il fait à deux endroits. Le journal série contient une ligne par événement, préfixée par <code>[Drivers]</code>, ce qui vous permet de suivre un démarrage. La classe <code>DriverDiagnostics</code> de <code>Cosmos.Kernel.System.Diagnostics</code> fournit les mêmes informations au code, pour un test ou une commande de shell.</p>
-<p>Voici les lignes que vous verrez le plus souvent, dans l'ordre où la vie d'un périphérique les produit :</p>
+<h2 id="observer-les-pilotes" data-audio="680de615931a6a0c">Observer les pilotes</h2>
+<p data-audio="f2e1736311534912">Le kit rend compte de ce qu'il fait à deux endroits. Le journal série contient une ligne par événement, préfixée par <code>[Drivers]</code>, ce qui vous permet de suivre un démarrage. La classe <code>DriverDiagnostics</code> de <code>Cosmos.Kernel.System.Diagnostics</code> fournit les mêmes informations au code, pour un test ou une commande de shell.</p>
+<p data-audio="572dae6a1d02f696">Voici les lignes que vous verrez le plus souvent, dans l'ordre où la vie d'un périphérique les produit :</p>
 <table>
 <thead>
 <tr>
@@ -1342,14 +1342,14 @@ public void OnInterrupt(InterruptContext context)
 </tr>
 </tbody>
 </table>
-<p>Les pilotes de bus ajoutent leurs propres lignes par <code>binding.Log</code> : les pilotes de contrôleur hôte USB journalisent chaque périphérique USB qu'ils trouvent, le pilote de port racine chaque événement de branchement à chaud. Le gestionnaire de stockage ajoute des lignes <code>[StorageManager]</code> quand il enregistre ou abandonne un disque.</p>
-<p><code>DriverDiagnostics</code> ne fait que lire, si bien qu'il ne modifie jamais le kit et ne lève jamais d'exception :</p>
+<p data-audio="9c2d1671f2ea1bb6">Les pilotes de bus ajoutent leurs propres lignes par <code>binding.Log</code> : les pilotes de contrôleur hôte USB journalisent chaque périphérique USB qu'ils trouvent, le pilote de port racine chaque événement de branchement à chaud. Le gestionnaire de stockage ajoute des lignes <code>[StorageManager]</code> quand il enregistre ou abandonne un disque.</p>
+<p data-audio="19ca26ead4baf00f"><code>DriverDiagnostics</code> ne fait que lire, si bien qu'il ne modifie jamais le kit et ne lève jamais d'exception :</p>
 <ul>
-<li><code>DriverCount</code>, <code>NodeCount</code> et <code>DeviceCount</code>, avec <code>TryGetDriver</code>, <code>TryGetNode</code> et <code>TryGetDevice</code> pour lire une entrée par son indice.</li>
-<li><code>TryGetOffer(nodeIndex, offerIndex, out DeviceOfferInfo)</code> rejoue les propositions qu'a reçues un nœud : le pilote, sa priorité et sa spécificité, l'<code>Outcome</code> (<code>Bound</code>, <code>Declined</code>, <code>Failed</code>) et la <code>Reason</code>.</li>
-<li>Un nœud (<code>DeviceNodeInfo</code>) donne son <code>Path</code>, son <code>DriverName</code>, son <code>State</code> (<code>Pending</code>, <code>Bound</code>, <code>Unbound</code>, <code>Retracted</code>) et des compteurs tels que <code>HeldResourceCount</code>, <code>FaultCount</code> et <code>LastFault</code>.</li>
+<li data-audio="f975bae37bbf2e34"><code>DriverCount</code>, <code>NodeCount</code> et <code>DeviceCount</code>, avec <code>TryGetDriver</code>, <code>TryGetNode</code> et <code>TryGetDevice</code> pour lire une entrée par son indice.</li>
+<li data-audio="d5c4e0d719bd157c"><code>TryGetOffer(nodeIndex, offerIndex, out DeviceOfferInfo)</code> rejoue les propositions qu'a reçues un nœud : le pilote, sa priorité et sa spécificité, l'<code>Outcome</code> (<code>Bound</code>, <code>Declined</code>, <code>Failed</code>) et la <code>Reason</code>.</li>
+<li data-audio="d9d258e028cd8eb2">Un nœud (<code>DeviceNodeInfo</code>) donne son <code>Path</code>, son <code>DriverName</code>, son <code>State</code> (<code>Pending</code>, <code>Bound</code>, <code>Unbound</code>, <code>Retracted</code>) et des compteurs tels que <code>HeldResourceCount</code>, <code>FaultCount</code> et <code>LastFault</code>.</li>
 </ul>
-<p>Ce code affiche chaque nœud avec le pilote qui l'a pris, et les propositions qui y ont mené :</p>
+<p data-audio="a35772babd4791af">Ce code affiche chaque nœud avec le pilote qui l'a pris, et les propositions qui y ont mené :</p>
 <pre><code class="lang-csharp">// In the kernel:
 using Cosmos.Kernel.System.Diagnostics;
 
@@ -1370,12 +1370,12 @@ for (int i = 0; i &lt; DriverDiagnostics.NodeCount; i++)
     }
 }
 </code></pre>
-<p>Les instantanés sont pris sans verrouillage, si bien qu'un nœud en cours de proposition ou de démontage à ce moment-là peut apparaître avec une étape de retard.</p>
+<p data-audio="270cc72b531e045f">Les instantanés sont pris sans verrouillage, si bien qu'un nœud en cours de proposition ou de démontage à ce moment-là peut apparaître avec une étape de retard.</p>
 <hr>
 <p><a id="testing-a-driver-over-the-synthetic-bus"></a></p>
-<h2 id="tester-un-pilote-sur-le-bus-synthétique">Tester un pilote sur le bus synthétique</h2>
-<p>Le bus synthétique vous permet de tester un pilote sans matériel. Un noyau de test publie un faux nœud, le kit le propose à votre pilote comme il le ferait d'un vrai périphérique, et le test joue le rôle du matériel. Il se comporte de la même façon sur x64 et sur ARM64.</p>
-<p><code>SyntheticBus</code> a quatre membres :</p>
+<h2 id="tester-un-pilote-sur-le-bus-synthétique" data-audio="ef5d4965b2c17402">Tester un pilote sur le bus synthétique</h2>
+<p data-audio="6cc43cfb0299cf2e">Le bus synthétique vous permet de tester un pilote sans matériel. Un noyau de test publie un faux nœud, le kit le propose à votre pilote comme il le ferait d'un vrai périphérique, et le test joue le rôle du matériel. Il se comporte de la même façon sur x64 et sur ARM64.</p>
+<p data-audio="d90192fc7d721884"><code>SyntheticBus</code> a quatre membres :</p>
 <table>
 <thead>
 <tr>
@@ -1402,8 +1402,8 @@ for (int i = 0; i &lt; DriverDiagnostics.NodeCount; i++)
 </tr>
 </tbody>
 </table>
-<p>Le test voit le périphérique à travers le <code>SyntheticAccess</code> du nœud : <code>Window</code> est la mémoire de la fenêtre de registres, si bien que le test écrit ce que le pilote lira et lit ce que le pilote a écrit.</p>
-<p>Un test du pilote de clavier ci-dessus publie son nœud, simule un appui sur une touche puis le débranche, et écrit une ligne <code>FAIL:</code> dans le journal série pour chaque vérification qui échoue :</p>
+<p data-audio="05943ca813e22f3d">Le test voit le périphérique à travers le <code>SyntheticAccess</code> du nœud : <code>Window</code> est la mémoire de la fenêtre de registres, si bien que le test écrit ce que le pilote lira et lit ce que le pilote a écrit.</p>
+<p data-audio="7108694c0c2b6bde">Un test du pilote de clavier ci-dessus publie son nœud, simule un appui sur une touche puis le débranche, et écrit une ligne <code>FAIL:</code> dans le journal série pour chaque vérification qui échoue :</p>
 <pre><code class="lang-csharp">// In the test kernel:
 using Cosmos.Kernel.HAL.DriverKit;
 using Cosmos.Kernel.HAL.DriverKit.Buses.Synthetic;
@@ -1439,14 +1439,14 @@ if (SyntheticBus.RaiseInterrupt(node, 0))
     Log.WriteString(&quot;FAIL: nothing is connected any more\n&quot;);
 }
 </code></pre>
-<p>Accédez à l'état propre au pilote par <code>node.Binding.DriverState</code> pour vérifier ce qu'a fait le gestionnaire d'interruption, et utilisez <code>DriverDiagnostics</code> (voir <a href="#observing-drivers">Observer les pilotes</a>) pour vérifier l'état du nœud et ses propositions. Un nœud publié dans le constructeur du noyau, avant l'étape des pilotes, teste le chemin de démarrage ; un nœud publié dans <code>BeforeRun</code> teste le branchement à chaud. <code>cosmos run</code> connecte le port série à votre terminal, si bien que les lignes <code>FAIL:</code> y apparaissent à côté des lignes <code>[Drivers]</code> du kit (<a href="debugging.html#writing-to-the-serial-log">Écrire dans le journal série</a>).</p>
+<p data-audio="eecda00b64484bfd">Accédez à l'état propre au pilote par <code>node.Binding.DriverState</code> pour vérifier ce qu'a fait le gestionnaire d'interruption, et utilisez <code>DriverDiagnostics</code> (voir <a href="#observing-drivers">Observer les pilotes</a>) pour vérifier l'état du nœud et ses propositions. Un nœud publié dans le constructeur du noyau, avant l'étape des pilotes, teste le chemin de démarrage ; un nœud publié dans <code>BeforeRun</code> teste le branchement à chaud. <code>cosmos run</code> connecte le port série à votre terminal, si bien que les lignes <code>FAIL:</code> y apparaissent à côté des lignes <code>[Drivers]</code> du kit (<a href="debugging.html#writing-to-the-serial-log">Écrire dans le journal série</a>).</p>
 <hr>
 <p><a id="project-settings"></a></p>
-<h2 id="paramètres-du-projet">Paramètres du projet</h2>
-<p>Un pilote situé dans un projet de noyau compilé avec <code>Cosmos.Sdk</code> n'a besoin de rien d'autre que la ligne <code>NoWarn</code> de <a href="#experimental-status">Statut expérimental</a> dans le <code>.csproj</code> du noyau, et sa classe peut être <code>internal</code>.</p>
+<h2 id="paramètres-du-projet" data-audio="fe4801e862af2f5f">Paramètres du projet</h2>
+<p data-audio="a25a335b6f75ef93">Un pilote situé dans un projet de noyau compilé avec <code>Cosmos.Sdk</code> n'a besoin de rien d'autre que la ligne <code>NoWarn</code> de <a href="#experimental-status">Statut expérimental</a> dans le <code>.csproj</code> du noyau, et sa classe peut être <code>internal</code>.</p>
 <p><a id="a-driver-library"></a></p>
-<h3 id="une-bibliothèque-de-pilotes">Une bibliothèque de pilotes</h3>
-<p>Pour distribuer des pilotes séparément, placez-les dans une bibliothèque de classes. Elle référence <code>Cosmos.Kernel.HAL</code> pour le kit et <code>Cosmos.Kernel.System</code> pour l'API du noyau. Ses classes <code>[Driver]</code> doivent être <code>public</code>, afin que le générateur de manifeste du noyau puisse les voir :</p>
+<h3 id="une-bibliothèque-de-pilotes" data-audio="9b2ca9da1478300b">Une bibliothèque de pilotes</h3>
+<p data-audio="d60eaf40c29aa81f">Pour distribuer des pilotes séparément, placez-les dans une bibliothèque de classes. Elle référence <code>Cosmos.Kernel.HAL</code> pour le kit et <code>Cosmos.Kernel.System</code> pour l'API du noyau. Ses classes <code>[Driver]</code> doivent être <code>public</code>, afin que le générateur de manifeste du noyau puisse les voir :</p>
 <pre><code class="lang-xml">&lt;!-- The library's .csproj: --&gt;
 &lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
 
@@ -1464,19 +1464,19 @@ if (SyntheticBus.RaiseInterrupt(node, 0))
 
 &lt;/Project&gt;
 </code></pre>
-<p>La bibliothèque est compilée pour .NET 10 et .NET 11, comme les packages Cosmos, si bien qu'un noyau de l'une ou l'autre version peut la référencer et reçoit la build de la sienne. Une bibliothèque destinée à une seule version la nomme seule dans <code>&lt;TargetFramework&gt;</code>.</p>
-<p>Les versions sont laissées à la gestion centralisée des packages. Sans <code>Directory.Packages.props</code>, donnez à chaque référence la version qu'utilise votre noyau.</p>
-<p><code>CosmosDriverAssembly</code>, avec le package d'analyseurs, vérifie au moment du build que la bibliothèque n'utilise que l'API publique :</p>
+<p data-audio="ff86968847d1917b">La bibliothèque est compilée pour .NET 10 et .NET 11, comme les packages Cosmos, si bien qu'un noyau de l'une ou l'autre version peut la référencer et reçoit la build de la sienne. Une bibliothèque destinée à une seule version la nomme seule dans <code>&lt;TargetFramework&gt;</code>.</p>
+<p data-audio="18cd5b5c80ef7255">Les versions sont laissées à la gestion centralisée des packages. Sans <code>Directory.Packages.props</code>, donnez à chaque référence la version qu'utilise votre noyau.</p>
+<p data-audio="7b7e6427857c91b4"><code>CosmosDriverAssembly</code>, avec le package d'analyseurs, vérifie au moment du build que la bibliothèque n'utilise que l'API publique :</p>
 <ul>
-<li><code>NAOT0007</code> : elle ne nomme rien de <code>Cosmos.Kernel.Core</code>, seulement ce qu'offrent <code>Cosmos.Kernel.HAL</code> et <code>Cosmos.Kernel.System</code>.</li>
-<li><code>NAOT0008</code> : elle n'utilise aucun <code>[UnsafeAccessor]</code> pour atteindre des éléments internes.</li>
-<li><code>NAOT0009</code> : aucun assembly Cosmos ne lui accorde <code>InternalsVisibleTo</code>.</li>
+<li data-audio="a64f44827e869223"><code>NAOT0007</code> : elle ne nomme rien de <code>Cosmos.Kernel.Core</code>, seulement ce qu'offrent <code>Cosmos.Kernel.HAL</code> et <code>Cosmos.Kernel.System</code>.</li>
+<li data-audio="200eb4913b372e4a"><code>NAOT0008</code> : elle n'utilise aucun <code>[UnsafeAccessor]</code> pour atteindre des éléments internes.</li>
+<li data-audio="0629f9be1886e6ca"><code>NAOT0009</code> : aucun assembly Cosmos ne lui accorde <code>InternalsVisibleTo</code>.</li>
 </ul>
-<p>Les pilotes fournis dans <code>Cosmos.Kernel.Drivers</code> sont compilés de la même façon : ils n'utilisent donc rien que votre propre pilote ne puisse utiliser.</p>
-<p>Le noyau référence la bibliothèque par un <code>ProjectReference</code> ou un <code>PackageReference</code> et ajoute sa propre ligne <code>NoWarn</code>. Les pilotes de la bibliothèque rejoignent le manifeste après ceux du noyau.</p>
+<p data-audio="b5c05b106eb0c94f">Les pilotes fournis dans <code>Cosmos.Kernel.Drivers</code> sont compilés de la même façon : ils n'utilisent donc rien que votre propre pilote ne puisse utiliser.</p>
+<p data-audio="904285d745efae3d">Le noyau référence la bibliothèque par un <code>ProjectReference</code> ou un <code>PackageReference</code> et ajoute sa propre ligne <code>NoWarn</code>. Les pilotes de la bibliothèque rejoignent le manifeste après ceux du noyau.</p>
 <p><a id="excluding-and-opting-in"></a></p>
-<h3 id="exclure-et-inclure-explicitement">Exclure et inclure explicitement</h3>
-<p>Les pilotes qu'embarque un noyau se définissent dans son <code>.csproj</code>, par nom de type complet :</p>
+<h3 id="exclure-et-inclure-explicitement" data-audio="945d80a0e5d01023">Exclure et inclure explicitement</h3>
+<p data-audio="b06d5aaf648c0ca5">Les pilotes qu'embarque un noyau se définissent dans son <code>.csproj</code>, par nom de type complet :</p>
 <pre><code class="lang-xml">&lt;!-- In the kernel's .csproj: --&gt;
 &lt;ItemGroup&gt;
   &lt;!-- Drop a driver the build would otherwise register, here the shipped Intel network driver. --&gt;
@@ -1485,10 +1485,10 @@ if (SyntheticBus.RaiseInterrupt(node, 0))
   &lt;CosmosDriverInclude Include=&quot;Acme.Drivers.ExperimentalGpu&quot; /&gt;
 &lt;/ItemGroup&gt;
 </code></pre>
-<p>Exclure un pilote de bus laisse aussi sans liaison les périphériques situés derrière lui : sans <code>PciHostDriver</code>, aucun nœud PCI n'est publié, donc aucun pilote PCI ne se lie. Pour retirer tout un type de périphérique, désactivez plutôt son commutateur de fonctionnalité ; <code>CosmosEnableNetwork</code> défini à <code>false</code> écarte tous les pilotes réseau. Un nom qui ne correspond à aucun pilote est signalé par l'avertissement <code>COSMOSGEN002</code>, et le fichier <code>DriverManifest.g.cs</code> généré sous <code>obj/</code> montre ce qu'embarque le noyau.</p>
+<p data-audio="8302a8a052fe3026">Exclure un pilote de bus laisse aussi sans liaison les périphériques situés derrière lui : sans <code>PciHostDriver</code>, aucun nœud PCI n'est publié, donc aucun pilote PCI ne se lie. Pour retirer tout un type de périphérique, désactivez plutôt son commutateur de fonctionnalité ; <code>CosmosEnableNetwork</code> défini à <code>false</code> écarte tous les pilotes réseau. Un nom qui ne correspond à aucun pilote est signalé par l'avertissement <code>COSMOSGEN002</code>, et le fichier <code>DriverManifest.g.cs</code> généré sous <code>obj/</code> montre ce qu'embarque le noyau.</p>
 <hr>
 <p><a id="summary"></a></p>
-<h2 id="résumé">Résumé</h2>
+<h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
 <table>
 <thead>
 <tr>
@@ -1570,9 +1570,6 @@ if (SyntheticBus.RaiseInterrupt(node, 0))
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

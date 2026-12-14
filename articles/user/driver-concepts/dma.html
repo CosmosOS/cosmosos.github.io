@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -85,13 +85,13 @@
         </div>
 
         <article data-uid="">
-<h1 id="dma-direct-memory-access">DMA (direct memory access)</h1>
+<h1 id="dma-direct-memory-access" data-audio="53b912fe44cc39f5">DMA (direct memory access)</h1>
 
-<p>With programmed I/O the CPU copies every word through a device register itself, which would keep a core busy for a fast network card or disk. With direct memory access the device reads and writes main memory on its own: the driver gives it the <a href="physical-addresses.html">physical address</a> and length of a buffer, usually through a <a href="descriptor-rings.html">descriptor ring</a>, the device moves the data while the CPU does other work, and it reports completion, often with an interrupt.</p>
-<p>A device that starts memory transactions on its own is a bus master. On <a href="pci.html">PCI</a> a function may do so only while the Bus Master Enable bit of its Command register is set, which lets the operating system stop it. Some devices drive only 32 address bits and reach only the first 4 GiB of physical memory.</p>
-<p>The CPU caches memory, and a device working behind the caches could read stale data or leave stale lines. On a coherent platform, which x64 PCs are, the hardware keeps device accesses consistent with the caches; on a non-coherent one the driver cleans or invalidates cache lines around every transfer. Coherence orders nothing, though, so a driver still needs <a href="barriers.html">barriers</a> between writing data and telling the device it is there.</p>
-<p>The trap is that DMA bypasses everything the kernel uses to protect memory. A device keeps writing to the address it was given until it is stopped, so a buffer freed while a transfer is in flight is overwritten inside whatever reuses it. A garbage collector adds a way to free one by surprise: it reclaims an object once no reference remains, and an address in a descriptor is not a reference it can see.</p>
-<p>In the driver kit, a <code>DmaBuffer</code> from <code>binding.AllocateDma</code> lives until teardown frees it after <code>OnDetach</code>, so a driver hands a device only such buffers, never a managed array. <code>TryAllocateDma</code> with <code>DmaConstraints.Addressable32Bit</code> returns <code>false</code> for a buffer that would end above 4 GiB: the kit has no pool of low memory, so it allocates as usual and gives such a buffer back. The kit treats DMA as coherent on x64 and ARM64. It turns bus mastering off on a PCI function before the first probe, and again after each probe that does not bind, before that probe's buffers are freed, so every probe starts from a function that cannot write to memory and a declined probe's device stops before its buffers go back; a driver turns it back on with <code>PciAccess.EnableBusMastering(true)</code>. See <a href="../drivers.html#dma-memory">DMA memory</a> and <a href="../drivers.html#the-pci-access-object">The PCI access object</a>.</p>
+<p data-audio="7adcdb8db2ccae72">With programmed I/O the CPU copies every word through a device register itself, which would keep a core busy for a fast network card or disk. With direct memory access the device reads and writes main memory on its own: the driver gives it the <a href="physical-addresses.html">physical address</a> and length of a buffer, usually through a <a href="descriptor-rings.html">descriptor ring</a>, the device moves the data while the CPU does other work, and it reports completion, often with an interrupt.</p>
+<p data-audio="c04a03fd6d10a490">A device that starts memory transactions on its own is a bus master. On <a href="pci.html">PCI</a> a function may do so only while the Bus Master Enable bit of its Command register is set, which lets the operating system stop it. Some devices drive only 32 address bits and reach only the first 4 GiB of physical memory.</p>
+<p data-audio="90c0cdc7a3b635ac">The CPU caches memory, and a device working behind the caches could read stale data or leave stale lines. On a coherent platform, which x64 PCs are, the hardware keeps device accesses consistent with the caches; on a non-coherent one the driver cleans or invalidates cache lines around every transfer. Coherence orders nothing, though, so a driver still needs <a href="barriers.html">barriers</a> between writing data and telling the device it is there.</p>
+<p data-audio="0f2ecca0c92c556a">The trap is that DMA bypasses everything the kernel uses to protect memory. A device keeps writing to the address it was given until it is stopped, so a buffer freed while a transfer is in flight is overwritten inside whatever reuses it. A garbage collector adds a way to free one by surprise: it reclaims an object once no reference remains, and an address in a descriptor is not a reference it can see.</p>
+<p data-audio="2d96af159646ebe1">In the driver kit, a <code>DmaBuffer</code> from <code>binding.AllocateDma</code> lives until teardown frees it after <code>OnDetach</code>, so a driver hands a device only such buffers, never a managed array. <code>TryAllocateDma</code> with <code>DmaConstraints.Addressable32Bit</code> returns <code>false</code> for a buffer that would end above 4 GiB: the kit has no pool of low memory, so it allocates as usual and gives such a buffer back. The kit treats DMA as coherent on x64 and ARM64. It turns bus mastering off on a PCI function before the first probe, and again after each probe that does not bind, before that probe's buffers are freed, so every probe starts from a function that cannot write to memory and a declined probe's device stops before its buffers go back; a driver turns it back on with <code>PciAccess.EnableBusMastering(true)</code>. See <a href="../drivers.html#dma-memory">DMA memory</a> and <a href="../drivers.html#the-pci-access-object">The PCI access object</a>.</p>
 
 </article>
 
@@ -103,9 +103,6 @@
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

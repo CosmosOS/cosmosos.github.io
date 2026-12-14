@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Managed Kernel Lifecycle | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Managed Kernel Lifecycle | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/articles/user/startup-lifecycle.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="managed-kernel-lifecycle" data-audio="fecf6e8ea6b0f447">Managed Kernel Lifecycle</h1>
+
+<p data-audio="574d660323ee2f4d">This page follows your kernel from the moment the <a href="startup-entry-point.html">generated entry point</a> calls its <code>Start()</code> until the CPU halts.</p>
+<p data-audio="fe29b04093e544d2">Your kernel class derives from <code>Cosmos.Kernel.System.Kernel</code>, whose <code>Start()</code> method runs your kernel's whole life, in this order:</p>
+<section class="row">
+<div class="column">
+<pre><code class="lang-mermaid">%%{init: {&quot;flowchart&quot;: {&quot;rankSpacing&quot;: 28, &quot;nodeSpacing&quot;: 30}}}%%
+flowchart TD
+entry([&quot;Main() calls Kernel.Start()&quot;])
+irq[&quot;1. Enable interrupts&quot;]
+finalizer[&quot;2. Start the finalizer thread&quot;]
+drivers[&quot;3. Start the drivers&quot;]
+onboot[&quot;4. OnBoot()&lt;br/&gt;sets up the console&quot;]
+bootlog[&quot;5. Take the boot log off the screen&quot;]
+before[&quot;6. BeforeRun()&quot;]
+run[&quot;7. Run()&quot;]
+after[&quot;8. AfterRun()&quot;]
+halt([&quot;9. Halt the CPU&quot;])
+entry --&gt; irq --&gt; finalizer --&gt; drivers --&gt; onboot --&gt; bootlog --&gt; before --&gt; run
+run --&gt;|&quot;Stop() called&quot;| after --&gt; halt
+%% loop: run &quot;called again&quot;
+</code></pre>
+</div>
+<div class="column">
+<ol>
+<li data-audio="0c1dd24c7ef099f3">Turns on hardware interrupts. Everything before this step ran with them off.</li>
+<li data-audio="85131fd8e53036d0">Starts the thread that runs finalizers, the cleanup code of the objects the garbage collector frees (<a href="../dev/garbage-collector.html#finalization">Finalization</a>). This thread is on by default; set <code>CosmosEnableFinalizerThread</code> to <code>false</code> to do without it.</li>
+<li data-audio="61d9800564557324">Starts the drivers: each driver your kernel carries looks for its devices, such as the disks, the keyboard, the network card or the screen, and hands them to their managers. When this step ends, the devices present at boot are ready to use, and a device plugged in later, on USB for example, is picked up as it arrives.</li>
+<li data-audio="aac35a46f5a16598">Calls <code>OnBoot()</code>. By default, it sets up the console on the screen, which is what makes <code>Console.WriteLine</code> work.</li>
+<li data-audio="5391d5d341407d8b">Stops showing the boot log on the screen: until now, the screen showed the serial log; from here on, it belongs to <code>Console</code> and the <a href="graphics.html">Canvas</a>. To keep the log off the screen during the boot as well, set <code>CosmosEnableBootConsole</code> to <code>false</code> in your <code>.csproj</code>.</li>
+<li data-audio="a2bad827bfd2c446">Calls <code>BeforeRun()</code> once.</li>
+<li data-audio="71dcdce0eb41b2d9">Calls <code>Run()</code> again and again, until <code>Stop()</code> is called.</li>
+<li data-audio="cd6b74be40dc74b4">Calls <code>AfterRun()</code> once.</li>
+<li data-audio="986bd5681dcfb95e">Halts the CPU. There is no operating system to return to: a kernel never exits.</li>
+</ol>
+</div>
+</section>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/articles/user/startup-lifecycle.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

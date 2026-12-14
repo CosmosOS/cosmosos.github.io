@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>在 Linux 和 macOS 上安装 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="在 Linux 和 macOS 上安装 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/install-linux-macos.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="installing-on-linux-and-macos"></a></p>
+<h1 id="在-linux-和-macos-上安装">在 Linux 和 macOS 上安装</h1>
+<p>在 Linux 和 macOS 上，Cosmos 通过其命令行程序 <code>cosmos</code> 安装，该程序以 .NET 工具的形式分发。检查、更新和卸载安装也都由它完成。</p>
+<p>在终端中，安装该命令行程序及其依赖项：</p>
+<pre><code class="lang-bash">dotnet tool install -g Cosmos.Tools
+cosmos install
+</code></pre>
+<p>该命令会下载工具链的预编译包（Clang、LLD、xorriso、QEMU 和 GDB），然后安装 Cosmos 补丁程序、Dotnet 项目模板以及 Visual Studio Code 扩展。</p>
+<div class="NOTE">
+<h5>注意</h5>
+<p>如果 <code>PATH</code> 中已存在与该包版本相同的工具，则会优先使用该工具，而非该包。</p>
+</div>
+<p>安装完成后，请检查：</p>
+<pre><code class="lang-bash">cosmos check
+</code></pre>
+<p>如需卸载：</p>
+<pre><code class="lang-bash">cosmos uninstall
+dotnet tool uninstall -g Cosmos.Tools
+</code></pre>
+<p>如需更新：</p>
+<pre><code class="lang-bash">cosmos update
+</code></pre>
+<div class="NOTE">
+<h5>注意</h5>
+<p>在内核项目的文件夹中运行该命令，可将项目更新至Cosmos的最新版本。</p>
+</div>
+<p>该命令还支持以下选项：</p>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cosmos update --check</code></td>
+<td>报告可用的更新，但不安装任何内容</td>
+</tr>
+<tr>
+<td><code>cosmos update --no-project</code></td>
+<td>更新工具，但不改动项目文件</td>
+</tr>
+<tr>
+<td><code>cosmos update --version &lt;VERSION&gt;</code></td>
+<td>将 CLI、patcher、模板和项目中固定的版本切换到指定版本</td>
+</tr>
+</tbody>
+</table>
+<p><a id="macos-on-apple-silicon"></a></p>
+<h2 id="apple-silicon-上的-macos">Apple Silicon 上的 macOS</h2>
+<p>在 Apple Silicon Mac 上，除了上述步骤之外，还需要执行以下步骤：</p>
+<pre><code class="lang-bash">softwareupdate --install-rosetta
+brew install sdl3
+codesign --force --deep --sign - ~/.cosmos/tools/qemu/qemu-system-aarch64.real
+codesign --force --deep --sign - ~/.cosmos/tools/qemu/qemu-system-x86_64.real
+</code></pre>
+<div class="WARNING">
+<h5>警告</h5>
+<p>工具捆绑包仅针对 Apple Silicon（<code>darwin-arm64</code>）构建，没有 Intel 版捆绑包。</p>
+</div>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/install-linux-macos.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

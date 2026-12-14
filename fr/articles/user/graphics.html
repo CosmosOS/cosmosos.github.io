@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,9 +88,9 @@
 
 
 <p><a id="graphics"></a></p>
-<h1 id="graphismes">Graphismes</h1>
-<p>Dans cet article, nous verrons le Cosmos Graphics Subsystem (CGS) sur Cosmos Gen3 : comment obtenir une surface de dessin et placer à l'écran des formes, du texte et des images. CGS repose sur l'abstraction d'un <strong>Canvas</strong>, un espace vide sur lequel vous dessinez. C'est une couche de dessin, pas une bibliothèque de widgets : il n'y a ni fenêtres ni boutons, mais tout ce qu'il faut pour les construire.</p>
-<p>Les principales différences si vous venez de Gen2 :</p>
+<h1 id="graphismes" data-audio="560df4ee86c98f5b">Graphismes</h1>
+<p data-audio="ce0c295e21dce8da">Dans cet article, nous verrons le Cosmos Graphics Subsystem (CGS) sur Cosmos Gen3 : comment obtenir une surface de dessin et placer à l'écran des formes, du texte et des images. CGS repose sur l'abstraction d'un <strong>Canvas</strong>, un espace vide sur lequel vous dessinez. C'est une couche de dessin, pas une bibliothèque de widgets : il n'y a ni fenêtres ni boutons, mais tout ce qu'il faut pour les construire.</p>
+<p data-audio="38aa8c927f8c97d5">Les principales différences si vous venez de Gen2 :</p>
 <table>
 <thead>
 <tr>
@@ -132,15 +132,15 @@
 </tr>
 </tbody>
 </table>
-<p>Si vous trouvez des bugs ou quelque chose d'anormal, merci de <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">soumettre une issue</a> sur notre dépôt.</p>
+<p data-audio="981c6d699058da83">Si vous trouvez des bugs ou quelque chose d'anormal, merci de <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">soumettre une issue</a> sur notre dépôt.</p>
 <p><a id="enable-graphics-in-your-kernel"></a></p>
-<h2 id="activer-les-graphismes-dans-votre-noyau">Activer les graphismes dans votre noyau</h2>
-<p>La prise en charge graphique dépend d'un commutateur de fonctionnalité. Assurez-vous que le <code>.csproj</code> de votre noyau ne la désactive pas (sa valeur par défaut est <code>true</code>) :</p>
+<h2 id="activer-les-graphismes-dans-votre-noyau" data-audio="9ab2039a0141e761">Activer les graphismes dans votre noyau</h2>
+<p data-audio="367770a2150e0057">La prise en charge graphique dépend d'un commutateur de fonctionnalité. Assurez-vous que le <code>.csproj</code> de votre noyau ne la désactive pas (sa valeur par défaut est <code>true</code>) :</p>
 <pre><code class="lang-xml">&lt;PropertyGroup&gt;
   &lt;CosmosEnableGraphics&gt;true&lt;/CosmosEnableGraphics&gt;
 &lt;/PropertyGroup&gt;
 </code></pre>
-<p>Voici les directives <code>using</code> sur lesquelles s'appuient les extraits ci-dessous :</p>
+<p data-audio="25a7445fed7fb3c7">Voici les directives <code>using</code> sur lesquelles s'appuient les extraits ci-dessous :</p>
 <pre><code class="lang-csharp">using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -151,8 +151,8 @@ using Cosmos.Kernel.System.Graphics.Rendering3D;
 using Cosmos.Kernel.System.Input;
 </code></pre>
 <p><a id="getting-a-canvas"></a></p>
-<h2 id="obtenir-un-canvas">Obtenir un canvas</h2>
-<p><code>Canvas.GetFullScreen()</code> renvoie le canvas de l'écran principal trouvé par le kit de pilotes : le framebuffer que le chargeur d'amorçage a configuré au démarrage, ou l'écran qu'un pilote d'affichage a publié. <code>Name</code> indique lequel, sous la forme du nom du pilote suivi de celui de l'écran, et vaut <code>firmware framebuffer</code> sur le framebuffer de démarrage :</p>
+<h2 id="obtenir-un-canvas" data-audio="b261f63efc579582">Obtenir un canvas</h2>
+<p data-audio="dd4fcf96c5b64442"><code>Canvas.GetFullScreen()</code> renvoie le canvas de l'écran principal trouvé par le kit de pilotes : le framebuffer que le chargeur d'amorçage a configuré au démarrage, ou l'écran qu'un pilote d'affichage a publié. <code>Name</code> indique lequel, sous la forme du nom du pilote suivi de celui de l'écran, et vaut <code>firmware framebuffer</code> sur le framebuffer de démarrage :</p>
 <pre><code class="lang-csharp">Canvas canvas = Canvas.GetFullScreen();
 
 Console.WriteLine(&quot;Canvas:     &quot; + canvas.Name);
@@ -161,17 +161,17 @@ Console.WriteLine(&quot;Refresh:    &quot; + canvas.RefreshRate + &quot; Hz&quot
 </code></pre>
 <!-- screenshot: la console affiche "Canvas: firmware framebuffer", la résolution et la fréquence de rafraîchissement -->
 <p><img src="images/graphics-canvas.png" alt="Obtenir un canvas"></p>
-<p>Quatre choses à savoir avant de commencer à dessiner :</p>
+<p data-audio="692a470722d5294b">Quatre choses à savoir avant de commencer à dessiner :</p>
 <ul>
-<li><strong>La résolution est fixée au démarrage, sauf si l'écran change de mode.</strong> Sur le framebuffer du firmware et sur virtio-gpu, demander un autre <code>Mode</code> ne reprogramme rien : la demande est ignorée et le canvas garde la résolution dans laquelle se trouve l'écran. Un écran qui offre <code>IDisplayModes</code>, aujourd'hui l'adaptateur VMware SVGA II, change de mode par <code>Canvas.GetFullScreen(Mode)</code>, qui lève <code>ArgumentOutOfRangeException</code> pour un mode que l'écran refuse. Utilisez <code>canvas.Width</code> et <code>canvas.Height</code> plutôt que de supposer une résolution, dans un cas comme dans l'autre.</li>
-<li><strong>Rien n'apparaît tant que vous n'appelez pas <code>Display()</code>.</strong> Le canvas utilise un double tampon : chaque appel de dessin écrit dans un tampon arrière, et <code>Display()</code> copie l'image terminée dans le framebuffer de l'écran, puis demande à l'écran de la transmettre à l'affichage (flush). Dessinez toute l'image, puis appelez <code>Display()</code> une seule fois ; c'est aussi ce qui évite le scintillement des animations.</li>
-<li><strong>Dessiner hors du canvas est sans danger.</strong> Chaque primitive est découpée aux bords : les pixels hors de <code>0..Width-1</code> et <code>0..Height-1</code> sont ignorés, une forme qui chevauche un bord est dessinée jusqu'à lui, et rien ne lève d'exception. Les coordonnées n'ont jamais besoin d'être bornées avant un appel.</li>
-<li><strong><code>Console</code> partage l'écran avec vous.</strong> Il n'y a pas de mode texte séparé : <code>Console.WriteLine</code> est lui-même rendu sur le canvas plein écran (et appelle <code>Display()</code> à chaque écriture). Une fois que vous commencez à dessiner, cessez d'écrire dans <code>Console</code> : l'écriture suivante peindrait du texte par-dessus vos graphismes. Cela signifie aussi qu'une exception non interceptée s'affiche par-dessus ce que vous avez dessiné, ce qui, contrairement à Gen2 où l'écran se figeait simplement, vous indique au moins ce qui s'est mal passé.</li>
+<li data-audio="0ada446deb892047"><strong>La résolution est fixée au démarrage, sauf si l'écran change de mode.</strong> Sur le framebuffer du firmware et sur virtio-gpu, demander un autre <code>Mode</code> ne reprogramme rien : la demande est ignorée et le canvas garde la résolution dans laquelle se trouve l'écran. Un écran qui offre <code>IDisplayModes</code>, aujourd'hui l'adaptateur VMware SVGA II, change de mode par <code>Canvas.GetFullScreen(Mode)</code>, qui lève <code>ArgumentOutOfRangeException</code> pour un mode que l'écran refuse. Utilisez <code>canvas.Width</code> et <code>canvas.Height</code> plutôt que de supposer une résolution, dans un cas comme dans l'autre.</li>
+<li data-audio="cc002bda36a85f3b"><strong>Rien n'apparaît tant que vous n'appelez pas <code>Display()</code>.</strong> Le canvas utilise un double tampon : chaque appel de dessin écrit dans un tampon arrière, et <code>Display()</code> copie l'image terminée dans le framebuffer de l'écran, puis demande à l'écran de la transmettre à l'affichage (flush). Dessinez toute l'image, puis appelez <code>Display()</code> une seule fois ; c'est aussi ce qui évite le scintillement des animations.</li>
+<li data-audio="ccd87009a86c0ebc"><strong>Dessiner hors du canvas est sans danger.</strong> Chaque primitive est découpée aux bords : les pixels hors de <code>0..Width-1</code> et <code>0..Height-1</code> sont ignorés, une forme qui chevauche un bord est dessinée jusqu'à lui, et rien ne lève d'exception. Les coordonnées n'ont jamais besoin d'être bornées avant un appel.</li>
+<li data-audio="a3b2dd60e8405f15"><strong><code>Console</code> partage l'écran avec vous.</strong> Il n'y a pas de mode texte séparé : <code>Console.WriteLine</code> est lui-même rendu sur le canvas plein écran (et appelle <code>Display()</code> à chaque écriture). Une fois que vous commencez à dessiner, cessez d'écrire dans <code>Console</code> : l'écriture suivante peindrait du texte par-dessus vos graphismes. Cela signifie aussi qu'une exception non interceptée s'affiche par-dessus ce que vous avez dessiné, ce qui, contrairement à Gen2 où l'écran se figeait simplement, vous indique au moins ce qui s'est mal passé.</li>
 </ul>
-<p>Le canvas est mis en cache : chaque appel à <code>GetFullScreen()</code> renvoie le même jusqu'à <code>DisableFullScreen()</code>. Un canvas dont l'écran a été retiré (son pilote délié, ou l'écran du firmware mis hors service après qu'un pilote a pris en charge l'adaptateur) est la seule exception : <code>Display()</code> n'y copie rien, et le prochain <code>GetFullScreen()</code> ou <code>GetFullScreen(Mode)</code> le remplace par un canvas sur l'écran qui est désormais l'écran principal.</p>
+<p data-audio="5c482159526fbc47">Le canvas est mis en cache : chaque appel à <code>GetFullScreen()</code> renvoie le même jusqu'à <code>DisableFullScreen()</code>. Un canvas dont l'écran a été retiré (son pilote délié, ou l'écran du firmware mis hors service après qu'un pilote a pris en charge l'adaptateur) est la seule exception : <code>Display()</code> n'y copie rien, et le prochain <code>GetFullScreen()</code> ou <code>GetFullScreen(Mode)</code> le remplace par un canvas sur l'écran qui est désormais l'écran principal.</p>
 <p><a id="drawing-shapes"></a></p>
-<h2 id="dessiner-des-formes">Dessiner des formes</h2>
-<p>Le canvas propose l'ensemble classique de primitives (points, lignes, rectangles, cercles, ellipses, arcs, triangles et polygones), la plupart en version contour et en version pleine :</p>
+<h2 id="dessiner-des-formes" data-audio="0a348d82d5a2af46">Dessiner des formes</h2>
+<p data-audio="331a38c72fad779d">Le canvas propose l'ensemble classique de primitives (points, lignes, rectangles, cercles, ellipses, arcs, triangles et polygones), la plupart en version contour et en version pleine :</p>
 <pre><code class="lang-csharp">Canvas canvas = Canvas.GetFullScreen();
 
 canvas.Clear(Color.MidnightBlue);
@@ -206,17 +206,17 @@ canvas.Display();
 </code></pre>
 <!-- screenshot: les formes ci-dessus sur un fond bleu nuit -->
 <p><img src="images/graphics-shapes.png" alt="Dessiner des formes"></p>
-<p>Les couleurs sont de simples valeurs <code>System.Drawing.Color</code> : toute la palette nommée (<code>Color.MidnightBlue</code>, <code>Color.Chartreuse</code>, ...) et <code>Color.FromArgb(...)</code> sont donc disponibles. Les couleurs dont le canal alpha est inférieur à 255 sont mélangées avec le pixel déjà présent sur le canvas.</p>
+<p data-audio="829f555818b65139">Les couleurs sont de simples valeurs <code>System.Drawing.Color</code> : toute la palette nommée (<code>Color.MidnightBlue</code>, <code>Color.Chartreuse</code>, ...) et <code>Color.FromArgb(...)</code> sont donc disponibles. Les couleurs dont le canal alpha est inférieur à 255 sont mélangées avec le pixel déjà présent sur le canvas.</p>
 <p><a id="drawing-text"></a></p>
-<h2 id="dessiner-du-texte">Dessiner du texte</h2>
-<p>Le rendu du texte utilise des polices bitmap PSF (PC Screen Font), le format de la console Linux, dans ses deux versions <strong>PSF1</strong> et <strong>PSF2</strong>. Une police <a href="https://github.com/fcambus/spleen">Spleen</a> 16x32 est intégrée sous le nom <code>PCScreenFont.DefaultFont</code>, et <code>PCScreenFont.LoadFont(byte[])</code> charge n'importe quelle autre police PSF à l'exécution.</p>
-<p>Il existe de nombreuses polices PSF prêtes à télécharger :</p>
+<h2 id="dessiner-du-texte" data-audio="00d9bf0f8992820a">Dessiner du texte</h2>
+<p data-audio="e9d5fbf5a1f84546">Le rendu du texte utilise des polices bitmap PSF (PC Screen Font), le format de la console Linux, dans ses deux versions <strong>PSF1</strong> et <strong>PSF2</strong>. Une police <a href="https://github.com/fcambus/spleen">Spleen</a> 16x32 est intégrée sous le nom <code>PCScreenFont.DefaultFont</code>, et <code>PCScreenFont.LoadFont(byte[])</code> charge n'importe quelle autre police PSF à l'exécution.</p>
+<p data-audio="4e8e51c1f32dee8a">Il existe de nombreuses polices PSF prêtes à télécharger :</p>
 <ul>
-<li><a href="https://www.zap.org.au/projects/console-fonts-zap/">Les polices de console du Zap Group</a> : des polices PSF1 8x16 classiques (<code>zap-light16.psf</code>, <code>zap-vga16.psf</code>).</li>
-<li><a href="https://terminus-font.sourceforge.net/">Terminus</a> : du PSF2 en de nombreuses tailles ; la plupart des distributions Linux la fournissent déjà sous <code>/usr/share/consolefonts/</code> sous forme de fichiers <code>.psf.gz</code> (décompressez-les d'abord avec <code>gunzip</code>, le noyau lit du <code>.psf</code> non compressé).</li>
-<li><a href="https://github.com/fcambus/spleen">Spleen</a> : des versions PSF2 de 5x8 jusqu'à 32x64.</li>
+<li data-audio="595bc0238296dd1d"><a href="https://www.zap.org.au/projects/console-fonts-zap/">Les polices de console du Zap Group</a> : des polices PSF1 8x16 classiques (<code>zap-light16.psf</code>, <code>zap-vga16.psf</code>).</li>
+<li data-audio="e910f07ee0836cc6"><a href="https://terminus-font.sourceforge.net/">Terminus</a> : du PSF2 en de nombreuses tailles ; la plupart des distributions Linux la fournissent déjà sous <code>/usr/share/consolefonts/</code> sous forme de fichiers <code>.psf.gz</code> (décompressez-les d'abord avec <code>gunzip</code>, le noyau lit du <code>.psf</code> non compressé).</li>
+<li data-audio="d2ebcb9494c3688d"><a href="https://github.com/fcambus/spleen">Spleen</a> : des versions PSF2 de 5x8 jusqu'à 32x64.</li>
 </ul>
-<p>Une police n'est qu'un fichier : le plus simple pour en livrer une est donc de la placer sur le disque FAT de l'article <a href="filesystem.html">Système de fichiers</a>. Ici, <code>zap16.psf</code> est Zap Light (PSF1) et <code>term24.psf</code> est Terminus 12x24 (PSF2), copiées sur le disque sous des noms compatibles avec FAT :</p>
+<p data-audio="4db5bed96a94b739">Une police n'est qu'un fichier : le plus simple pour en livrer une est donc de la placer sur le disque FAT de l'article <a href="filesystem.html">Système de fichiers</a>. Ici, <code>zap16.psf</code> est Zap Light (PSF1) et <code>term24.psf</code> est Terminus 12x24 (PSF2), copiées sur le disque sous des noms compatibles avec FAT :</p>
 <pre><code class="lang-csharp">Canvas canvas = Canvas.GetFullScreen();
 
 canvas.Clear(Color.MidnightBlue);
@@ -242,9 +242,9 @@ canvas.Display();
 <!-- screenshot: trois chaînes rendues avec la Spleen 16x32 intégrée, Zap Light 8x16 (PSF1) et Terminus 12x24 (PSF2) -->
 <p><img src="images/graphics-text.png" alt="Dessiner du texte"></p>
 <p><a id="truetype-fonts"></a></p>
-<h3 id="polices-truetype">Polices TrueType</h3>
-<p>Les polices PSF sont des bitmaps : une taille, une cellule, aucune courbe. Pour une vraie typographie, la classe <code>TrueTypeFont</code> charge un fichier <code>.ttf</code> et le rastérise à n'importe quelle taille en pixels, avec des bords anticrénelés, une largeur propre à chaque glyphe et le crénage par paires. L'analyseur et le rastériseur sont du pur code managé (voir la page <a href="../../credits.html">Crédits</a>) : un fichier de police mal formé lève donc une exception au lieu de corrompre la mémoire.</p>
-<p><code>TrueTypeFont</code> dérive de <code>Font</code> : elle s'utilise donc partout où une police bitmap s'utilise. Passée à la surcharge simple de <code>DrawString</code>, elle dessine à sa taille <code>SizePx</code> (fixée dans le constructeur, 16 par défaut). La surcharge dédiée prend la taille explicitement, et chaque paire (caractère, taille) est rastérisée une seule fois puis mise en cache, si bien que redessiner le même texte coûte peu :</p>
+<h3 id="polices-truetype" data-audio="3535d02dd7992fda">Polices TrueType</h3>
+<p data-audio="73e61fc5c56ad8dc">Les polices PSF sont des bitmaps : une taille, une cellule, aucune courbe. Pour une vraie typographie, la classe <code>TrueTypeFont</code> charge un fichier <code>.ttf</code> et le rastérise à n'importe quelle taille en pixels, avec des bords anticrénelés, une largeur propre à chaque glyphe et le crénage par paires. L'analyseur et le rastériseur sont du pur code managé (voir la page <a href="../../credits.html">Crédits</a>) : un fichier de police mal formé lève donc une exception au lieu de corrompre la mémoire.</p>
+<p data-audio="d90cfea326c80736"><code>TrueTypeFont</code> dérive de <code>Font</code> : elle s'utilise donc partout où une police bitmap s'utilise. Passée à la surcharge simple de <code>DrawString</code>, elle dessine à sa taille <code>SizePx</code> (fixée dans le constructeur, 16 par défaut). La surcharge dédiée prend la taille explicitement, et chaque paire (caractère, taille) est rastérisée une seule fois puis mise en cache, si bien que redessiner le même texte coûte peu :</p>
 <pre><code class="lang-csharp">Canvas canvas = Canvas.GetFullScreen();
 
 canvas.Clear(Color.MidnightBlue);
@@ -267,10 +267,10 @@ canvas.Display();
 </code></pre>
 <!-- screenshot: DejaVu Sans rendue depuis un .ttf sur disque à 44, 24, 14, 20, 28 et 40 pixels, anticrénelée sur le fond -->
 <p><img src="images/graphics-ttf.png" alt="Dessiner du texte TrueType"></p>
-<p>Le <code>(x, y)</code> que vous passez est le coin supérieur gauche de la ligne de texte, comme pour la surcharge PSF. Pour la mise en page, <code>MeasureString(text, size)</code> renvoie la largeur qu'occupera une chaîne, <code>GetLineHeight(size)</code> la distance entre les hauts de deux lignes, et <code>GetLineMetrics(size, out ascent, out descent, out lineGap)</code> les métriques sous-jacentes, relatives à la ligne de base. Le crénage provient de l'ancienne table <code>kern</code> de la police ; les polices qui ne fournissent qu'un crénage GPOS s'affichent quand même, simplement sans ajustement par paires.</p>
+<p data-audio="25740c570dc285f6">Le <code>(x, y)</code> que vous passez est le coin supérieur gauche de la ligne de texte, comme pour la surcharge PSF. Pour la mise en page, <code>MeasureString(text, size)</code> renvoie la largeur qu'occupera une chaîne, <code>GetLineHeight(size)</code> la distance entre les hauts de deux lignes, et <code>GetLineMetrics(size, out ascent, out descent, out lineGap)</code> les métriques sous-jacentes, relatives à la ligne de base. Le crénage provient de l'ancienne table <code>kern</code> de la police ; les polices qui ne fournissent qu'un crénage GPOS s'affichent quand même, simplement sans ajustement par paires.</p>
 <p><a id="drawing-images"></a></p>
-<h2 id="dessiner-des-images">Dessiner des images</h2>
-<p>Les images sont représentées par la classe <code>Bitmap</code>. Vous pouvez en construire une dans le code à partir de données de pixels brutes, chaque pixel occupant quatre octets dans l'ordre <strong>B, G, R, A</strong> :</p>
+<h2 id="dessiner-des-images" data-audio="42f59433236d2ad9">Dessiner des images</h2>
+<p data-audio="c5c2a166af37f4c7">Les images sont représentées par la classe <code>Bitmap</code>. Vous pouvez en construire une dans le code à partir de données de pixels brutes, chaque pixel occupant quatre octets dans l'ordre <strong>B, G, R, A</strong> :</p>
 <pre><code class="lang-csharp">Canvas canvas = Canvas.GetFullScreen();
 
 canvas.Clear(Color.MidnightBlue);
@@ -290,8 +290,8 @@ canvas.DrawImage(bitmap, 100, 150, 128, 128);
 
 canvas.Display();
 </code></pre>
-<p>Chaque dessin d'image et de canvas (<code>DrawImage</code>, <code>CroppedDrawImage</code> et <code>DrawCanvas</code>, à taille réelle ou étiré) pose chaque pixel sur le canvas selon son alpha : un pixel opaque remplace ce qui s'y trouve, un pixel transparent le laisse intact, et un pixel intermédiaire mélange les deux couleurs, le résultat restant opaque sur un canvas opaque. Chacun accepte un dernier argument facultatif, <code>opacity</code>, de 0 (rien n'est dessiné) à 255 par défaut (l'alpha propre des pixels), qui estompe l'ensemble du dessin. Sur un pixel lui-même translucide ou transparent, les alphas se combinent : un canvas hors écran effacé avec <code>Color.Transparent</code> recueille donc ce qu'on dessine dessus en conservant sa transparence, prêt à être dessiné comme un calque (voir <a href="#off-screen-canvases">Canvas hors écran</a>). Un <code>DrawPoint</code> translucide se mélange de la même manière. <code>DrawArray</code> est le seul dessin qui copie les pixels bruts, alpha compris, en remplaçant ce qui s'y trouvait. Aucun de ces dessins n'alloue de mémoire.</p>
-<p>Plus utile encore, <code>Bitmap</code> peut charger un <strong>fichier BMP</strong> non compressé de 24 ou 32 bits via le <code>System.IO</code> standard, par exemple depuis un disque FAT monté comme le montre l'article <a href="filesystem.html">Système de fichiers</a> :</p>
+<p data-audio="3df0ca5f17c6dcbe">Chaque dessin d'image et de canvas (<code>DrawImage</code>, <code>CroppedDrawImage</code> et <code>DrawCanvas</code>, à taille réelle ou étiré) pose chaque pixel sur le canvas selon son alpha : un pixel opaque remplace ce qui s'y trouve, un pixel transparent le laisse intact, et un pixel intermédiaire mélange les deux couleurs, le résultat restant opaque sur un canvas opaque. Chacun accepte un dernier argument facultatif, <code>opacity</code>, de 0 (rien n'est dessiné) à 255 par défaut (l'alpha propre des pixels), qui estompe l'ensemble du dessin. Sur un pixel lui-même translucide ou transparent, les alphas se combinent : un canvas hors écran effacé avec <code>Color.Transparent</code> recueille donc ce qu'on dessine dessus en conservant sa transparence, prêt à être dessiné comme un calque (voir <a href="#off-screen-canvases">Canvas hors écran</a>). Un <code>DrawPoint</code> translucide se mélange de la même manière. <code>DrawArray</code> est le seul dessin qui copie les pixels bruts, alpha compris, en remplaçant ce qui s'y trouvait. Aucun de ces dessins n'alloue de mémoire.</p>
+<p data-audio="61077b4f854faddb">Plus utile encore, <code>Bitmap</code> peut charger un <strong>fichier BMP</strong> non compressé de 24 ou 32 bits via le <code>System.IO</code> standard, par exemple depuis un disque FAT monté comme le montre l'article <a href="filesystem.html">Système de fichiers</a> :</p>
 <pre><code class="lang-csharp">/* logo.bmp is a 24-bit BMP on the FAT partition mounted at /mnt */
 Bitmap logo = new Bitmap(@&quot;/mnt/logo.bmp&quot;);
 
@@ -303,7 +303,7 @@ canvas.Display();
 </code></pre>
 <!-- screenshot: le bitmap 2x2 brut et agrandi, plus le logo chargé depuis le disque et centré à l'écran -->
 <p><img src="images/graphics-images.png" alt="Dessiner des images"></p>
-<p>Les fichiers <strong>PNG</strong> fonctionnent de la même manière grâce à la classe <code>Png</code>, elle aussi une <code>Image</code> : elle s'utilise donc partout où un <code>Bitmap</code> s'utilise. Le format est entièrement pris en charge (niveaux de gris, couleurs vraies et palette, avec ou sans alpha, entrelacé ou non) et décodé par du pur code managé (voir la page <a href="../../credits.html">Crédits</a>). Ses pixels transparents se mélangent avec ce qui se trouve déjà sur le canvas :</p>
+<p data-audio="e275141658c1fbb3">Les fichiers <strong>PNG</strong> fonctionnent de la même manière grâce à la classe <code>Png</code>, elle aussi une <code>Image</code> : elle s'utilise donc partout où un <code>Bitmap</code> s'utilise. Le format est entièrement pris en charge (niveaux de gris, couleurs vraies et palette, avec ou sans alpha, entrelacé ou non) et décodé par du pur code managé (voir la page <a href="../../credits.html">Crédits</a>). Ses pixels transparents se mélangent avec ce qui se trouve déjà sur le canvas :</p>
 <pre><code class="lang-csharp">/* logo.png is a PNG with transparency on the FAT partition mounted at /mnt */
 Png logo = new Png(&quot;/mnt/logo.png&quot;);
 
@@ -316,10 +316,10 @@ canvas.Display();
 </code></pre>
 <!-- screenshot: le logo Cosmos en PNG décodé depuis le disque, mis à l'échelle et mélangé par alpha sur le fond -->
 <p><img src="images/graphics-png.png" alt="Dessiner un PNG"></p>
-<p>Un BMP 32 bits dont le quatrième octet vaut 0 dans chaque pixel, comme beaucoup de logiciels l'enregistrent, n'a pas d'alpha : il se charge opaque. <code>DrawImage(image, destination, source)</code> étire uniquement la région <code>source</code> de l'image sur le rectangle <code>destination</code>, tous deux des <code>System.Drawing.Rectangle</code>, et c'est avec lui qu'on dessine un cadre de fenêtre découpé dans une seule image de skin en coins, bords et centre (un cadre en neuf parties). <code>canvas.GetImage(x, y, width, height)</code> fait l'inverse d'un dessin : il recopie une région du canvas dans un <code>Bitmap</code>.</p>
+<p data-audio="3050f248b00b73ba">Un BMP 32 bits dont le quatrième octet vaut 0 dans chaque pixel, comme beaucoup de logiciels l'enregistrent, n'a pas d'alpha : il se charge opaque. <code>DrawImage(image, destination, source)</code> étire uniquement la région <code>source</code> de l'image sur le rectangle <code>destination</code>, tous deux des <code>System.Drawing.Rectangle</code>, et c'est avec lui qu'on dessine un cadre de fenêtre découpé dans une seule image de skin en coins, bords et centre (un cadre en neuf parties). <code>canvas.GetImage(x, y, width, height)</code> fait l'inverse d'un dessin : il recopie une région du canvas dans un <code>Bitmap</code>.</p>
 <p><a id="off-screen-canvases"></a></p>
-<h2 id="canvas-hors-écran">Canvas hors écran</h2>
-<p>Un <code>Canvas</code> n'est pas forcément l'écran. En construire un avec une taille vous donne un canvas en mémoire doté exactement de la même API de dessin. Composez une tuile ou un sprite une fois, puis copiez-le à l'écran avec <code>DrawCanvas</code> autant de fois que vous le voulez :</p>
+<h2 id="canvas-hors-écran" data-audio="5adbd7a7b15bcdef">Canvas hors écran</h2>
+<p data-audio="134052fe0326f6a0">Un <code>Canvas</code> n'est pas forcément l'écran. En construire un avec une taille vous donne un canvas en mémoire doté exactement de la même API de dessin. Composez une tuile ou un sprite une fois, puis copiez-le à l'écran avec <code>DrawCanvas</code> autant de fois que vous le voulez :</p>
 <pre><code class="lang-csharp">Canvas canvas = Canvas.GetFullScreen();
 
 canvas.Clear(Color.MidnightBlue);
@@ -337,7 +337,7 @@ canvas.Display();
 </code></pre>
 <!-- screenshot: la tuile 220x220 composée, copiée au milieu de l'écran -->
 <p><img src="images/graphics-offscreen.png" alt="Canvas hors écran"></p>
-<p>La tuile ci-dessus est opaque : elle apparaît donc comme un carré. Pour composer plutôt des calques, comme le fait un gestionnaire de fenêtres, effacez le canvas hors écran avec <code>Color.Transparent</code> et dessinez dessus. <code>DrawCanvas</code> laisse alors ses pixels transparents montrer ce qui se trouve dessous, mélange ses pixels translucides et estompe tout le calque selon l'argument facultatif <code>opacity</code> :</p>
+<p data-audio="4b975707178dffe2">La tuile ci-dessus est opaque : elle apparaît donc comme un carré. Pour composer plutôt des calques, comme le fait un gestionnaire de fenêtres, effacez le canvas hors écran avec <code>Color.Transparent</code> et dessinez dessus. <code>DrawCanvas</code> laisse alors ses pixels transparents montrer ce qui se trouve dessous, mélange ses pixels translucides et estompe tout le calque selon l'argument facultatif <code>opacity</code> :</p>
 <pre><code class="lang-csharp">/* A window with a translucent title bar, faded to 80% over the desktop */
 Canvas window = new Canvas(300, 200);
 window.Clear(Color.Transparent);
@@ -346,7 +346,7 @@ window.DrawFilledRectangle(Color.Silver, 0, 24, 300, 176);
 
 canvas.DrawCanvas(window, 100, 100, 204);
 </code></pre>
-<p><code>DrawCanvas(canvas, x, y, width, height)</code> étire la source à <code>width</code> sur <code>height</code>, au plus proche voisin, sans allouer. Dessiner toute une interface sur un canvas hors écran plus petit et l'étirer sur l'écran une fois par image, c'est ainsi qu'on la met à l'échelle 150 % ou 200 % : un canvas de 1280x720 étiré en 1920x1080 donne 150 %, et une ligne qui répète une ligne opaque située au-dessus d'elle est copiée plutôt qu'échantillonnée à nouveau :</p>
+<p data-audio="815ebbb367fbfa4a"><code>DrawCanvas(canvas, x, y, width, height)</code> étire la source à <code>width</code> sur <code>height</code>, au plus proche voisin, sans allouer. Dessiner toute une interface sur un canvas hors écran plus petit et l'étirer sur l'écran une fois par image, c'est ainsi qu'on la met à l'échelle 150 % ou 200 % : un canvas de 1280x720 étiré en 1920x1080 donne 150 %, et une ligne qui répète une ligne opaque située au-dessus d'elle est copiée plutôt qu'échantillonnée à nouveau :</p>
 <pre><code class="lang-csharp">Canvas screen = Canvas.GetFullScreen();
 Canvas ui = new Canvas(screen.Width * 2 / 3, screen.Height * 2 / 3);
 
@@ -355,25 +355,25 @@ Canvas ui = new Canvas(screen.Width * 2 / 3, screen.Height * 2 / 3);
 screen.DrawCanvas(ui, 0, 0, screen.Width, screen.Height);
 screen.Display();
 </code></pre>
-<p>Les coordonnées du pointeur doivent alors suivre la même échelle : <code>MouseManager.SetScreenSize(ui.Width, ui.Height)</code> fait que la souris rapporte des positions sur <code>ui</code> plutôt que sur l'écran.</p>
+<p data-audio="fe9dd17250390f70">Les coordonnées du pointeur doivent alors suivre la même échelle : <code>MouseManager.SetScreenSize(ui.Width, ui.Height)</code> fait que la souris rapporte des positions sur <code>ui</code> plutôt que sur l'écran.</p>
 <p><a id="reading-pixels-back"></a></p>
-<h2 id="relire-les-pixels">Relire les pixels</h2>
-<p><code>GetPointColor</code> renvoie la couleur d'un pixel déjà présent sur le canvas :</p>
+<h2 id="relire-les-pixels" data-audio="608c0ccb32f8fd0e">Relire les pixels</h2>
+<p data-audio="cf5d13db8b96573e"><code>GetPointColor</code> renvoie la couleur d'un pixel déjà présent sur le canvas :</p>
 <pre><code class="lang-csharp">canvas.DrawPoint(Color.Red, 69, 69);
 Color color = canvas.GetPointColor(69, 69);   // Color.Red
 </code></pre>
 <p><a id="3d-rendering"></a></p>
-<h2 id="rendu-3d">Rendu 3D</h2>
-<p>La 3D est accessible lorsque l'écran principal implémente <code>ICanvas3DFactory</code>, la facette qu'un pilote d'affichage place sur son écran quand le périphérique sait faire du rendu 3D ; <code>Canvas.GetFullScreen()</code> la demande à l'écran et, lorsqu'elle est présente, renvoie le <code>Canvas3D</code> propre au pilote. Un seul des pilotes livrés le fait aujourd'hui : <code>VmwareSvgaDriver</code>, pour l'adaptateur VMware SVGA II, et seulement quand l'adaptateur négocie SVGA3D pendant l'initialisation de la FIFO. Tout autre écran, y compris le framebuffer du firmware sur lequel <code>cosmos run</code> démarre sur les deux architectures et virtio-gpu, renvoie un <code>Canvas</code> simple. Le <code>vmware-svga</code> de QEMU ne négocie jamais la 3D non plus : en pratique, il faut donc un vrai VMware Workstation ou ESXi.</p>
-<p>La machine virtuelle doit aussi présenter l'adaptateur sous sa forme antérieure aux objets guest-backed. Dès qu'il annonce <code>SVGA_CAP_GBOBJECTS</code>, les capacités 3D passent à une interface de registres que le pilote ne connaît pas, la version 3D dans la FIFO reste à 0 et le canvas revient en 2D. C'est en abaissant le niveau de compatibilité matérielle de la machine qu'on garde l'adaptateur sur l'ancien modèle. Ces deux réglages fonctionnent sur VMware Workstation 25 :</p>
+<h2 id="rendu-3d" data-audio="934da06e1328fb59">Rendu 3D</h2>
+<p data-audio="88de74d66dda9bd8">La 3D est accessible lorsque l'écran principal implémente <code>ICanvas3DFactory</code>, la facette qu'un pilote d'affichage place sur son écran quand le périphérique sait faire du rendu 3D ; <code>Canvas.GetFullScreen()</code> la demande à l'écran et, lorsqu'elle est présente, renvoie le <code>Canvas3D</code> propre au pilote. Un seul des pilotes livrés le fait aujourd'hui : <code>VmwareSvgaDriver</code>, pour l'adaptateur VMware SVGA II, et seulement quand l'adaptateur négocie SVGA3D pendant l'initialisation de la FIFO. Tout autre écran, y compris le framebuffer du firmware sur lequel <code>cosmos run</code> démarre sur les deux architectures et virtio-gpu, renvoie un <code>Canvas</code> simple. Le <code>vmware-svga</code> de QEMU ne négocie jamais la 3D non plus : en pratique, il faut donc un vrai VMware Workstation ou ESXi.</p>
+<p data-audio="bc55ce3cdf297466">La machine virtuelle doit aussi présenter l'adaptateur sous sa forme antérieure aux objets guest-backed. Dès qu'il annonce <code>SVGA_CAP_GBOBJECTS</code>, les capacités 3D passent à une interface de registres que le pilote ne connaît pas, la version 3D dans la FIFO reste à 0 et le canvas revient en 2D. C'est en abaissant le niveau de compatibilité matérielle de la machine qu'on garde l'adaptateur sur l'ancien modèle. Ces deux réglages fonctionnent sur VMware Workstation 25 :</p>
 <pre><code>virtualHW.version = &quot;10&quot;
 mks.enable3D = &quot;TRUE&quot;
 </code></pre>
-<p>La version à partir de laquelle un adaptateur annonce les objets guest-backed dépend du build de VMware : vérifiez donc le résultat plutôt que de vous fier à un numéro. Le pilote l'affiche sur le port série lorsqu'il est lié à l'adaptateur :</p>
+<p data-audio="7effd1c54153301a">La version à partir de laquelle un adaptateur annonce les objets guest-backed dépend du build de VMware : vérifiez donc le résultat plutôt que de vous fier à un numéro. Le pilote l'affiche sur le port série lorsqu'il est lié à l'adaptateur :</p>
 <pre><code>[Drivers] pci:0000:00:01.0 VmwareSvgaDriver: 640x480x32 disabled, caps 0x3, svga3d none, vram 16 MiB, fifo 64 KiB
 </code></pre>
-<p>Ici, <code>svga3d none</code> signifie que <code>Canvas.GetFullScreen()</code> renverra un <code>Canvas</code> simple ; abaissez le niveau de compatibilité jusqu'à ce que la ligne porte une version à la place, <code>svga3d 2.1</code> pour la version matérielle <code>0x20001</code> que rapporte l'ancien modèle. Le premier champ est la sortie d'affichage (scanout) telle que le firmware l'a laissée, <code>disabled</code> sur QEMU jusqu'à ce que la console programme un mode.</p>
-<p>Comme cette capacité n'est connue qu'à l'exécution, il n'existe pas de <code>GetFullScreen3D</code>. Un noyau obtient le canvas de la manière habituelle et teste ce qu'il a reçu :</p>
+<p data-audio="651bc8b924f23fea">Ici, <code>svga3d none</code> signifie que <code>Canvas.GetFullScreen()</code> renverra un <code>Canvas</code> simple ; abaissez le niveau de compatibilité jusqu'à ce que la ligne porte une version à la place, <code>svga3d 2.1</code> pour la version matérielle <code>0x20001</code> que rapporte l'ancien modèle. Le premier champ est la sortie d'affichage (scanout) telle que le firmware l'a laissée, <code>disabled</code> sur QEMU jusqu'à ce que la console programme un mode.</p>
+<p data-audio="10789519ad99e45d">Comme cette capacité n'est connue qu'à l'exécution, il n'existe pas de <code>GetFullScreen3D</code>. Un noyau obtient le canvas de la manière habituelle et teste ce qu'il a reçu :</p>
 <pre><code class="lang-csharp">Canvas canvas = Canvas.GetFullScreen();
 
 if (canvas is Canvas3D canvas3D)
@@ -386,11 +386,11 @@ if (canvas is Canvas3D canvas3D)
     canvas3D.Display();
 }
 </code></pre>
-<p>Les types 3D, <code>Canvas3D</code>, <code>Camera3D</code>, <code>Mesh</code>, <code>MeshTopology</code>, <code>Texture</code> et <code>ICanvas3DFactory</code>, se trouvent dans <code>Cosmos.Kernel.System.Graphics.Rendering3D</code>, que les directives <code>using</code> en haut de cette page importent à côté de l'espace de noms 2D. <code>Canvas3D</code> est un <code>Canvas</code> : tous les appels 2D fonctionnent donc toujours dessus, et <code>Display()</code> présente l'image dans les deux cas. Les maillages viennent de <code>CreateMesh</code> et les textures de <code>CreateTexture(Image)</code> ; <code>DrawMesh(mesh, world)</code> place un maillage avec une transformation. Libérer une texture (Dispose) libère sa mémoire sur le périphérique, et <code>DrawMesh</code> rejette un maillage qui y fait encore référence.</p>
-<p>Un pilote d'affichage peut implémenter <code>Canvas3D</code> : son constructeur prend le <code>DisplayDevice</code> sur lequel le canvas dessine, et un paquet de pilote en dérive, construit ses cibles de rendu à partir de <code>Width</code> et <code>Height</code>, les recrée dans <code>OnModeChanged</code>, présente la scène dans une redéfinition de <code>Display()</code> (en se rabattant sur la classe de base pour une image 2D) et libère tout dans <code>Disable()</code>, en conservant son état par ressource dans les handles <code>Mesh</code> et <code>Texture</code> grâce aux méthodes utilitaires protégées. Le canvas du pilote SVGA dans <code>Cosmos.Kernel.Drivers</code> est écrit ainsi, sur le point d'extension public, et un noyau ne l'atteint que sous la forme d'un <code>Canvas3D</code>. Un noyau qui veut de la 3D utilise <code>Canvas.GetFullScreen()</code>.</p>
+<p data-audio="35bc9ee4db52cffb">Les types 3D, <code>Canvas3D</code>, <code>Camera3D</code>, <code>Mesh</code>, <code>MeshTopology</code>, <code>Texture</code> et <code>ICanvas3DFactory</code>, se trouvent dans <code>Cosmos.Kernel.System.Graphics.Rendering3D</code>, que les directives <code>using</code> en haut de cette page importent à côté de l'espace de noms 2D. <code>Canvas3D</code> est un <code>Canvas</code> : tous les appels 2D fonctionnent donc toujours dessus, et <code>Display()</code> présente l'image dans les deux cas. Les maillages viennent de <code>CreateMesh</code> et les textures de <code>CreateTexture(Image)</code> ; <code>DrawMesh(mesh, world)</code> place un maillage avec une transformation. Libérer une texture (Dispose) libère sa mémoire sur le périphérique, et <code>DrawMesh</code> rejette un maillage qui y fait encore référence.</p>
+<p data-audio="b37a382ebd2ebb5c">Un pilote d'affichage peut implémenter <code>Canvas3D</code> : son constructeur prend le <code>DisplayDevice</code> sur lequel le canvas dessine, et un paquet de pilote en dérive, construit ses cibles de rendu à partir de <code>Width</code> et <code>Height</code>, les recrée dans <code>OnModeChanged</code>, présente la scène dans une redéfinition de <code>Display()</code> (en se rabattant sur la classe de base pour une image 2D) et libère tout dans <code>Disable()</code>, en conservant son état par ressource dans les handles <code>Mesh</code> et <code>Texture</code> grâce aux méthodes utilitaires protégées. Le canvas du pilote SVGA dans <code>Cosmos.Kernel.Drivers</code> est écrit ainsi, sur le point d'extension public, et un noyau ne l'atteint que sous la forme d'un <code>Canvas3D</code>. Un noyau qui veut de la 3D utilise <code>Canvas.GetFullScreen()</code>.</p>
 <p><a id="a-cube-the-mouse-rolls"></a></p>
-<h3 id="un-cube-que-la-souris-fait-rouler">Un cube que la souris fait rouler</h3>
-<p>Ces appels suffisent pour toute une scène : un maillage avec une couleur par face, au-dessus de la grille du sol. Le pointeur commande le roulement : plus il est loin du centre de l'écran, plus le cube roule vite dans cette direction.</p>
+<h3 id="un-cube-que-la-souris-fait-rouler" data-audio="5e65d182b18f4ba0">Un cube que la souris fait rouler</h3>
+<p data-audio="8c90bd92b77c6067">Ces appels suffisent pour toute une scène : un maillage avec une couleur par face, au-dessus de la grille du sol. Le pointeur commande le roulement : plus il est loin du centre de l'écran, plus le cube roule vite dans cette direction.</p>
 <pre><code class="lang-csharp">if (Canvas.GetFullScreen() is not Canvas3D canvas3D)
 {
     Console.WriteLine(&quot;This display device has no 3D.&quot;);
@@ -480,17 +480,17 @@ while (true)
 <!-- video: le cube tourne au-dessus de la grille, puis roule vers la droite, vers la gauche, vers la caméra et en s'en éloignant à mesure que la souris est poussée vers chaque bord de l'écran, la flèche au sol indiquant la direction de la poussée -->
 <p><video src="images/graphics-3d-cube.mp4" controls autoplay muted loop playsinline style="max-width:100%"></video></p>
 <p><a id="current-limitations"></a></p>
-<h2 id="limites-actuelles">Limites actuelles</h2>
+<h2 id="limites-actuelles" data-audio="e5df5d93b8e623ce">Limites actuelles</h2>
 <ul>
-<li>Seule la profondeur de couleur 32 bits est prise en charge de bout en bout ; le chargement BMP accepte en plus les fichiers 24 bits. Un écran dans une autre profondeur est listé mais ne reçoit rien, ce qui est journalisé une seule fois sous la forme <code>[Display] firmware framebuffer: 16 bits per pixel is not supported, nothing is drawn</code>.</li>
-<li>Le mode vidéo ne peut être changé que sur un écran qui offre <code>IDisplayModes</code>, aujourd'hui l'adaptateur VMware SVGA II ; le framebuffer du firmware et virtio-gpu restent dans le mode dans lequel ils ont démarré.</li>
-<li>Les formats d'image pris en charge sont BMP (non compressé, 24 ou 32 bpp) et PNG ; JPEG n'est pas pris en charge.</li>
-<li>Pas d'accélération matérielle sur le chemin 2D : chaque primitive 2D est dessinée pixel par pixel par le CPU dans le tampon arrière, sur tous les écrans.</li>
-<li><code>Canvas.DisableFullScreen()</code> se contente d'abandonner le canvas en cache, après avoir libéré ce qu'un canvas 3D détient sur le périphérique ; l'écran reste dans son mode, puisqu'il n'existe pas de mode texte vers lequel revenir.</li>
+<li data-audio="f7357209db741ab6">Seule la profondeur de couleur 32 bits est prise en charge de bout en bout ; le chargement BMP accepte en plus les fichiers 24 bits. Un écran dans une autre profondeur est listé mais ne reçoit rien, ce qui est journalisé une seule fois sous la forme <code>[Display] firmware framebuffer: 16 bits per pixel is not supported, nothing is drawn</code>.</li>
+<li data-audio="36cd2f6b212873c3">Le mode vidéo ne peut être changé que sur un écran qui offre <code>IDisplayModes</code>, aujourd'hui l'adaptateur VMware SVGA II ; le framebuffer du firmware et virtio-gpu restent dans le mode dans lequel ils ont démarré.</li>
+<li data-audio="129bf278951d8441">Les formats d'image pris en charge sont BMP (non compressé, 24 ou 32 bpp) et PNG ; JPEG n'est pas pris en charge.</li>
+<li data-audio="3152cb836ff34e77">Pas d'accélération matérielle sur le chemin 2D : chaque primitive 2D est dessinée pixel par pixel par le CPU dans le tampon arrière, sur tous les écrans.</li>
+<li data-audio="e397b44dc163bb25"><code>Canvas.DisableFullScreen()</code> se contente d'abandonner le canvas en cache, après avoir libéré ce qu'un canvas 3D détient sur le périphérique ; l'écran reste dans son mode, puisqu'il n'existe pas de mode texte vers lequel revenir.</li>
 </ul>
 <p><a id="how-it-works"></a></p>
-<h2 id="fonctionnement">Fonctionnement</h2>
-<p><code>Canvas.GetFullScreen()</code> renvoie le canvas de l'écran principal de <code>DisplayManager</code>, la liste, dans l'anneau supporté, de tous les écrans que le <a href="drivers.html">kit de pilotes</a> a publiés. Le framebuffer que le chargeur d'amorçage <a href="https://limine-bootloader.org/">Limine</a> demande au firmware (UEFI GOP) avant de passer la main au noyau est le premier d'entre eux : c'est l'écran du firmware nommé <code>framebuffer</code>, publié par le moteur du kit avant l'exécution de tout pilote ; un pilote d'affichage qui se lie à un adaptateur publie le sien, <code>virtio-gpu</code>, <code>vmware-svga</code>, <code>amd-dcn</code> ou <code>intel-graphics</code>, que le gestionnaire préfère à celui du firmware. Lorsque le pilote a pris en charge l'adaptateur même sur lequel se trouve le framebuffer du firmware, comme le font les pilotes SVGA, AMD et Intel, le kit met l'écran du firmware hors service, et un noyau qui préfère le garder exclut le pilote de son manifeste. Le canvas est le <code>Canvas</code> du framework posé sur l'écran, ou le <code>Canvas3D</code> du pilote lorsque l'écran implémente <code>ICanvas3DFactory</code> (voir <a href="#3d-rendering">Rendu 3D</a>). C'est pourquoi le même code fonctionne sans modification sur x64 et ARM64, et sur tous les écrans : le canvas ne touche jamais directement une carte vidéo. Les appels de dessin aboutissent dans un tampon arrière en mémoire ordinaire ; <code>Display()</code> copie ce tampon arrière dans le framebuffer de l'écran, ligne par ligne et découpé selon le mode dans lequel se trouve l'écran, puis appelle le <code>Flush</code> de l'écran, qui ne fait rien sur le framebuffer du firmware, envoie une commande de transfert sur virtio-gpu et effectue un changement de page (page flip) à la prochaine mise à jour verticale sur amd-dcn et intel-graphics. La console du noyau (<a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.System/Graphics/KernelConsole.cs"><code>KernelConsole</code></a>) rend la sortie de <code>Console</code> sur ce même canvas avec la police PSF par défaut, en appelant <code>Display()</code> après chaque écriture.</p>
+<h2 id="fonctionnement" data-audio="50fbf56eec7cdfca">Fonctionnement</h2>
+<p data-audio="8b3fb2aedd54afb1"><code>Canvas.GetFullScreen()</code> renvoie le canvas de l'écran principal de <code>DisplayManager</code>, la liste, dans l'anneau supporté, de tous les écrans que le <a href="drivers.html">kit de pilotes</a> a publiés. Le framebuffer que le chargeur d'amorçage <a href="https://limine-bootloader.org/">Limine</a> demande au firmware (UEFI GOP) avant de passer la main au noyau est le premier d'entre eux : c'est l'écran du firmware nommé <code>framebuffer</code>, publié par le moteur du kit avant l'exécution de tout pilote ; un pilote d'affichage qui se lie à un adaptateur publie le sien, <code>virtio-gpu</code>, <code>vmware-svga</code>, <code>amd-dcn</code> ou <code>intel-graphics</code>, que le gestionnaire préfère à celui du firmware. Lorsque le pilote a pris en charge l'adaptateur même sur lequel se trouve le framebuffer du firmware, comme le font les pilotes SVGA, AMD et Intel, le kit met l'écran du firmware hors service, et un noyau qui préfère le garder exclut le pilote de son manifeste. Le canvas est le <code>Canvas</code> du framework posé sur l'écran, ou le <code>Canvas3D</code> du pilote lorsque l'écran implémente <code>ICanvas3DFactory</code> (voir <a href="#3d-rendering">Rendu 3D</a>). C'est pourquoi le même code fonctionne sans modification sur x64 et ARM64, et sur tous les écrans : le canvas ne touche jamais directement une carte vidéo. Les appels de dessin aboutissent dans un tampon arrière en mémoire ordinaire ; <code>Display()</code> copie ce tampon arrière dans le framebuffer de l'écran, ligne par ligne et découpé selon le mode dans lequel se trouve l'écran, puis appelle le <code>Flush</code> de l'écran, qui ne fait rien sur le framebuffer du firmware, envoie une commande de transfert sur virtio-gpu et effectue un changement de page (page flip) à la prochaine mise à jour verticale sur amd-dcn et intel-graphics. La console du noyau (<a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.System/Graphics/KernelConsole.cs"><code>KernelConsole</code></a>) rend la sortie de <code>Console</code> sur ce même canvas avec la police PSF par défaut, en appelant <code>Display()</code> après chaque écriture.</p>
 <pre><code>Canvas API (shapes, text, images)      (Cosmos.Kernel.System.Graphics)
         │
 Full-screen canvas ── shared with ── KernelConsole (Console output)
@@ -503,7 +503,7 @@ Back buffer ──── Display() ────▶ the primary display's framebu
                                  or a driver's display (virtio-gpu, vmware-svga, amd-dcn, intel-graphics)
 </code></pre>
 <p><a id="summary"></a></p>
-<h2 id="résumé">Résumé</h2>
+<h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
 <table>
 <thead>
 <tr>
@@ -601,9 +601,6 @@ Back buffer ──── Display() ────▶ the primary display's framebu
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

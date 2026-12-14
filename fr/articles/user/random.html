@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,13 +88,13 @@
 
 
 <p><a id="random-numbers"></a></p>
-<h1 id="nombres-aléatoires">Nombres aléatoires</h1>
-<p>Dans cet article, nous verrons d'où viennent les nombres aléatoires sur Cosmos Gen3 : quelles API .NET sont cryptographiquement sûres, ce qui les alimente, et l'avertissement qu'un noyau affiche lorsque la machine n'offre aucune véritable entropie.</p>
-<p>Si vous trouvez des bugs ou quelque chose d'anormal, merci de <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">soumettre une issue</a> sur notre dépôt.</p>
+<h1 id="nombres-aléatoires" data-audio="7f09408600017186">Nombres aléatoires</h1>
+<p data-audio="2d8120d1c92274da">Dans cet article, nous verrons d'où viennent les nombres aléatoires sur Cosmos Gen3 : quelles API .NET sont cryptographiquement sûres, ce qui les alimente, et l'avertissement qu'un noyau affiche lorsque la machine n'offre aucune véritable entropie.</p>
+<p data-audio="981c6d699058da83">Si vous trouvez des bugs ou quelque chose d'anormal, merci de <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">soumettre une issue</a> sur notre dépôt.</p>
 <hr>
 <p><a id="which-api-to-use"></a></p>
-<h2 id="quelle-api-utiliser">Quelle API utiliser</h2>
-<p>Utilisez les API .NET standard ; rien de spécifique à Cosmos n'est nécessaire.</p>
+<h2 id="quelle-api-utiliser" data-audio="12453917b45f2c03">Quelle API utiliser</h2>
+<p data-audio="bfc8a599caf53ee8">Utilisez les API .NET standard ; rien de spécifique à Cosmos n'est nécessaire.</p>
 <table>
 <thead>
 <tr>
@@ -121,7 +121,7 @@
 </tr>
 </tbody>
 </table>
-<p>Les bibliothèques qui s'appuient sur <code>RandomNumberGenerator</code> fonctionnent sans modification. BouncyCastle en tire la graine de chaque <code>SecureRandom</code>, si bien que son client TLS génère ses clés à partir du CSPRNG du noyau.</p>
+<p data-audio="d80079f087904336">Les bibliothèques qui s'appuient sur <code>RandomNumberGenerator</code> fonctionnent sans modification. BouncyCastle en tire la graine de chaque <code>SecureRandom</code>, si bien que son client TLS génère ses clés à partir du CSPRNG du noyau.</p>
 <pre><code class="lang-csharp">using System.Security.Cryptography;
 
 byte[] key = new byte[32];
@@ -130,45 +130,45 @@ RandomNumberGenerator.Fill(key);
 int die = RandomNumberGenerator.GetInt32(1, 7);
 Guid id = Guid.NewGuid();
 </code></pre>
-<p>Les graines de <code>System.Random</code>, de <code>HashCode</code> et du hachage des chaînes restent volontairement sur un xorshift peu coûteux : le runtime prend les graines de <code>HashCode</code> et du hachage des chaînes à leur première utilisation, qui peut survenir avant que quoi que ce soit d'autre ne soit prêt, et ce chemin doit donc fonctionner à tout moment du démarrage. N'utilisez jamais <code>System.Random</code> pour des secrets.</p>
+<p data-audio="6f42ec31adb60277">Les graines de <code>System.Random</code>, de <code>HashCode</code> et du hachage des chaînes restent volontairement sur un xorshift peu coûteux : le runtime prend les graines de <code>HashCode</code> et du hachage des chaînes à leur première utilisation, qui peut survenir avant que quoi que ce soit d'autre ne soit prêt, et ce chemin doit donc fonctionner à tout moment du démarrage. N'utilisez jamais <code>System.Random</code> pour des secrets.</p>
 <hr>
 <p><a id="how-the-kernel-csprng-works"></a></p>
-<h2 id="comment-fonctionne-le-csprng-du-noyau">Comment fonctionne le CSPRNG du noyau</h2>
-<p>Le générateur se trouve dans <code>Cosmos.Kernel.Core/Security</code> et reprend la conception du pilote random de Linux :</p>
+<h2 id="comment-fonctionne-le-csprng-du-noyau" data-audio="36ffd9fdff074b66">Comment fonctionne le CSPRNG du noyau</h2>
+<p data-audio="cfd67500dd7494dc">Le générateur se trouve dans <code>Cosmos.Kernel.Core/Security</code> et reprend la conception du pilote random de Linux :</p>
 <ul>
-<li><strong>Un pool d'entropie haché avec BLAKE2s-256.</strong> Y entrent :
+<li data-audio="68eb82d8454ab5d9"><strong>Un pool d'entropie haché avec BLAKE2s-256.</strong> Y entrent :
 <ul>
 <li>l'instruction de nombres aléatoires du CPU, lorsque le CPU en annonce une : RDSEED, sinon RDRAND, sur x64 (CPUID) ; RNDRRS, sinon RNDR, sur ARM64 (FEAT_RNG, lu dans <code>ID_AA64ISAR0_EL1</code>). Une instruction que le CPU n'annonce pas n'est jamais exécutée. Chaque mot passe un contrôle de santé : zéro, tous les bits à un (une défaillance connue de RDRAND sur certaines puces AMD) et la répétition d'un mot que la même lecture a déjà renvoyé sont rejetés, et une instruction qui échoue de façon répétée n'est plus utilisée ;</li>
 <li>la gigue de timing du CPU, toujours : 4096 mesures de la durée d'un petit parcours mémoire sur le compteur de cycles (RDTSC sur x64, <code>CNTPCT_EL0</code> sur ARM64, chaque lecture étant sérialisée pour que deux lectures encadrent le parcours), chaque échantillon étant crédité de 1/8 de bit. Les mesures passent trois tests de santé : les tests de nombre de répétitions et de proportion adaptative de la norme NIST SP 800-90B, qui détectent une durée bloquée ou dominante, et un test de prédiction avec décalage, qui détecte un motif de durées qui se répète. Le crédit est une hypothèse plutôt qu'une mesure propre à chaque machine, et la réussite des tests ne prouve pas qu'un minuteur est imprévisible ;</li>
 <li>des valeurs propres à chaque démarrage, qui ne sont pas créditées : l'heure de démarrage fournie par le chargeur d'amorçage, le décalage HHDM et une adresse de pile.</li>
 </ul>
 </li>
-<li><strong>Une sortie ChaCha20 avec effacement rapide de la clé.</strong> Une clé de 32 octets est extraite du pool. Chaque requête déroule le flux de clé ChaCha20 de cette clé : les 32 premiers octets deviennent la clé suivante et ne sont jamais renvoyés, la requête reçoit le reste, et l'ancienne clé disparaît. Capturer plus tard l'état du générateur ne révèle rien de ce qui a déjà été distribué.</li>
-<li><strong>Réensemencement.</strong> Toutes les 256 requêtes ou tous les 1 Mio de sortie, de nouveaux mots matériels et de nouvelles mesures entrent dans le pool et une nouvelle clé est extraite. Lorsque le matériel ne fournit pas ses 256 bits, le réensemencement prend les 4096 mesures complètes au lieu de quelques-unes, afin que chaque nouvelle clé repose sur autant d'entropie créditée que la première.</li>
+<li data-audio="dc785c53c20c7248"><strong>Une sortie ChaCha20 avec effacement rapide de la clé.</strong> Une clé de 32 octets est extraite du pool. Chaque requête déroule le flux de clé ChaCha20 de cette clé : les 32 premiers octets deviennent la clé suivante et ne sont jamais renvoyés, la requête reçoit le reste, et l'ancienne clé disparaît. Capturer plus tard l'état du générateur ne révèle rien de ce qui a déjà été distribué.</li>
+<li data-audio="648e767bb888b4f5"><strong>Réensemencement.</strong> Toutes les 256 requêtes ou tous les 1 Mio de sortie, de nouveaux mots matériels et de nouvelles mesures entrent dans le pool et une nouvelle clé est extraite. Lorsque le matériel ne fournit pas ses 256 bits, le réensemencement prend les 4096 mesures complètes au lieu de quelques-unes, afin que chaque nouvelle clé repose sur autant d'entropie créditée que la première.</li>
 </ul>
-<p>Le générateur s'initialise à sa première utilisation, ce qui prend quelques millisecondes ; sans instruction de nombres aléatoires fonctionnelle, chaque réensemencement prend à peu près autant de temps. Il ne lève jamais d'exception et n'échoue jamais, il peut donc être appelé sans risque depuis des constructeurs statiques ; il peut être appelé depuis n'importe quel thread, mais pas depuis un gestionnaire d'interruption, car le premier appel et chaque réensemencement font plus de travail qu'un gestionnaire d'interruption ne devrait en faire.</p>
-<p>Sur QEMU, x64 tourne sous le CPU <code>host</code> de KVM ou le <code>max</code> de TCG, qui disposent tous deux de RDSEED et de RDRAND. Le modèle <code>qemu64</code> n'a ni l'un ni l'autre, et le <code>cortex-a72</code> par défaut d'ARM64 (comme le <code>cortex-a53</code>) n'a pas FEAT_RNG : ces machines reposent uniquement sur la gigue. Le CPU <code>max</code> d'ARM64 dispose de RNDR.</p>
+<p data-audio="ec9b609adb4e95fd">Le générateur s'initialise à sa première utilisation, ce qui prend quelques millisecondes ; sans instruction de nombres aléatoires fonctionnelle, chaque réensemencement prend à peu près autant de temps. Il ne lève jamais d'exception et n'échoue jamais, il peut donc être appelé sans risque depuis des constructeurs statiques ; il peut être appelé depuis n'importe quel thread, mais pas depuis un gestionnaire d'interruption, car le premier appel et chaque réensemencement font plus de travail qu'un gestionnaire d'interruption ne devrait en faire.</p>
+<p data-audio="36fc2a4864c837af">Sur QEMU, x64 tourne sous le CPU <code>host</code> de KVM ou le <code>max</code> de TCG, qui disposent tous deux de RDSEED et de RDRAND. Le modèle <code>qemu64</code> n'a ni l'un ni l'autre, et le <code>cortex-a72</code> par défaut d'ARM64 (comme le <code>cortex-a53</code>) n'a pas FEAT_RNG : ces machines reposent uniquement sur la gigue. Le CPU <code>max</code> d'ARM64 dispose de RNDR.</p>
 <hr>
 <p><a id="the-serial-log"></a></p>
-<h2 id="le-journal-série">Le journal série</h2>
-<p>Le premier ensemencement écrit une ligne dans le journal série, qui indique ce qu'il a utilisé :</p>
+<h2 id="le-journal-série" data-audio="14f8e144678570bc">Le journal série</h2>
+<p data-audio="f8c1c849c1776948">Le premier ensemencement écrit une ligne dans le journal série, qui indique ce qu'il a utilisé :</p>
 <pre><code>[Random] Kernel CSPRNG seeded: RDSEED (512 bits) + 4096 jitter samples, health tests passed
 </code></pre>
-<p>Chaque mot matériel compte pour 64 bits et les mesures, lorsqu'elles passent leurs tests de santé, pour 512. Lorsque le premier ensemencement est crédité de moins de 256 bits, parce que le CPU n'a pas d'instruction de nombres aléatoires fonctionnelle <strong>et</strong> que le minuteur échoue aux tests de santé de la gigue (un compteur qui n'avance pas, ou qui répète un motif, comme le fait souvent celui de QEMU sous <code>-icount</code>), le générateur s'initialise quand même avec ce dont il dispose, mais affiche une seule fois un avertissement :</p>
+<p data-audio="eae60eef8768739b">Chaque mot matériel compte pour 64 bits et les mesures, lorsqu'elles passent leurs tests de santé, pour 512. Lorsque le premier ensemencement est crédité de moins de 256 bits, parce que le CPU n'a pas d'instruction de nombres aléatoires fonctionnelle <strong>et</strong> que le minuteur échoue aux tests de santé de la gigue (un compteur qui n'avance pas, ou qui répète un motif, comme le fait souvent celui de QEMU sous <code>-icount</code>), le générateur s'initialise quand même avec ce dont il dispose, mais affiche une seule fois un avertissement :</p>
 <pre><code>[Random] WARNING: NO SECURE ENTROPY. This CPU has no working random
 [Random] number instruction (RDSEED/RDRAND, RNDRRS/RNDR) and its timer
 [Random] failed the jitter health tests: less than 256 bits of the seed
 [Random] are credited. ...
 </code></pre>
-<p>Sur une telle machine, <code>RandomNumberGenerator</code>, <code>Guid.NewGuid</code> et les clés TLS peuvent être prévisibles : n'en dépendez pas pour la sécurité sur cette machine. Utilisez un modèle de CPU doté d'une instruction de nombres aléatoires, ou un matériel dont le compteur avance.</p>
-<p>Lorsqu'il n'y a pas d'instruction de nombres aléatoires mais que les mesures passent les tests, la graine repose uniquement sur la gigue du minuteur, et un avertissement plus court l'indique :</p>
+<p data-audio="32cde255e5981fbc">Sur une telle machine, <code>RandomNumberGenerator</code>, <code>Guid.NewGuid</code> et les clés TLS peuvent être prévisibles : n'en dépendez pas pour la sécurité sur cette machine. Utilisez un modèle de CPU doté d'une instruction de nombres aléatoires, ou un matériel dont le compteur avance.</p>
+<p data-audio="dafd6db1de7b6143">Lorsqu'il n'y a pas d'instruction de nombres aléatoires mais que les mesures passent les tests, la graine repose uniquement sur la gigue du minuteur, et un avertissement plus court l'indique :</p>
 <pre><code>[Random] WARNING: no CPU random number instruction; the seed rests on
 [Random] timer jitter alone. ...
 </code></pre>
-<p>Les tests de santé détectent un minuteur bloqué ou qui répète un motif court, mais pas tous les minuteurs prévisibles : une machine qui s'exécute de façon déterministe, comme QEMU sous <code>-icount</code> ou en mode enregistrement/rejeu, peut les réussir et produire malgré tout la même sortie à chaque démarrage.</p>
+<p data-audio="a712957cdadd64e7">Les tests de santé détectent un minuteur bloqué ou qui répète un motif court, mais pas tous les minuteurs prévisibles : une machine qui s'exécute de façon déterministe, comme QEMU sous <code>-icount</code> ou en mode enregistrement/rejeu, peut les réussir et produire malgré tout la même sortie à chaque démarrage.</p>
 <hr>
 <p><a id="summary"></a></p>
-<h2 id="résumé">Résumé</h2>
+<h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
 <table>
 <thead>
 <tr>
@@ -218,9 +218,6 @@ Guid id = Guid.NewGuid();
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

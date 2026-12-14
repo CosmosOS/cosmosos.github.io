@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>The Boot Chain | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="The Boot Chain | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/articles/user/startup-boot-chain.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="the-boot-chain" data-audio="cad6aaf82969cfe4">The Boot Chain</h1>
+
+<p data-audio="ec174401a6fb20a2">From power-on to the first line of your kernel, the machine goes through its firmware, the Limine bootloader, then <code>kmain()</code>, the kernel's bootstrap. <code>kmain()</code> is written in C and runs the first two phases itself, then it calls the C# code that NativeAOT compiled, which runs the last two:</p>
+<section class="row">
+<div class="column">
+<pre><code class="lang-mermaid">flowchart TD
+firmware[&quot;UEFI firmware&quot;]
+limine[&quot;Limine&lt;br/&gt;loads kernel.elf, maps it in the higher half,&lt;br/&gt;sets up the framebuffer&quot;]
+subgraph native[&quot;Native C code: kmain() in Cosmos.Kernel/Bootstrap/kmain.c&quot;]
+direction TB
+phase1[&quot;Phase 1: CPU&lt;br/&gt;enable SIMD, initialize the serial port&quot;]
+phase2[&quot;Phase 2: Platform&lt;br/&gt;RSDP + HHDM from Limine, early ACPI parse (MADT, MCFG)&quot;]
+phase1 --&gt; phase2
+end
+subgraph managed[&quot;C# code, compiled by NativeAOT&quot;]
+direction TB
+phase3[&quot;Phase 3: Managed runtime&lt;br/&gt;heap, GC, type system, library initializers&quot;]
+phase4[&quot;Phase 4: User kernel&lt;br/&gt;Main() → Kernel.Start()&quot;]
+end
+firmware --&gt; limine
+limine --&gt;|&quot;jumps to kmain()&quot;| phase1
+phase2 --&gt;|&quot;kmain() calls __managed__Startup()&quot;| phase3
+phase3 --&gt;|&quot;then kmain() calls Main(argc, argv)&quot;| phase4
+</code></pre>
+</div>
+<div class="column">
+<p data-audio="253bcf04bb145635">When the power is turned on, the machine's firmware runs first: the UEFI, on a PC as on an ARM64 machine. The firmware locates the boot loader on the ISO and hands control over to it.</p>
+<p data-audio="4339aca97be4077d">The <a href="https://limine-bootloader.org/">Limine</a> bootloader loads the kernel ELF produced by the build pipeline, and jumps to <code>kmain()</code>, a small C bootstrap compiled into every kernel. From there:</p>
+<ul>
+<li data-audio="79c7ae2b880cc9a1"><strong>Phase 1: CPU.</strong> <a href="https://en.wikipedia.org/wiki/Single_instruction,_multiple_data">SIMD</a> is enabled first (NativeAOT-generated code uses XMM registers from the very first instruction) and the serial port is initialized, so everything after this line is logged.</li>
+<li data-audio="95f3bef48ecdd395"><strong>Phase 2: Platform.</strong> The bootstrap asks Limine for the <a href="https://wiki.osdev.org/RSDP">ACPI RSDP</a> and the <a href="https://wiki.osdev.org/Direct_Mapping#Higher_Half_Direct_Map">higher-half direct-map</a> offset, then does an early ACPI parse: the <a href="https://wiki.osdev.org/MADT">MADT</a> (where the interrupt controllers and CPUs are) and the <a href="https://wiki.osdev.org/MCFG">MCFG</a> (where <a href="https://wiki.osdev.org/PCI_Express">PCIe</a> configuration space lives).</li>
+<li data-audio="5ee2f3bfa3fc2da0"><strong>Phase 3: Managed runtime.</strong> The NativeAOT startup path. This is where the C# world comes alive, one Dotnet package at a time (see <a href="startup-managed-kernel.html">How the Managed Kernel Comes Up</a>).</li>
+<li data-audio="f888281b0d2f3488"><strong>Phase 4: User Kernel.</strong> The boot code calls the managed <code>Main()</code> function, which leads to the <code>Start()</code> function in your kernel (see <a href="startup-entry-point.html">The Generated Entry Point</a>).</li>
+</ul>
+</div>
+</section>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/articles/user/startup-boot-chain.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

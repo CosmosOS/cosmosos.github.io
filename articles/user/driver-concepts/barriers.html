@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -85,12 +85,12 @@
         </div>
 
         <article data-uid="">
-<h1 id="memory-barriers">Memory barriers</h1>
+<h1 id="memory-barriers" data-audio="5e383fb187a91ac3">Memory barriers</h1>
 
-<p>A program's loads and stores do not necessarily reach memory in the order the source lists them. The compiler may reorder accesses it believes independent, and the CPU may make a later store visible before an earlier one, or perform a later load before an earlier one, as long as the running thread cannot tell. A device can tell: it reads and writes <a href="dma.html">DMA</a> memory on its own, and sees only the order in which the CPU's stores became visible.</p>
-<p>Handing over a <a href="descriptor-rings.html">descriptor</a> shows the problem. The driver fills in an address and a length, then sets the flag that gives the descriptor to the device; if the flag becomes visible first, the device acts on the old length. Completion is the mirror case: the driver reads a flag the device set, then the data the flag says is ready, and a CPU that loaded the data early returns what was there before the device wrote. A write barrier between the descriptor and the flag makes every earlier store visible before any later one. A read barrier between the flag and the data keeps later loads from running ahead of it. Both also stop the compiler from moving accesses across them.</p>
-<p>The trap is that x64 keeps stores in order with stores, and loads with loads, by itself, so a missing barrier does no harm there. It shows up on ARM64, whose memory model lets both be reordered, and a driver tested on x64 alone can carry the bug for a long time.</p>
-<p>In the driver kit, <code>DmaBuffer.WriteBarrier()</code> and <code>DmaBuffer.ReadBarrier()</code> are the two barriers: real fences on ARM64, and on x64 no instruction, though they still keep the compiler from moving accesses across them. Every <code>RegisterWindow</code> write is preceded by a write barrier and every read followed by a read barrier, so the doorbell write after a filled descriptor needs none of its own, while a <code>DeviceRegion</code> carries none and the driver places them itself. See <a href="../drivers.html#dma-memory">DMA memory</a> and <a href="../drivers.html#register-windows">Register windows</a>.</p>
+<p data-audio="0bf8e58b0f2201d0">A program's loads and stores do not necessarily reach memory in the order the source lists them. The compiler may reorder accesses it believes independent, and the CPU may make a later store visible before an earlier one, or perform a later load before an earlier one, as long as the running thread cannot tell. A device can tell: it reads and writes <a href="dma.html">DMA</a> memory on its own, and sees only the order in which the CPU's stores became visible.</p>
+<p data-audio="16451210a3f09b95">Handing over a <a href="descriptor-rings.html">descriptor</a> shows the problem. The driver fills in an address and a length, then sets the flag that gives the descriptor to the device; if the flag becomes visible first, the device acts on the old length. Completion is the mirror case: the driver reads a flag the device set, then the data the flag says is ready, and a CPU that loaded the data early returns what was there before the device wrote. A write barrier between the descriptor and the flag makes every earlier store visible before any later one. A read barrier between the flag and the data keeps later loads from running ahead of it. Both also stop the compiler from moving accesses across them.</p>
+<p data-audio="284b9a6dbee11ae6">The trap is that x64 keeps stores in order with stores, and loads with loads, by itself, so a missing barrier does no harm there. It shows up on ARM64, whose memory model lets both be reordered, and a driver tested on x64 alone can carry the bug for a long time.</p>
+<p data-audio="36c1ccc90b5964f8">In the driver kit, <code>DmaBuffer.WriteBarrier()</code> and <code>DmaBuffer.ReadBarrier()</code> are the two barriers: real fences on ARM64, and on x64 no instruction, though they still keep the compiler from moving accesses across them. Every <code>RegisterWindow</code> write is preceded by a write barrier and every read followed by a read barrier, so the doorbell write after a filled descriptor needs none of its own, while a <code>DeviceRegion</code> carries none and the driver places them itself. See <a href="../drivers.html#dma-memory">DMA memory</a> and <a href="../drivers.html#register-windows">Register windows</a>.</p>
 
 </article>
 
@@ -102,9 +102,6 @@
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

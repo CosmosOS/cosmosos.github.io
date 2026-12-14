@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,11 +88,11 @@
 
 
 <p><a id="trimming-and-feature-switches"></a></p>
-<h1 id="trimming-et-commutateurs-de-fonctionnalité">Trimming et commutateurs de fonctionnalité</h1>
-<p>Un compilateur AOT (ahead-of-time) voit le programme entier avant qu'il ne s'exécute. En partant du point d'entrée, il suit chaque appel, chaque type construit et chaque méthode virtuelle susceptible d'être atteinte, compile ce qu'il atteint et laisse tout le reste hors de l'image. C'est le trimming. Il permet de garder petit un noyau construit à partir de grandes bibliothèques, et il implique aussi qu'un code doit être atteignable pour exister : une classe que rien ne référence n'est pas dans l'image, quel que soit l'assembly dont elle provient.</p>
-<p>Un commutateur de fonctionnalité décide de l'atteignabilité au moment du build. C'est un paramètre nommé, fixé à la compilation du programme et lu à travers une propriété que le compilateur connaît. Le compilateur remplace chaque lecture de cette propriété par la valeur du commutateur : une branche gardée par un commutateur désactivé teste donc une constante <code>false</code>, ne peut jamais s'exécuter et est supprimée, avec tout ce que seule cette branche atteignait. Désactiver un sous-système de cette façon retire son code de l'image au lieu de le sauter à l'exécution.</p>
-<p>Le piège est une référence hors de la garde. Le trimming supprime ce qui est inatteignable, pas ce qui est gardé : si un code qui reste dans l'image référence un type, ce type reste aussi, même avec son commutateur désactivé. Un commutateur est aussi un paramètre de build, si bien qu'un noyau compilé avec une fonctionnalité désactivée ne peut pas l'activer à l'exécution ; le code n'y est pas.</p>
-<p>Dans Cosmos, chaque propriété <code>CosmosEnable*</code> du <code>.csproj</code> d'un noyau devient une <code>RuntimeHostConfigurationOption</code> marquée <code>Trim=&quot;true&quot;</code>, qui parvient à ILC, le compilateur NativeAOT (<a href="../../dev/build/ilc-build.html">Cosmos.Build.Ilc</a>), sous la forme d'un argument <code>--feature:</code>. Les propriétés que remplace ILC se trouvent dans <code>CosmosFeatures</code> de Core, marquées <code>[FeatureSwitchDefinition]</code>, et <code>KernelFeatures</code> dans <code>Cosmos.Kernel.System</code> est la vue publique que lit un noyau. Certains commutateurs en désactivent d'autres : avec <code>CosmosEnableInterrupts</code> désactivé, <code>Sdk.targets</code> désactive aussi les commutateurs du minuteur, du clavier, de la souris, du réseau, du stockage, de l'ordonnanceur et de PCI, et avec <code>CosmosEnableScheduler</code> désactivé, le commutateur du thread du finaliseur (<code>CosmosEnableFinalizerThread</code>). Le manifeste des pilotes utilise les commutateurs comme gardes : un pilote déclaré <code>[Driver(Feature = DriverFeature.Network)]</code> est enregistré à l'intérieur de <code>if (KernelFeatures.Network)</code>, et comme rien d'autre ne construit un pilote fourni, un noyau compilé avec <code>CosmosEnableNetwork</code> désactivé n'embarque aucun pilote réseau. Voir <a href="../drivers.html#the-attribute-and-the-manifest">L'attribut et le manifeste</a> et <a href="../../dev/build/driver-manifest.html#feature-guards">Gardes de fonctionnalité</a>.</p>
+<h1 id="trimming-et-commutateurs-de-fonctionnalité" data-audio="a90ef9703d49ebff">Trimming et commutateurs de fonctionnalité</h1>
+<p data-audio="a27c0d41b70d5665">Un compilateur AOT (ahead-of-time) voit le programme entier avant qu'il ne s'exécute. En partant du point d'entrée, il suit chaque appel, chaque type construit et chaque méthode virtuelle susceptible d'être atteinte, compile ce qu'il atteint et laisse tout le reste hors de l'image. C'est le trimming. Il permet de garder petit un noyau construit à partir de grandes bibliothèques, et il implique aussi qu'un code doit être atteignable pour exister : une classe que rien ne référence n'est pas dans l'image, quel que soit l'assembly dont elle provient.</p>
+<p data-audio="9f7547d71de3cd74">Un commutateur de fonctionnalité décide de l'atteignabilité au moment du build. C'est un paramètre nommé, fixé à la compilation du programme et lu à travers une propriété que le compilateur connaît. Le compilateur remplace chaque lecture de cette propriété par la valeur du commutateur : une branche gardée par un commutateur désactivé teste donc une constante <code>false</code>, ne peut jamais s'exécuter et est supprimée, avec tout ce que seule cette branche atteignait. Désactiver un sous-système de cette façon retire son code de l'image au lieu de le sauter à l'exécution.</p>
+<p data-audio="b8f55049d966c7d9">Le piège est une référence hors de la garde. Le trimming supprime ce qui est inatteignable, pas ce qui est gardé : si un code qui reste dans l'image référence un type, ce type reste aussi, même avec son commutateur désactivé. Un commutateur est aussi un paramètre de build, si bien qu'un noyau compilé avec une fonctionnalité désactivée ne peut pas l'activer à l'exécution ; le code n'y est pas.</p>
+<p data-audio="91a4d4aa9906cbaf">Dans Cosmos, chaque propriété <code>CosmosEnable*</code> du <code>.csproj</code> d'un noyau devient une <code>RuntimeHostConfigurationOption</code> marquée <code>Trim=&quot;true&quot;</code>, qui parvient à ILC, le compilateur NativeAOT (<a href="../../dev/build/ilc-build.html">Cosmos.Build.Ilc</a>), sous la forme d'un argument <code>--feature:</code>. Les propriétés que remplace ILC se trouvent dans <code>CosmosFeatures</code> de Core, marquées <code>[FeatureSwitchDefinition]</code>, et <code>KernelFeatures</code> dans <code>Cosmos.Kernel.System</code> est la vue publique que lit un noyau. Certains commutateurs en désactivent d'autres : avec <code>CosmosEnableInterrupts</code> désactivé, <code>Sdk.targets</code> désactive aussi les commutateurs du minuteur, du clavier, de la souris, du réseau, du stockage, de l'ordonnanceur et de PCI, et avec <code>CosmosEnableScheduler</code> désactivé, le commutateur du thread du finaliseur (<code>CosmosEnableFinalizerThread</code>). Le manifeste des pilotes utilise les commutateurs comme gardes : un pilote déclaré <code>[Driver(Feature = DriverFeature.Network)]</code> est enregistré à l'intérieur de <code>if (KernelFeatures.Network)</code>, et comme rien d'autre ne construit un pilote fourni, un noyau compilé avec <code>CosmosEnableNetwork</code> désactivé n'embarque aucun pilote réseau. Voir <a href="../drivers.html#the-attribute-and-the-manifest">L'attribut et le manifeste</a> et <a href="../../dev/build/driver-manifest.html#feature-guards">Gardes de fonctionnalité</a>.</p>
 
 </article>
 
@@ -104,9 +104,6 @@
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>
