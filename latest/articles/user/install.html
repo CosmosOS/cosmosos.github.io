@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/articles/user/install.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/user/install.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -89,10 +89,35 @@
 
 <h2 id="prerequisites">Prerequisites</h2>
 <ul>
-<li><a href="https://dotnet.microsoft.com/download">.NET SDK 10.0</a> or later</li>
+<li>The <a href="https://dotnet.microsoft.com/download">.NET SDK</a> 10 or 11 (see <a href="#net-versions">.NET versions</a>)</li>
 <li>An IDE with its Cosmos extension: <a href="https://code.visualstudio.com/">Visual Studio Code</a>, <a href="https://visualstudio.microsoft.com/">Visual Studio</a> or <a href="https://www.jetbrains.com/rider/">JetBrains Rider</a> (see <a href="#ide-extensions">IDE Extensions</a>)</li>
 <li><a href="https://brew.sh/">Homebrew</a> on macOS</li>
 </ul>
+<h2 id="net-versions">.NET versions</h2>
+<p>A kernel targets .NET 10 or .NET 11: its project sets <code>&lt;TargetFramework&gt;</code> to <code>net10.0</code> or <code>net11.0</code>, and the Cosmos packages are the same for both. Each package holds Cosmos built for both versions, and the build takes the one that matches the kernel. The .NET 10 SDK builds a <code>net10.0</code> kernel. The .NET 11 SDK builds both, and a <code>net11.0</code> kernel needs it.</p>
+<table>
+<thead>
+<tr>
+<th>To</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create a .NET 11 kernel</td>
+<td><code>cosmos new MyKernel</code> (or <code>dotnet new cosmos-kernel-csharp</code>), which targets <code>net11.0</code></td>
+</tr>
+<tr>
+<td>Create a .NET 10 kernel</td>
+<td><code>cosmos new MyKernel -f net10.0</code> (or <code>dotnet new cosmos-kernel-csharp -f net10.0</code>)</td>
+</tr>
+<tr>
+<td>Switch an existing kernel</td>
+<td>Change its <code>&lt;TargetFramework&gt;</code>, or pick the .NET version in the kernel properties of the IDE extension</td>
+</tr>
+</tbody>
+</table>
+<p>A kernel created before Cosmos supported .NET 11 targets <code>net10.0</code> and builds as it did. Any other target framework stops the build with an error that names the two.</p>
 <h2 id="windows">Windows</h2>
 <p>Download and run the latest installer from the <a href="https://github.com/CosmosOS/Cosmos/releases">Releases</a> page:</p>
 <pre><code>CosmosSetup-&lt;version&gt;-windows.exe
@@ -237,7 +262,7 @@ cosmos run -a arm64
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/articles/user/install.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/user/install.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>Struct BufferBuilder&lt;T&gt; | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Struct BufferBuilder&lt;T&gt; | Cosmos Gen 3 ">
+      
+      <meta name="description" content="Provides a builder for managing and constructing sequences of  objects.">
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.png" alt="Cosmos Gen 3">
+            Cosmos Gen 3
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1">
+
+
+
+  <h1 id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1" class="text-break">
+Struct BufferBuilder&lt;T&gt;  
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>命名空间</dt><dd><span class="xref">Cosmos</span>.<a class="xref" href="Cosmos.Kernel.html">Kernel</a>.<a class="xref" href="Cosmos.Kernel.HAL.html">HAL</a>.<a class="xref" href="Cosmos.Kernel.HAL.Structures.html">Structures</a></dd></dl>
+  <dl><dt>程序集</dt><dd>Cosmos.Kernel.HAL.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Provides a builder for managing and constructing sequences of <a class="xref" href="Cosmos.Kernel.HAL.Structures.BufferChunk-1.html">BufferChunk&lt;T&gt;</a> objects.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public struct BufferBuilder&lt;T&gt; : IDisposable</code></pre>
+  </div>
+
+
+
+  <h4 class="section">类型参数</h4>
+  <dl class="parameters">
+    <dt><code>T</code></dt>
+    <dd><p>The type of elements stored within the buffer chunks managed by the builder.</p>
+</dd>
+  </dl>
+
+
+  <dl class="typelist implements">
+    <dt>实现</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.idisposable">IDisposable</a></div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>继承的成员</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.equals">ValueType.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.gethashcode">ValueType.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.tostring">ValueType.ToString()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="constructors">构造函数
+</h2>
+
+
+  <a id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1__ctor_" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.#ctor*"></a>
+
+  <h3 id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1__ctor" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.#ctor">
+  BufferBuilder()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Provides a builder to manage and construct sequences of buffer chunks represented by <a class="xref" href="Cosmos.Kernel.HAL.Structures.BufferChunk-1.html">BufferChunk&lt;T&gt;</a>.
+This structure facilitates efficient memory management and construction of buffer-based data.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public BufferBuilder()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">方法
+</h2>
+
+
+  <a id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1_Build_" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.Build*"></a>
+
+  <h3 id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1_Build" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.Build">
+  Build()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Combines all buffer chunks managed by the <a class="xref" href="Cosmos.Kernel.HAL.Structures.BufferBuilder-1.html">BufferBuilder&lt;T&gt;</a> into a single
+contiguous block of memory and returns it as a <a class="xref" href="Cosmos.Kernel.HAL.Structures.RentedMemory-1.html">RentedMemory&lt;T&gt;</a> instance.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public readonly RentedMemory&lt;T&gt; Build()</code></pre>
+  </div>
+
+
+  <h4 class="section">返回</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Cosmos.Kernel.HAL.Structures.RentedMemory-1.html">RentedMemory</a>&lt;T&gt;</dt>
+    <dd><p>A <a class="xref" href="Cosmos.Kernel.HAL.Structures.RentedMemory-1.html">RentedMemory&lt;T&gt;</a> containing the combined data from all buffer chunks.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1_Dispose_" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.Dispose*"></a>
+
+  <h3 id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1_Dispose" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.Dispose">
+  Dispose()
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Frees all buffer chunks and disposes the <a class="xref" href="Cosmos.Kernel.HAL.Structures.BufferBuilder-1.html">BufferBuilder&lt;T&gt;</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public readonly void Dispose()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1_NewChunk_" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.NewChunk*"></a>
+
+  <h3 id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1_NewChunk_System_Int32_" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.NewChunk(System.Int32)">
+  NewChunk(int)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Get a new chunk as the end</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public BufferChunk&lt;T&gt; NewChunk(int size)</code></pre>
+  </div>
+
+  <h4 class="section">参数</h4>
+  <dl class="parameters">
+    <dt><code>size</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+  <h4 class="section">返回</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Cosmos.Kernel.HAL.Structures.BufferChunk-1.html">BufferChunk</a>&lt;T&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1_NewChunk_" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.NewChunk*"></a>
+
+  <h3 id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1_NewChunk_System_Int32_System_Int32_" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.NewChunk(System.Int32,System.Int32)">
+  NewChunk(int, int)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates and inserts a new buffer chunk into the <a class="xref" href="Cosmos.Kernel.HAL.Structures.BufferBuilder-1.html">BufferBuilder&lt;T&gt;</a> at the specified index.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public BufferChunk&lt;T&gt; NewChunk(int index, int size)</code></pre>
+  </div>
+
+  <h4 class="section">参数</h4>
+  <dl class="parameters">
+    <dt><code>index</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>The zero-based index at which the new chunk should be inserted.</p>
+</dd>
+    <dt><code>size</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>The size of the new buffer chunk.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">返回</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Cosmos.Kernel.HAL.Structures.BufferChunk-1.html">BufferChunk</a>&lt;T&gt;</dt>
+    <dd><p>A new <a class="xref" href="Cosmos.Kernel.HAL.Structures.BufferChunk-1.html">BufferChunk&lt;T&gt;</a> instance with the specified size.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1_RemoveIndex_" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.RemoveIndex*"></a>
+
+  <h3 id="Cosmos_Kernel_HAL_Structures_BufferBuilder_1_RemoveIndex_System_Int32_" data-uid="Cosmos.Kernel.HAL.Structures.BufferBuilder`1.RemoveIndex(System.Int32)">
+  RemoveIndex(int)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Removes the buffer chunk at the specified index from the underlying collection.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void RemoveIndex(int index)</code></pre>
+  </div>
+
+  <h4 class="section">参数</h4>
+  <dl class="parameters">
+    <dt><code>index</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>The zero-based index of the buffer chunk to remove.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">异常</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p>Thrown if <code class="paramref">index</code> is less than 0 or greater than or equal to the number of chunks.</p>
+</dd>
+  </dl>
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

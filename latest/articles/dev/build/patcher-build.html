@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/articles/dev/build/patcher-build.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/dev/build/patcher-build.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -167,8 +167,9 @@
 <h2 id="flow-chart">Flow chart</h2>
 <pre><code class="lang-mermaid">flowchart TD
     A[SetupPatcher] --&gt; B[FindPluggedAssembliesTask]
-    B --&gt; C{AssembliesToPatch}
-    C --&gt;|for each| D[PatcherTask]
+    B --&gt; Q[ComputePatchKeysTask]
+    Q --&gt; C{AssembliesToPatch}
+    C --&gt;|for each changed key| D[cosmos.patcher]
     D --&gt; E[Program patch]
     E --&gt; F[PatchCommand.Execute]
     F --&gt; G[PlugScanner.LoadPlugs]
@@ -236,7 +237,7 @@
 </tr>
 <tr>
 <td><code>RunPatcher</code></td>
-<td>Executes <code>Cosmos.Patcher</code> for each entry in <code>AssembliesToPatch</code>.</td>
+<td>Executes <code>Cosmos.Patcher</code> for each entry of <code>AssembliesToPatch</code> whose key changed, one run at a time, and fails the build on the first run that fails.</td>
 <td><code>SetupPatcher</code></td>
 </tr>
 <tr>
@@ -247,6 +248,11 @@
 <tr>
 <td><code>FindPluggedAssembliesTask</code></td>
 <td>Filters candidate assemblies to only those containing target types.</td>
+<td><code>SetupPatcher</code></td>
+</tr>
+<tr>
+<td><code>ComputePatchKeysTask</code></td>
+<td>Keys each assembly to patch on the inputs of its patched output, and marks the ones the key file records with the same key.</td>
 <td><code>SetupPatcher</code></td>
 </tr>
 <tr>
@@ -263,7 +269,9 @@
 </li>
 <li><p><strong>FindPluggedAssembliesTask</strong> uses <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/PlugScanner.cs"><code>PlugScanner.FindPluggedAssemblies</code></a> to cross-reference plug targets against the candidate assemblies and produces <code>AssembliesToPatch</code>.</p>
 </li>
-<li><p><strong>RunPatcher</strong> iterates over <code>AssembliesToPatch</code> and, for each assembly, the <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.Patcher/Tasks/PatcherTask.cs"><code>PatcherTask</code></a> launches the <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher"><code>Cosmos.Patcher</code></a> CLI (<a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/Program.cs"><code>Program</code></a> → <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/PatchCommand.cs"><code>PatchCommand.Execute</code></a>). Inside <code>Execute</code>:</p>
+<li><p><strong>ComputePatchKeysTask</strong> gives each assembly of <code>AssembliesToPatch</code> a SHA-256 key over what its patched output is made from: the assembly and its PDB, the plug assemblies whose plugs target one of its types (listed by <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/PlugScanner.cs"><code>PlugScanner.FindPluggedAssembliesWithPlugs</code></a>), the target platform, the coverage switch and the <code>Cosmos.Patcher.dll</code> that ships with the build tasks. An assembly keeps its patched output when that output exists and <code>.patcher-hash</code> holds the same key for it; once every assembly does, the log says <code>Patcher cache hit</code>. An edit of the kernel therefore patches the kernel again and keeps <code>System.Private.CoreLib</code> and the other patched references, unless the kernel plugs one of their types. The key is made of inputs because two runs of the patcher on the same inputs do not write the same bytes. With <code>CosmosCoverage</code> set to <code>true</code>, no output is kept, since the coverage instrumentation rewrites the patched outputs in place.</p>
+</li>
+<li><p><strong>RunPatcher</strong> runs the <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher"><code>Cosmos.Patcher</code></a> CLI, the <code>cosmos.patcher</code> global tool (<a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/Program.cs"><code>Program</code></a> → <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/PatchCommand.cs"><code>PatchCommand.Execute</code></a>), once for each assembly whose key changed. It checks the exit code of each run before starting the next one, so a run that fails fails the build. The keys of the assemblies it patches leave <code>.patcher-hash</code> before the first run and come back after the last one, so the output a failed run left behind is patched again by the next build. Inside <code>Execute</code>:</p>
 <ul>
 <li>The target assembly and the plug assemblies are read through <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/Resolution/PatcherAssemblyLoader.cs"><code>PatcherAssemblyLoader</code></a> with a <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/Resolution/PatcherAssemblyResolver.cs"><code>PatcherAssemblyResolver</code></a> that searches the directories of the target, the plugs and the output, plus the ones <code>RunPatcher</code> passes with <code>--search</code> (<code>cosmos/ref</code> and the directory of every candidate assembly). Writing a patched assembly back resolves the types its constants are typed with: a <code>const</code> field or a default parameter typed as an enum from another Cosmos assembly needs that assembly found, and Mono.Cecil's default resolver looks only in the current directory and the host runtime.</li>
 <li><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/PlugScanner.cs"><code>PlugScanner.LoadPlugs</code></a> discovers plug types in those assemblies.</li>
@@ -290,6 +298,7 @@
 <ul>
 <li>Patched app assembly: <code>$(IntermediateOutputPath)/cosmos/$(AssemblyName)_patched.dll</code>, the main project output after plug application.</li>
 <li>Reference assemblies for ILC: <code>$(IntermediateOutputPath)/cosmos/ref/*.dll</code>, patched where plugs apply; otherwise copied unmodified for resolution.</li>
+<li>Cache keys: <code>$(IntermediateOutputPath)/cosmos/.patcher-hash</code>, one line per patched output, with the key of the inputs it was patched from.</li>
 <li>Intermediate directories are created on demand under <code>$(IntermediateOutputPath)/cosmos/</code>.</li>
 </ul>
 <p>Notes:</p>
@@ -306,7 +315,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/articles/dev/build/patcher-build.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/dev/build/patcher-build.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

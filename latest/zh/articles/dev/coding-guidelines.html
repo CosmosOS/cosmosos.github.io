@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/zh/articles/dev/coding-guidelines.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/zh/articles/dev/coding-guidelines.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -963,7 +963,8 @@ internal IcmpPacket()
 <hr>
 <p><a id="13-modern-c--net-10-idioms"></a></p>
 <h2 id="13-现代-c--net-10-惯用法">13. 现代 C# / .NET 10 惯用法</h2>
-<p>项目以 <code>&lt;LangVersion&gt;latest&lt;/LangVersion&gt;</code> 和 .NET 10 为目标。请全面使用现代语言特性。</p>
+<p>项目以 <code>&lt;LangVersion&gt;latest&lt;/LangVersion&gt;</code> 为目标。请全面使用现代语言特性。</p>
+<p>编译进内核的库同时为 .NET 10 和 .NET 11 构建（见 <code>Directory.Build.props</code> 中的 <code>CosmosKernelTargetFrameworks</code>），工具则为 .NET 10 构建。只属于一个版本的代码，例如 .NET 11 新增的 API，或 .NET 11 改变了的 NativeAOT 运行时契约的一部分，放在 <code>#if NET11_0_OR_GREATER</code> 之下。<code>make setup</code> 会编译这两份构建。</p>
 <p><a id="modern-patterns"></a></p>
 <h3 id="现代模式">现代模式</h3>
 <pre><code class="lang-csharp">// File-scoped namespaces
@@ -1256,7 +1257,7 @@ public static class PageAllocator { ... }
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/zh/articles/dev/coding-guidelines.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/zh/articles/dev/coding-guidelines.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

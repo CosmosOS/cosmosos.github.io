@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/zh/articles/dev/install-dev.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/zh/articles/dev/install-dev.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -98,10 +98,13 @@
 <p><a id="what-it-does"></a></p>
 <h3 id="脚本做了什么">脚本做了什么</h3>
 <ol>
-<li><strong>清除 NuGet 缓存</strong>中所有已有的 <code>cosmos.*</code> 包，以确保还原过程是干净的。</li>
-<li><strong>删除所有构建产物</strong>（<code>artifacts/</code>）以及 <code>src/</code> 下的中间 <code>obj</code> 文件夹。</li>
-<li><strong>注册一个本地 NuGet 源</strong>，位于 <code>artifacts/package/release</code>，使还原时优先使用本地构建的包。</li>
-<li><strong>按依赖顺序构建并打包每个 Cosmos 包</strong>：
+<li><p><strong>清除 NuGet 缓存</strong>中所有已有的 <code>cosmos.*</code> 包，以确保还原过程是干净的。</p>
+</li>
+<li><p><strong>删除所有构建产物</strong>（<code>artifacts/</code>）以及 <code>src/</code> 下的中间 <code>obj</code> 文件夹。</p>
+</li>
+<li><p><strong>注册一个本地 NuGet 源</strong>，位于 <code>artifacts/package/release</code>，使还原时优先使用本地构建的包。</p>
+</li>
+<li><p><strong>按依赖顺序构建并打包每个 Cosmos 包</strong>：</p>
 <ul>
 <li>基础库（<code>Cosmos.Build.API</code>、<code>Cosmos.Build.Common</code>）</li>
 <li>构建工具（<code>Cosmos.Build.Asm</code>、<code>Cosmos.Build.CC</code>、<code>Cosmos.Build.Ilc</code>、<code>Cosmos.Build.Patcher</code>、<code>Cosmos.Patcher</code>、<code>Cosmos.Tools</code>）</li>
@@ -111,9 +114,12 @@
 <li>同时为 <code>linux-x64</code> 和 <code>linux-arm64</code> 构建的多架构内核包（<code>Cosmos.Kernel.Core</code>、<code>Cosmos.Kernel.HAL</code>、<code>Cosmos.Kernel.System</code>、<code>Cosmos.Kernel.Plugs</code>、<code>Cosmos.Kernel</code>）</li>
 <li>SDK 和模板（<code>Cosmos.Sdk</code>、<code>Cosmos.Build.Templates</code>）</li>
 </ul>
+<p>编译进内核的库会分别为 <code>net10.0</code> 和 <code>net11.0</code> 各构建一次，它们的包同时包含这两份。</p>
 </li>
-<li><strong>还原</strong>主解决方案（<code>cosmos.slnx</code>）。</li>
-<li><strong>安装全局 .NET 工具</strong>：<code>ilc</code>、<code>Cosmos.Patcher</code> 和 <code>Cosmos.Tools</code>。</li>
+<li><p><strong>还原</strong>主解决方案（<code>cosmos.slnx</code>）。</p>
+</li>
+<li><p><strong>安装全局 .NET 工具</strong>：<code>ilc</code>、<code>Cosmos.Patcher</code> 和 <code>Cosmos.Tools</code>。</p>
+</li>
 </ol>
 <h2 id="windows-postcreatecommandps1">Windows (<code>postCreateCommand.ps1</code>)</h2>
 <p>在仓库根目录下运行该 PowerShell 脚本：</p>
@@ -143,7 +149,7 @@ cosmos --version
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/zh/articles/dev/install-dev.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/zh/articles/dev/install-dev.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

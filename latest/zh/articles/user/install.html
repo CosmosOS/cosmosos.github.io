@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/zh/articles/user/install.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/zh/articles/user/install.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -92,10 +92,36 @@
 <p><a id="prerequisites"></a></p>
 <h2 id="前提条件">前提条件</h2>
 <ul>
-<li><a href="https://dotnet.microsoft.com/download">.NET SDK 10.0</a> 或更高版本</li>
+<li><a href="https://dotnet.microsoft.com/download">.NET SDK</a> 10 或 11（见 <a href="#net-versions">.NET 版本</a>）</li>
 <li>一个装有 Cosmos 扩展的 IDE：<a href="https://code.visualstudio.com/">Visual Studio Code</a>、<a href="https://visualstudio.microsoft.com/">Visual Studio</a> 或 <a href="https://www.jetbrains.com/rider/">JetBrains Rider</a>（见 <a href="#ide-extensions">IDE 扩展</a>）</li>
 <li>在 macOS 上还需要 <a href="https://brew.sh/">Homebrew</a></li>
 </ul>
+<p><a id="net-versions"></a></p>
+<h2 id="net-版本">.NET 版本</h2>
+<p>内核以 .NET 10 或 .NET 11 为目标：项目把 <code>&lt;TargetFramework&gt;</code> 设为 <code>net10.0</code> 或 <code>net11.0</code>，两者使用相同的 Cosmos 包。每个包都含有分别为这两个版本编译的 Cosmos，构建时会选用与内核版本一致的那一份。.NET 10 SDK 可以编译 <code>net10.0</code> 内核。.NET 11 SDK 两者都能编译，<code>net11.0</code> 内核需要它。</p>
+<table>
+<thead>
+<tr>
+<th>目的</th>
+<th>做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建 .NET 11 内核</td>
+<td><code>cosmos new MyKernel</code>（或 <code>dotnet new cosmos-kernel-csharp</code>），其目标为 <code>net11.0</code></td>
+</tr>
+<tr>
+<td>创建 .NET 10 内核</td>
+<td><code>cosmos new MyKernel -f net10.0</code>（或 <code>dotnet new cosmos-kernel-csharp -f net10.0</code>）</td>
+</tr>
+<tr>
+<td>切换现有内核</td>
+<td>修改其 <code>&lt;TargetFramework&gt;</code>，或在 IDE 扩展的内核属性中选择 .NET 版本</td>
+</tr>
+</tbody>
+</table>
+<p>在 Cosmos 支持 .NET 11 之前创建的内核以 <code>net10.0</code> 为目标，编译方式不变。其他任何目标框架都会使编译停止，并给出一条列出这两个版本的错误。</p>
 <h2 id="windows">Windows</h2>
 <p>从 <a href="https://github.com/CosmosOS/Cosmos/releases">Releases</a> 页面下载并运行最新的安装程序：</p>
 <pre><code>CosmosSetup-&lt;version&gt;-windows.exe
@@ -244,7 +270,7 @@ cosmos run -a arm64
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/zh/articles/user/install.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/zh/articles/user/install.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

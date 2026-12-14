@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/articles/user/filesystem.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/user/filesystem.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -524,6 +524,30 @@ using (StreamReader reader = new(&quot;/mnt/notes.txt&quot;))
 </code></pre>
 <!-- screenshot: console printing the two lines read back through StreamReader -->
 <p><img src="images/filesystem-streams.png" alt="Streams"></p>
+<h2 id="compressed-files">Compressed files</h2>
+<p>Data often travels compressed: a <code>.gz</code> file downloaded from a server, a web page sent as Brotli, or the zlib stream inside a PNG image. The standard <code>System.IO.Compression</code> streams read it in your kernel with no Cosmos-specific call. <code>GZipStream</code> reads gzip, <code>ZLibStream</code> reads zlib and <code>DeflateStream</code> reads raw DEFLATE, the compressed data that gzip and zlib wrap in a header and a checksum. <code>BrotliStream</code> reads Brotli, a format of its own rather than another wrapper around DEFLATE.</p>
+<p>You wrap the stream that holds the compressed bytes, here a file, and read the decompressed bytes from the wrapper:</p>
+<pre><code class="lang-csharp">using System.IO.Compression;   // GZipStream, CompressionMode
+
+using FileStream file = File.OpenRead(&quot;/mnt/members.gz&quot;);
+using GZipStream gzip = new(file, CompressionMode.Decompress);
+using StreamReader reader = new(gzip);
+string text = reader.ReadToEnd();
+</code></pre>
+<p>A <code>.gz</code> file can hold several compressed parts back to back, which gzip calls members: <code>cat a.gz b.gz &gt; both.gz</code> makes one. <code>GZipStream</code> reads the members one after the other, as a single stream.</p>
+<p>Reading data that is not valid gzip, zlib or DEFLATE, or whose checksum does not match, throws <code>InvalidDataException</code>. A file that was cut short, as an interrupted download leaves it, throws nothing: the read ends where the data ends, and no checksum is checked.</p>
+<p>Brotli is the format of <code>.br</code> files, of web pages that a server sends with <code>Content-Encoding: br</code>, and of the compressed font tables inside a WOFF2 web font. <code>BrotliStream</code> reads it the same way <code>GZipStream</code> reads gzip:</p>
+<pre><code class="lang-csharp">using System.IO.Compression;   // BrotliStream, CompressionMode
+
+using FileStream file = File.OpenRead(&quot;/mnt/prose.br&quot;);
+using BrotliStream brotli = new(file, CompressionMode.Decompress);
+using StreamReader reader = new(brotli);
+string text = reader.ReadToEnd();
+</code></pre>
+<p>When the compressed bytes are already in memory, <code>BrotliDecoder.TryDecompress</code> decodes them in one call into a buffer you provide. It returns <code>false</code> when the data is invalid or cut short, or when the buffer is too small for the whole output.</p>
+<p>Reading data that is not valid Brotli throws <code>InvalidOperationException</code>, not the <code>InvalidDataException</code> of the gzip streams: it is what <code>BrotliStream</code> throws on every platform, so a <code>catch (InvalidDataException)</code> written for gzip lets it through. A Brotli file that was cut short reads up to where the data ends, with no exception, like a gzip file.</p>
+<p>Only decompression is available, since Cosmos replaces the native zlib and Brotli libraries these streams call with managed decoders and carries no encoder. Opening a gzip, zlib or DEFLATE stream to compress, with <code>CompressionMode.Compress</code>, a <code>CompressionLevel</code> or <code>ZLibCompressionOptions</code>, throws an <code>IOException</code>. Its message says that the compression routine could not be loaded, and its inner exception, a <code>PlatformNotSupportedException</code>, says that Cosmos does not compress.</p>
+<p>Brotli refuses with the <code>PlatformNotSupportedException</code> alone, because .NET wraps a failed zlib setup in an <code>IOException</code> and calls the Brotli encoder with no such wrapper. Opening a <code>BrotliStream</code> to compress, with <code>CompressionMode.Compress</code>, a <code>CompressionLevel</code> or <code>BrotliCompressionOptions</code>, throws it as soon as the stream is created, and so do <code>new BrotliEncoder(quality, window)</code> and <code>BrotliEncoder.TryCompress</code>.</p>
 <h2 id="current-directory-and-relative-paths">Current directory and relative paths</h2>
 <p>The kernel keeps a current directory, which starts at <code>/</code>, so relative paths and <code>Path.GetFullPath</code> behave as on any Unix system:</p>
 <pre><code class="lang-csharp">Directory.CreateDirectory(&quot;/mnt/work&quot;);
@@ -651,13 +675,21 @@ IBlockDevice                           (the kit's AHCI, NVMe, virtio-blk and USB
 <td>Work with files</td>
 <td><code>File</code>, <code>Directory</code>, <code>FileStream</code>, <code>StreamReader</code>, <code>StreamWriter</code></td>
 </tr>
+<tr>
+<td>Read a compressed file</td>
+<td><code>GZipStream</code>, <code>ZLibStream</code>, <code>DeflateStream</code>, <code>BrotliStream</code> with <code>CompressionMode.Decompress</code></td>
+</tr>
+<tr>
+<td>Decode Brotli bytes already in memory</td>
+<td><code>BrotliDecoder.TryDecompress(source, destination, out bytesWritten)</code></td>
+</tr>
 </tbody>
 </table>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/articles/user/filesystem.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/user/filesystem.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/articles/dev/testing.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/dev/testing.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -119,6 +119,7 @@ dotnet test tests/Cosmos.Kernel.Tests.System      # the kernel library tests
 <li><code>LoadPlugs_ShouldIgnoreClassesWithoutPlugAttribute</code></li>
 <li><code>LoadPlugs_ShouldHandleOptionalPlugs</code></li>
 <li><code>FindPluggedAssemblies_ShouldReturnMatchingAssemblies</code></li>
+<li><code>FindPluggedAssembliesWithPlugs_ListsThePlugAssembliesOfEachTarget</code></li>
 </ul>
 </li>
 <li><strong>Cosmos.Tests.SourceGenerators</strong>: Runs <code>CosmosEntryPointGenerator</code> and <code>DriverManifestGenerator</code> on in-memory compilations and checks the generated entry point, the driver manifest and the <code>COSMOSGEN</code> diagnostics exactly; <code>FeatureParityTests</code> keeps <code>DriverFeature</code>, <code>KernelFeatures</code> and the test stubs in step, <code>ReferencedDriverTests</code> covers drivers from referenced assemblies, public and under an <code>InternalsVisibleTo</code> grant, <code>VisualBasicTests</code> checks the Visual Basic files a Visual Basic kernel gets, and <code>CachingTests</code> checks that adding a driver leaves the entry point cached.</li>
@@ -133,7 +134,7 @@ dotnet test tests/Cosmos.Kernel.Tests.System      # the kernel library tests
 <li><code>AddMethod_BehaviorBeforeAndAfterPlug</code></li>
 </ul>
 </li>
-<li><strong>Cosmos.Kernel.Tests.System</strong>: Exercises <code>Cosmos.Kernel.System</code> logic that needs no hardware, in the host process (<code>TcpConnection</code> receive buffer, <code>Address</code> identity and formatting, the WAV reading of <code>WaveHeader</code>, <code>MemoryAudioStream</code> and <code>WaveAudioStream</code>, the last one over an in-memory <code>IVfsFileHandle</code>, and the square wave <code>ToneAudioStream</code> generates for <code>Console.Beep</code>). One nested fixture per member under test, holding an <code>InternalsVisibleTo</code> grant from the library.
+<li><strong>Cosmos.Kernel.Tests.System</strong>: Exercises <code>Cosmos.Kernel.System</code> logic that needs no hardware, in the host process (<code>TcpConnection</code> receive buffer, <code>Address</code> identity and formatting, the WAV reading of <code>WaveHeader</code>, <code>MemoryAudioStream</code> and <code>WaveAudioStream</code>, the last one over an in-memory <code>IVfsFileHandle</code>, the square wave <code>ToneAudioStream</code> generates for <code>Console.Beep</code>, the DEFLATE, zlib and gzip decoding of <code>ZLibInflater</code> and its <code>Crc32</code>, checked against the host's own zlib, and the Brotli decoding of <code>BrotliDecompressor</code>, on streams the host's own Brotli library wrote, decoded back to their payload whole and compared with that library's decoder once cut short or damaged, with the static dictionary checked against the size and CRC-32 that RFC 7932 states). One nested fixture per member under test, holding an <code>InternalsVisibleTo</code> grant from the library.
 <ul>
 <li><code>AppendToData.WhenBothData_AndOtherAreEmpty_DataIsEmpty</code></li>
 <li><code>AppendToData.WhenDataIsNotEmpty_AndOtherIsEmpty_DataDoesNotChange</code></li>
@@ -440,6 +441,7 @@ dotnet run --project tests/Cosmos.TestRunner.Engine/Cosmos.TestRunner.Engine.csp
 <li><em>(Optional)</em> XML output path (JUnit format)</li>
 <li><em>(Optional)</em> Mode: <code>ci</code> or <code>dev</code></li>
 </ol>
+<p><strong>Options:</strong> <code>--coverage</code> instruments the kernel for code coverage. <code>--framework=net10.0</code> builds it for .NET 10: the test kernels target <code>net11.0</code>, which <code>tests/Kernels/Directory.Build.props</code> sets, and the option passes the other target framework as <code>CosmosTestFramework</code>, since restore ignores a <code>TargetFramework</code> given on the command line. <code>make test KERNEL=Runtime FRAMEWORK=net10.0</code> does the same.</p>
 <p><strong>Recommended timeouts:</strong></p>
 <table>
 <thead>
@@ -856,12 +858,12 @@ Only the first failure per test is recorded; subsequent assertions in the same <
 </ol>
 <hr>
 <h2 id="ci-integration">CI Integration</h2>
-<p>The CI workflow (<code>.github/workflows/kernel-tests.yml</code>) runs kernel integration tests on both x64 and ARM64.</p>
+<p>The CI workflow (<code>.github/workflows/kernel-tests.yml</code>) runs kernel integration tests for .NET 11 and .NET 10, on x64 and ARM64: each suite builds its kernel four times, for <code>net11.0</code> and <code>net10.0</code> on each architecture.</p>
 <p><strong>Jobs:</strong></p>
 <ul>
-<li><code>helloworld-tests</code>: Matrix build for x64/arm64</li>
+<li><code>helloworld-tests</code>: Matrix build for net11.0/net10.0 and x64/arm64</li>
 <li><code>helloworld-results</code>: Renders the combined PR comment into a <code>pr-comment-helloworld</code> artifact</li>
-<li><code>memory-tests</code>: Matrix build for x64/arm64</li>
+<li><code>memory-tests</code>: Matrix build for net11.0/net10.0 and x64/arm64</li>
 <li><code>memory-results</code>: Renders the combined PR comment into a <code>pr-comment-memory</code> artifact</li>
 <li>one such pair per suite, through <code>fat-tests</code>/<code>fat-results</code>, <code>file-tests</code>/<code>file-results</code> and <code>iso9660-tests</code>/<code>iso9660-results</code></li>
 <li><code>test-summary</code>: Final status summary</li>
@@ -872,13 +874,14 @@ Only the first failure per test is recorded; subsequent assertions in the same <
 <li>Pull requests (any branch)</li>
 <li>Manual dispatch with architecture selection</li>
 </ul>
-<p><strong>PR Comments:</strong> Each test suite gets one comment with separate rows for x64 and arm64, showing test counts, duration, and links to artifacts. The <code>*-results</code> jobs only render the comment: a <code>pull_request</code> run for a pull request from a fork holds a read-only token and cannot post. <code>.github/workflows/kernel-test-comment.yml</code> runs on <code>workflow_run</code> once Kernel Tests or Kernel Coverage completes, in the base repository and with write access whatever the origin of the pull request, downloads the <code>pr-comment-*</code> artifacts and posts or updates the comments. It trusts the PR number in an artifact only when that pull request's head is the run's head commit, and GitHub runs it from the default branch, so a change to it takes effect after merge.</p>
+<p><strong>PR Comments:</strong> Each test suite gets one comment with a column per target framework and architecture, showing test counts and links to artifacts. The <code>*-results</code> jobs only render the comment: a <code>pull_request</code> run for a pull request from a fork holds a read-only token and cannot post. <code>.github/workflows/kernel-test-comment.yml</code> runs on <code>workflow_run</code> once Kernel Tests or Kernel Coverage completes, in the base repository and with write access whatever the origin of the pull request, downloads the <code>pr-comment-*</code> artifacts and posts or updates the comments. It trusts the PR number in an artifact only when that pull request's head is the run's head commit, and GitHub runs it from the default branch, so a change to it takes effect after merge.</p>
 <p><strong>Artifacts (30-day retention):</strong></p>
 <ul>
-<li><code>test-results-{suite}-{arch}.xml</code>: JUnit XML results</li>
-<li><code>uart-log-{suite}-{arch}</code>: Full UART output</li>
-<li><code>{Suite}-Test-ISO-{arch}</code>: Bootable kernel ISO + ELF</li>
+<li><code>test-results-{suite}-{framework}-{arch}.xml</code>: JUnit XML results</li>
+<li><code>uart-log-{suite}-{framework}-{arch}</code>: Full UART output</li>
+<li><code>{Suite}-Test-ISO-{framework}-{arch}</code>: Bootable kernel ISO + ELF</li>
 </ul>
+<p><code>kernel-test-run.yml</code> takes the target frameworks as a JSON list (<code>frameworks</code>, both by default). Kernel Coverage passes <code>[&quot;net11.0&quot;]</code>: its report merges the methods each suite hit, and Core does not have the same methods in its two builds.</p>
 <h3 id="example-ci-step">Example CI Step</h3>
 <pre><code class="lang-yaml">- name: Run Cosmos Tests
   run: |
@@ -950,7 +953,7 @@ Only the first failure per test is recorded; subsequent assertions in the same <
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/articles/dev/testing.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/dev/testing.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

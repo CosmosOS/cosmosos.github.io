@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/articles/dev/public-api.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/dev/public-api.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -342,7 +342,7 @@ A member that cannot answer anything but one value is not a member. <code>Addres
 <p>The effect is that any change to the public surface, deliberate or accidental, must land in the same commit as a diff of <code>PublicAPI.Unshipped.txt</code>, where the review can see it.</p>
 <p>Three categories stay out of the files, the first two through <code>.editorconfig</code> overrides that set <code>RS0016</code>/<code>RS0017</code> to <code>none</code> under their paths:</p>
 <ul>
-<li>The vendored directories under <code>Cosmos.Kernel.System/ThirdParty/</code> (<code>SharpZipLib</code>, the BigGustave PNG decoder, the LunarFonts TrueType rasterizer). The exemption is what let that cleanup happen without churning the declared surface; all three trees are <code>internal</code> throughout now, so it currently exempts nothing and stays as the standing rule for the next vendored tree.</li>
+<li>The vendored directories under <code>Cosmos.Kernel.System/ThirdParty/</code> (<code>SharpZipLib</code>, the BigGustave PNG decoder, the LunarFonts TrueType rasterizer, the Brotli tables). The exemption is what let that cleanup happen without churning the declared surface; all four trees are <code>internal</code> throughout now, so it currently exempts nothing and stays as the standing rule for the next vendored tree.</li>
 <li>The generated <code>KernelVersion.g.cs</code> that carries <code>Kernel.VersionString</code>: the declared-API format records constant values, and this one changes with every version stamp.</li>
 <li><code>internal</code> symbols, including everything exposed to the test kernels through <code>InternalsVisibleTo</code>.</li>
 </ul>
@@ -410,7 +410,7 @@ A member that cannot answer anything but one value is not a member. <code>Addres
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/articles/dev/public-api.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/dev/public-api.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

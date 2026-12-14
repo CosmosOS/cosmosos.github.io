@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/fr/articles/dev/public-api.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/dev/public-api.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -350,7 +350,7 @@ Un membre qui ne peut répondre qu'une seule valeur n'est pas un membre. <code>A
 <p>En conséquence, toute modification de la surface publique, délibérée ou accidentelle, doit arriver dans le même commit qu'un diff de <code>PublicAPI.Unshipped.txt</code>, là où la revue peut la voir.</p>
 <p>Trois catégories restent en dehors de ces fichiers, les deux premières grâce à des réglages de <code>.editorconfig</code> qui passent <code>RS0016</code>/<code>RS0017</code> à <code>none</code> sous leurs chemins :</p>
 <ul>
-<li>Les répertoires de code tiers embarqué sous <code>Cosmos.Kernel.System/ThirdParty/</code> (<code>SharpZipLib</code>, le décodeur PNG BigGustave, le rastériseur TrueType LunarFonts). C'est cette exemption qui a permis de faire ce nettoyage sans remuer la surface déclarée ; les trois arborescences sont désormais entièrement <code>internal</code>, si bien qu'elle n'exempte actuellement rien et demeure comme règle permanente pour la prochaine arborescence tierce embarquée.</li>
+<li>Les répertoires de code tiers embarqué sous <code>Cosmos.Kernel.System/ThirdParty/</code> (<code>SharpZipLib</code>, le décodeur PNG BigGustave, le rastériseur TrueType LunarFonts, les tables Brotli). C'est cette exemption qui a permis de faire ce nettoyage sans remuer la surface déclarée ; les quatre arborescences sont désormais entièrement <code>internal</code>, si bien qu'elle n'exempte actuellement rien et demeure comme règle permanente pour la prochaine arborescence tierce embarquée.</li>
 <li>Le fichier généré <code>KernelVersion.g.cs</code> qui porte <code>Kernel.VersionString</code> : le format de l'API déclarée enregistre les valeurs des constantes, et celle-ci change à chaque estampille de version.</li>
 <li>Les symboles <code>internal</code>, y compris tout ce qui est exposé aux noyaux de test via <code>InternalsVisibleTo</code>.</li>
 </ul>
@@ -422,7 +422,7 @@ Un membre qui ne peut répondre qu'une seule valeur n'est pas un membre. <code>A
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/fr/articles/dev/public-api.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/dev/public-api.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

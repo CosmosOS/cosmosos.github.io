@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/fr/articles/dev/coding-guidelines.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/dev/coding-guidelines.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -962,7 +962,8 @@ internal IcmpPacket()
 <hr>
 <p><a id="13-modern-c--net-10-idioms"></a></p>
 <h2 id="13-idiomes-modernes-de-c--net-10">13. Idiomes modernes de C# / .NET 10</h2>
-<p>Le projet cible <code>&lt;LangVersion&gt;latest&lt;/LangVersion&gt;</code> et .NET 10. Utilisez partout les fonctionnalités modernes du langage.</p>
+<p>Le projet cible <code>&lt;LangVersion&gt;latest&lt;/LangVersion&gt;</code>. Utilisez partout les fonctionnalités modernes du langage.</p>
+<p>Les bibliothèques compilées dans un noyau sont construites pour .NET 10 et .NET 11 (<code>CosmosKernelTargetFrameworks</code> dans <code>Directory.Build.props</code>), et les outils pour .NET 10. Le code propre à une seule version, une API qu'ajoute .NET 11 ou une partie du contrat du runtime NativeAOT que .NET 11 a changée, se place sous <code>#if NET11_0_OR_GREATER</code>. <code>make setup</code> compile les deux builds.</p>
 <p><a id="modern-patterns"></a></p>
 <h3 id="modèles-modernes">Modèles modernes</h3>
 <pre><code class="lang-csharp">// File-scoped namespaces
@@ -1254,7 +1255,7 @@ public static class PageAllocator { ... }
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.103/docs/fr/articles/dev/coding-guidelines.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/dev/coding-guidelines.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
