@@ -1451,7 +1451,7 @@ if (SyntheticBus.RaiseInterrupt(node, 0))
 &lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
 
   &lt;PropertyGroup&gt;
-    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;TargetFrameworks&gt;net10.0;net11.0&lt;/TargetFrameworks&gt;
     &lt;CosmosDriverAssembly&gt;true&lt;/CosmosDriverAssembly&gt;
     &lt;NoWarn&gt;$(NoWarn);COSMOS0003&lt;/NoWarn&gt;
   &lt;/PropertyGroup&gt;
@@ -1464,6 +1464,7 @@ if (SyntheticBus.RaiseInterrupt(node, 0))
 
 &lt;/Project&gt;
 </code></pre>
+<p>La bibliothèque est compilée pour .NET 10 et .NET 11, comme les packages Cosmos, si bien qu'un noyau de l'une ou l'autre version peut la référencer et reçoit la build de la sienne. Une bibliothèque destinée à une seule version la nomme seule dans <code>&lt;TargetFramework&gt;</code>.</p>
 <p>Les versions sont laissées à la gestion centralisée des packages. Sans <code>Directory.Packages.props</code>, donnez à chaque référence la version qu'utilise votre noyau.</p>
 <p><code>CosmosDriverAssembly</code>, avec le package d'analyseurs, vérifie au moment du build que la bibliothèque n'utilise que l'API publique :</p>
 <ul>

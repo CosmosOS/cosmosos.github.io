@@ -92,10 +92,36 @@
 <p><a id="prerequisites"></a></p>
 <h2 id="prérequis">Prérequis</h2>
 <ul>
-<li><a href="https://dotnet.microsoft.com/download">.NET SDK 10.0</a> ou une version ultérieure</li>
+<li>Le <a href="https://dotnet.microsoft.com/download">SDK .NET</a> 10 ou 11 (voir <a href="#net-versions">Versions de .NET</a>)</li>
 <li>Un IDE avec son extension Cosmos : <a href="https://code.visualstudio.com/">Visual Studio Code</a>, <a href="https://visualstudio.microsoft.com/">Visual Studio</a> ou <a href="https://www.jetbrains.com/rider/">JetBrains Rider</a> (voir <a href="#ide-extensions">Extensions pour IDE</a>)</li>
 <li><a href="https://brew.sh/">Homebrew</a> sous macOS</li>
 </ul>
+<p><a id="net-versions"></a></p>
+<h2 id="versions-de-net">Versions de .NET</h2>
+<p>Un noyau cible .NET 10 ou .NET 11 : son projet donne à <code>&lt;TargetFramework&gt;</code> la valeur <code>net10.0</code> ou <code>net11.0</code>, et les packages Cosmos sont les mêmes pour les deux. Chaque package contient Cosmos compilé pour les deux versions, et le build prend celle du noyau. Le SDK .NET 10 compile un noyau <code>net10.0</code>. Le SDK .NET 11 compile les deux, et un noyau <code>net11.0</code> en a besoin.</p>
+<table>
+<thead>
+<tr>
+<th>Pour</th>
+<th>Faire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Créer un noyau .NET 11</td>
+<td><code>cosmos new MyKernel</code> (ou <code>dotnet new cosmos-kernel-csharp</code>), qui cible <code>net11.0</code></td>
+</tr>
+<tr>
+<td>Créer un noyau .NET 10</td>
+<td><code>cosmos new MyKernel -f net10.0</code> (ou <code>dotnet new cosmos-kernel-csharp -f net10.0</code>)</td>
+</tr>
+<tr>
+<td>Changer la version d'un noyau existant</td>
+<td>Modifier son <code>&lt;TargetFramework&gt;</code>, ou choisir la version de .NET dans les propriétés du noyau de l'extension de l'IDE</td>
+</tr>
+</tbody>
+</table>
+<p>Un noyau créé avant que Cosmos ne prenne en charge .NET 11 cible <code>net10.0</code> et se compile comme avant. Tout autre framework cible arrête la compilation sur une erreur qui nomme les deux.</p>
 <h2 id="windows">Windows</h2>
 <p>Téléchargez et lancez le dernier installateur depuis la page <a href="https://github.com/CosmosOS/Cosmos/releases">Releases</a> :</p>
 <pre><code>CosmosSetup-&lt;version&gt;-windows.exe

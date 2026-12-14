@@ -441,6 +441,7 @@ dotnet run --project tests/Cosmos.TestRunner.Engine/Cosmos.TestRunner.Engine.csp
 <li><em>(Optional)</em> XML output path (JUnit format)</li>
 <li><em>(Optional)</em> Mode: <code>ci</code> or <code>dev</code></li>
 </ol>
+<p><strong>Options:</strong> <code>--coverage</code> instruments the kernel for code coverage. <code>--framework=net10.0</code> builds it for .NET 10: the test kernels target <code>net11.0</code>, which <code>tests/Kernels/Directory.Build.props</code> sets, and the option passes the other target framework as <code>CosmosTestFramework</code>, since restore ignores a <code>TargetFramework</code> given on the command line. <code>make test KERNEL=Runtime FRAMEWORK=net10.0</code> does the same.</p>
 <p><strong>Recommended timeouts:</strong></p>
 <table>
 <thead>
@@ -857,12 +858,12 @@ Only the first failure per test is recorded; subsequent assertions in the same <
 </ol>
 <hr>
 <h2 id="ci-integration">CI Integration</h2>
-<p>The CI workflow (<code>.github/workflows/kernel-tests.yml</code>) runs kernel integration tests on both x64 and ARM64.</p>
+<p>The CI workflow (<code>.github/workflows/kernel-tests.yml</code>) runs kernel integration tests for .NET 11 and .NET 10, on x64 and ARM64: each suite builds its kernel four times, for <code>net11.0</code> and <code>net10.0</code> on each architecture.</p>
 <p><strong>Jobs:</strong></p>
 <ul>
-<li><code>helloworld-tests</code>: Matrix build for x64/arm64</li>
+<li><code>helloworld-tests</code>: Matrix build for net11.0/net10.0 and x64/arm64</li>
 <li><code>helloworld-results</code>: Renders the combined PR comment into a <code>pr-comment-helloworld</code> artifact</li>
-<li><code>memory-tests</code>: Matrix build for x64/arm64</li>
+<li><code>memory-tests</code>: Matrix build for net11.0/net10.0 and x64/arm64</li>
 <li><code>memory-results</code>: Renders the combined PR comment into a <code>pr-comment-memory</code> artifact</li>
 <li>one such pair per suite, through <code>fat-tests</code>/<code>fat-results</code>, <code>file-tests</code>/<code>file-results</code> and <code>iso9660-tests</code>/<code>iso9660-results</code></li>
 <li><code>test-summary</code>: Final status summary</li>
@@ -873,13 +874,14 @@ Only the first failure per test is recorded; subsequent assertions in the same <
 <li>Pull requests (any branch)</li>
 <li>Manual dispatch with architecture selection</li>
 </ul>
-<p><strong>PR Comments:</strong> Each test suite gets one comment with separate rows for x64 and arm64, showing test counts, duration, and links to artifacts. The <code>*-results</code> jobs only render the comment: a <code>pull_request</code> run for a pull request from a fork holds a read-only token and cannot post. <code>.github/workflows/kernel-test-comment.yml</code> runs on <code>workflow_run</code> once Kernel Tests or Kernel Coverage completes, in the base repository and with write access whatever the origin of the pull request, downloads the <code>pr-comment-*</code> artifacts and posts or updates the comments. It trusts the PR number in an artifact only when that pull request's head is the run's head commit, and GitHub runs it from the default branch, so a change to it takes effect after merge.</p>
+<p><strong>PR Comments:</strong> Each test suite gets one comment with a column per target framework and architecture, showing test counts and links to artifacts. The <code>*-results</code> jobs only render the comment: a <code>pull_request</code> run for a pull request from a fork holds a read-only token and cannot post. <code>.github/workflows/kernel-test-comment.yml</code> runs on <code>workflow_run</code> once Kernel Tests or Kernel Coverage completes, in the base repository and with write access whatever the origin of the pull request, downloads the <code>pr-comment-*</code> artifacts and posts or updates the comments. It trusts the PR number in an artifact only when that pull request's head is the run's head commit, and GitHub runs it from the default branch, so a change to it takes effect after merge.</p>
 <p><strong>Artifacts (30-day retention):</strong></p>
 <ul>
-<li><code>test-results-{suite}-{arch}.xml</code>: JUnit XML results</li>
-<li><code>uart-log-{suite}-{arch}</code>: Full UART output</li>
-<li><code>{Suite}-Test-ISO-{arch}</code>: Bootable kernel ISO + ELF</li>
+<li><code>test-results-{suite}-{framework}-{arch}.xml</code>: JUnit XML results</li>
+<li><code>uart-log-{suite}-{framework}-{arch}</code>: Full UART output</li>
+<li><code>{Suite}-Test-ISO-{framework}-{arch}</code>: Bootable kernel ISO + ELF</li>
 </ul>
+<p><code>kernel-test-run.yml</code> takes the target frameworks as a JSON list (<code>frameworks</code>, both by default). Kernel Coverage passes <code>[&quot;net11.0&quot;]</code>: its report merges the methods each suite hit, and Core does not have the same methods in its two builds.</p>
 <h3 id="example-ci-step">Example CI Step</h3>
 <pre><code class="lang-yaml">- name: Run Cosmos Tests
   run: |

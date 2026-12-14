@@ -95,10 +95,13 @@
 </code></pre>
 <h3 id="what-it-does">What it does</h3>
 <ol>
-<li><strong>Clears the NuGet cache</strong> for any existing <code>cosmos.*</code> packages to ensure a clean restore.</li>
-<li><strong>Removes all build artifacts</strong> (<code>artifacts/</code>) and intermediate <code>obj</code> folders under <code>src/</code>.</li>
-<li><strong>Registers a local NuGet source</strong> at <code>artifacts/package/release</code> so that locally built packages are preferred during restore.</li>
-<li><strong>Builds and packs every Cosmos package</strong> in dependency order:
+<li><p><strong>Clears the NuGet cache</strong> for any existing <code>cosmos.*</code> packages to ensure a clean restore.</p>
+</li>
+<li><p><strong>Removes all build artifacts</strong> (<code>artifacts/</code>) and intermediate <code>obj</code> folders under <code>src/</code>.</p>
+</li>
+<li><p><strong>Registers a local NuGet source</strong> at <code>artifacts/package/release</code> so that locally built packages are preferred during restore.</p>
+</li>
+<li><p><strong>Builds and packs every Cosmos package</strong> in dependency order:</p>
 <ul>
 <li>Base libraries (<code>Cosmos.Build.API</code>, <code>Cosmos.Build.Common</code>)</li>
 <li>Build tools (<code>Cosmos.Build.Asm</code>, <code>Cosmos.Build.CC</code>, <code>Cosmos.Build.Ilc</code>, <code>Cosmos.Build.Patcher</code>, <code>Cosmos.Patcher</code>, <code>Cosmos.Tools</code>)</li>
@@ -108,9 +111,12 @@
 <li>Multi-arch kernel packages built for both <code>linux-x64</code> and <code>linux-arm64</code> (<code>Cosmos.Kernel.Core</code>, <code>Cosmos.Kernel.HAL</code>, <code>Cosmos.Kernel.System</code>, <code>Cosmos.Kernel.Plugs</code>, <code>Cosmos.Kernel</code>)</li>
 <li>SDK and templates (<code>Cosmos.Sdk</code>, <code>Cosmos.Build.Templates</code>)</li>
 </ul>
+<p>The libraries compiled into a kernel are built once for <code>net10.0</code> and once for <code>net11.0</code>, and their packages carry both.</p>
 </li>
-<li><strong>Restores</strong> the main solution (<code>cosmos.slnx</code>).</li>
-<li><strong>Installs global .NET tools</strong>: <code>ilc</code>, <code>Cosmos.Patcher</code>, and <code>Cosmos.Tools</code>.</li>
+<li><p><strong>Restores</strong> the main solution (<code>cosmos.slnx</code>).</p>
+</li>
+<li><p><strong>Installs global .NET tools</strong>: <code>ilc</code>, <code>Cosmos.Patcher</code>, and <code>Cosmos.Tools</code>.</p>
+</li>
 </ol>
 <h2 id="windows-postcreatecommandps1">Windows (<code>postCreateCommand.ps1</code>)</h2>
 <p>Run the PowerShell script from the root of the repository:</p>

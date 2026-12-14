@@ -1452,7 +1452,7 @@ if (SyntheticBus.RaiseInterrupt(node, 0))
 &lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
 
   &lt;PropertyGroup&gt;
-    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;TargetFrameworks&gt;net10.0;net11.0&lt;/TargetFrameworks&gt;
     &lt;CosmosDriverAssembly&gt;true&lt;/CosmosDriverAssembly&gt;
     &lt;NoWarn&gt;$(NoWarn);COSMOS0003&lt;/NoWarn&gt;
   &lt;/PropertyGroup&gt;
@@ -1465,6 +1465,7 @@ if (SyntheticBus.RaiseInterrupt(node, 0))
 
 &lt;/Project&gt;
 </code></pre>
+<p>该库与 Cosmos 包一样同时为 .NET 10 和 .NET 11 编译，因此两个版本的内核都可以引用它，并获得与自身版本对应的那一份构建。只面向一个版本的库，在 <code>&lt;TargetFramework&gt;</code> 中只写那个版本即可。</p>
 <p>版本交由中央包管理决定。如果没有 <code>Directory.Packages.props</code>，请为每个引用指定你的内核所用的版本。</p>
 <p><code>CosmosDriverAssembly</code> 与分析器包配合，会在构建时检查该库是否只使用公共 API：</p>
 <ul>

@@ -1388,7 +1388,7 @@ if (SyntheticBus.RaiseInterrupt(node, 0))
 &lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
 
   &lt;PropertyGroup&gt;
-    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;TargetFrameworks&gt;net10.0;net11.0&lt;/TargetFrameworks&gt;
     &lt;CosmosDriverAssembly&gt;true&lt;/CosmosDriverAssembly&gt;
     &lt;NoWarn&gt;$(NoWarn);COSMOS0003&lt;/NoWarn&gt;
   &lt;/PropertyGroup&gt;
@@ -1401,6 +1401,7 @@ if (SyntheticBus.RaiseInterrupt(node, 0))
 
 &lt;/Project&gt;
 </code></pre>
+<p>The library builds for .NET 10 and .NET 11, as the Cosmos packages do, so a kernel of either version can reference it and gets the build of its own. A library meant for one version names it alone in <code>&lt;TargetFramework&gt;</code>.</p>
 <p>The versions are left to central package management. Without a <code>Directory.Packages.props</code>, give each reference the version your kernel uses.</p>
 <p><code>CosmosDriverAssembly</code>, with the analyzer package, checks at build time that the library only uses the public API:</p>
 <ul>

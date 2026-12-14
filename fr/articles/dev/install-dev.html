@@ -98,10 +98,13 @@
 <p><a id="what-it-does"></a></p>
 <h3 id="ce-que-fait-le-script">Ce que fait le script</h3>
 <ol>
-<li><strong>Vide le cache NuGet</strong> de tous les packages <code>cosmos.*</code> existants, pour garantir une restauration propre.</li>
-<li><strong>Supprime tous les artefacts de build</strong> (<code>artifacts/</code>) et les dossiers intermédiaires <code>obj</code> sous <code>src/</code>.</li>
-<li><strong>Enregistre une source NuGet locale</strong> dans <code>artifacts/package/release</code>, afin que les packages compilés localement soient préférés lors de la restauration.</li>
-<li><strong>Compile et empaquette chaque package Cosmos</strong> dans l'ordre des dépendances :
+<li><p><strong>Vide le cache NuGet</strong> de tous les packages <code>cosmos.*</code> existants, pour garantir une restauration propre.</p>
+</li>
+<li><p><strong>Supprime tous les artefacts de build</strong> (<code>artifacts/</code>) et les dossiers intermédiaires <code>obj</code> sous <code>src/</code>.</p>
+</li>
+<li><p><strong>Enregistre une source NuGet locale</strong> dans <code>artifacts/package/release</code>, afin que les packages compilés localement soient préférés lors de la restauration.</p>
+</li>
+<li><p><strong>Compile et empaquette chaque package Cosmos</strong> dans l'ordre des dépendances :</p>
 <ul>
 <li>Bibliothèques de base (<code>Cosmos.Build.API</code>, <code>Cosmos.Build.Common</code>)</li>
 <li>Outils de build (<code>Cosmos.Build.Asm</code>, <code>Cosmos.Build.CC</code>, <code>Cosmos.Build.Ilc</code>, <code>Cosmos.Build.Patcher</code>, <code>Cosmos.Patcher</code>, <code>Cosmos.Tools</code>)</li>
@@ -111,9 +114,12 @@
 <li>Packages de noyau multi-architecture compilés à la fois pour <code>linux-x64</code> et <code>linux-arm64</code> (<code>Cosmos.Kernel.Core</code>, <code>Cosmos.Kernel.HAL</code>, <code>Cosmos.Kernel.System</code>, <code>Cosmos.Kernel.Plugs</code>, <code>Cosmos.Kernel</code>)</li>
 <li>SDK et modèles (<code>Cosmos.Sdk</code>, <code>Cosmos.Build.Templates</code>)</li>
 </ul>
+<p>Les bibliothèques compilées dans un noyau sont construites une fois pour <code>net10.0</code> et une fois pour <code>net11.0</code>, et leurs packages contiennent les deux.</p>
 </li>
-<li><strong>Restaure</strong> la solution principale (<code>cosmos.slnx</code>).</li>
-<li><strong>Installe les outils .NET globaux</strong> : <code>ilc</code>, <code>Cosmos.Patcher</code> et <code>Cosmos.Tools</code>.</li>
+<li><p><strong>Restaure</strong> la solution principale (<code>cosmos.slnx</code>).</p>
+</li>
+<li><p><strong>Installe les outils .NET globaux</strong> : <code>ilc</code>, <code>Cosmos.Patcher</code> et <code>Cosmos.Tools</code>.</p>
+</li>
 </ol>
 <h2 id="windows-postcreatecommandps1">Windows (<code>postCreateCommand.ps1</code>)</h2>
 <p>Lancez le script PowerShell depuis la racine du dépôt :</p>

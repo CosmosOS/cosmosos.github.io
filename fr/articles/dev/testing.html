@@ -461,6 +461,7 @@ dotnet run --project tests/Cosmos.TestRunner.Engine/Cosmos.TestRunner.Engine.csp
 <li><em>(Facultatif)</em> Chemin de la sortie XML (format JUnit)</li>
 <li><em>(Facultatif)</em> Mode : <code>ci</code> ou <code>dev</code></li>
 </ol>
+<p><strong>Options :</strong> <code>--coverage</code> instrumente le noyau pour la couverture de code. <code>--framework=net10.0</code> le compile pour .NET 10 : les noyaux de test ciblent <code>net11.0</code>, que fixe <code>tests/Kernels/Directory.Build.props</code>, et l'option transmet l'autre framework cible sous le nom <code>CosmosTestFramework</code>, car la restauration ignore un <code>TargetFramework</code> passé en ligne de commande. <code>make test KERNEL=Runtime FRAMEWORK=net10.0</code> fait de même.</p>
 <p><strong>Délais d'expiration recommandés :</strong></p>
 <table>
 <thead>
@@ -896,12 +897,12 @@ Seul le premier échec de chaque test est enregistré ; les assertions suivantes
 <hr>
 <p><a id="ci-integration"></a></p>
 <h2 id="intégration-ci">Intégration CI</h2>
-<p>Le workflow de CI (<code>.github/workflows/kernel-tests.yml</code>) exécute les tests d'intégration du noyau sur x64 et sur ARM64.</p>
+<p>Le workflow de CI (<code>.github/workflows/kernel-tests.yml</code>) exécute les tests d'intégration du noyau pour .NET 11 et .NET 10, sur x64 et sur ARM64 : chaque suite compile son noyau quatre fois, pour <code>net11.0</code> et <code>net10.0</code> sur chaque architecture.</p>
 <p><strong>Jobs :</strong></p>
 <ul>
-<li><code>helloworld-tests</code> : build matriciel pour x64/arm64</li>
+<li><code>helloworld-tests</code> : build matriciel pour net11.0/net10.0 et x64/arm64</li>
 <li><code>helloworld-results</code> : produit le commentaire de PR combiné dans un artefact <code>pr-comment-helloworld</code></li>
-<li><code>memory-tests</code> : build matriciel pour x64/arm64</li>
+<li><code>memory-tests</code> : build matriciel pour net11.0/net10.0 et x64/arm64</li>
 <li><code>memory-results</code> : produit le commentaire de PR combiné dans un artefact <code>pr-comment-memory</code></li>
 <li>une paire de ce type par suite, jusqu'à <code>fat-tests</code>/<code>fat-results</code>, <code>file-tests</code>/<code>file-results</code> et <code>iso9660-tests</code>/<code>iso9660-results</code></li>
 <li><code>test-summary</code> : récapitulatif final de l'état</li>
@@ -912,13 +913,14 @@ Seul le premier échec de chaque test est enregistré ; les assertions suivantes
 <li>Pull requests (n'importe quelle branche)</li>
 <li>Déclenchement manuel avec choix de l'architecture</li>
 </ul>
-<p><strong>Commentaires de PR :</strong> chaque suite de tests reçoit un commentaire avec des lignes distinctes pour x64 et arm64, qui indique le nombre de tests, la durée et des liens vers les artefacts. Les jobs <code>*-results</code> ne font que produire le commentaire : une exécution <code>pull_request</code> pour une pull request issue d'un fork dispose d'un jeton en lecture seule et ne peut pas publier. <code>.github/workflows/kernel-test-comment.yml</code> s'exécute sur <code>workflow_run</code> une fois que Kernel Tests ou Kernel Coverage se termine, dans le dépôt de base et avec un accès en écriture quelle que soit l'origine de la pull request, télécharge les artefacts <code>pr-comment-*</code> et publie ou met à jour les commentaires. Il ne fait confiance au numéro de PR d'un artefact que lorsque la tête de cette pull request est le commit de tête de l'exécution, et GitHub l'exécute depuis la branche par défaut, si bien qu'une modification de ce fichier ne prend effet qu'après la fusion.</p>
+<p><strong>Commentaires de PR :</strong> chaque suite de tests reçoit un commentaire avec une colonne par framework cible et par architecture, qui indique le nombre de tests et des liens vers les artefacts. Les jobs <code>*-results</code> ne font que produire le commentaire : une exécution <code>pull_request</code> pour une pull request issue d'un fork dispose d'un jeton en lecture seule et ne peut pas publier. <code>.github/workflows/kernel-test-comment.yml</code> s'exécute sur <code>workflow_run</code> une fois que Kernel Tests ou Kernel Coverage se termine, dans le dépôt de base et avec un accès en écriture quelle que soit l'origine de la pull request, télécharge les artefacts <code>pr-comment-*</code> et publie ou met à jour les commentaires. Il ne fait confiance au numéro de PR d'un artefact que lorsque la tête de cette pull request est le commit de tête de l'exécution, et GitHub l'exécute depuis la branche par défaut, si bien qu'une modification de ce fichier ne prend effet qu'après la fusion.</p>
 <p><strong>Artefacts (conservés 30 jours) :</strong></p>
 <ul>
-<li><code>test-results-{suite}-{arch}.xml</code> : résultats JUnit XML</li>
-<li><code>uart-log-{suite}-{arch}</code> : sortie UART complète</li>
-<li><code>{Suite}-Test-ISO-{arch}</code> : ISO de noyau démarrable + ELF</li>
+<li><code>test-results-{suite}-{framework}-{arch}.xml</code> : résultats JUnit XML</li>
+<li><code>uart-log-{suite}-{framework}-{arch}</code> : sortie UART complète</li>
+<li><code>{Suite}-Test-ISO-{framework}-{arch}</code> : ISO de noyau démarrable + ELF</li>
 </ul>
+<p><code>kernel-test-run.yml</code> reçoit les frameworks cibles sous forme de liste JSON (<code>frameworks</code>, les deux par défaut). Kernel Coverage passe <code>[&quot;net11.0&quot;]</code> : son rapport fusionne les méthodes atteintes par chaque suite, et Core n'a pas les mêmes méthodes dans ses deux builds.</p>
 <p><a id="example-ci-step"></a></p>
 <h3 id="exemple-détape-ci">Exemple d'étape CI</h3>
 <pre><code class="lang-yaml">- name: Run Cosmos Tests
