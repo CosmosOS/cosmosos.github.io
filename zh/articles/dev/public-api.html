@@ -350,7 +350,7 @@
 <p>其效果是，对公共 API 面的任何更改，无论有意还是无意，都必须与 <code>PublicAPI.Unshipped.txt</code> 的差异放在同一个提交中，让代码评审能够看到。</p>
 <p>有三类内容不写入这两个文件，前两类是通过 <code>.editorconfig</code> 中的覆盖设置实现的，这些设置在对应路径下把 <code>RS0016</code>/<code>RS0017</code> 设为 <code>none</code>：</p>
 <ul>
-<li><code>Cosmos.Kernel.System/ThirdParty/</code> 下内置的第三方代码目录（<code>SharpZipLib</code>、BigGustave PNG 解码器、LunarFonts TrueType 光栅化器）。正是这项豁免让那次清理得以进行，而不会搅动已声明的 API 面；如今这三个目录树已全部为 <code>internal</code>，因此它目前没有豁免任何内容，而是作为常设规则留给下一个内置的第三方代码树。</li>
+<li><code>Cosmos.Kernel.System/ThirdParty/</code> 下内置的第三方代码目录（<code>SharpZipLib</code>、BigGustave PNG 解码器、LunarFonts TrueType 光栅化器、Brotli 数据表）。正是这项豁免让那次清理得以进行，而不会搅动已声明的 API 面；如今这四个目录树已全部为 <code>internal</code>，因此它目前没有豁免任何内容，而是作为常设规则留给下一个内置的第三方代码树。</li>
 <li>生成的 <code>KernelVersion.g.cs</code>，其中包含 <code>Kernel.VersionString</code>：声明 API 的格式会记录常量的值，而这个值每次标记版本号时都会变化。</li>
 <li><code>internal</code> 符号，包括通过 <code>InternalsVisibleTo</code> 暴露给测试内核的所有内容。</li>
 </ul>
