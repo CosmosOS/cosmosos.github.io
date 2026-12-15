@@ -147,9 +147,10 @@ public class Kernel : Sys.Kernel
     Requeue --&gt; Queue
     Running --&gt;|&quot;timer interrupt&quot;| Tick[&quot;OnTick(state, current, elapsedNs)&lt;br/&gt;charge the time, return true to preempt&quot;]
     Tick --&gt;|&quot;true&quot;| Pick
-    Running --&gt;|&quot;Thread.Yield, or another thread woken:&lt;br/&gt;next interrupt exit&quot;| Pick
+    Running --&gt;|&quot;Thread.Yield with a thread queued:&lt;br/&gt;at once&quot;| Pick
+    Running --&gt;|&quot;another thread woken:&lt;br/&gt;next interrupt exit&quot;| Pick
     Running --&gt;|&quot;blocks or sleeps&quot;| Blocked[&quot;OnThreadBlocked(state, thread)&lt;br/&gt;take it out, keep what survives the park&quot;]
-    Blocked --&gt;|&quot;next interrupt exit&quot;| Pick
+    Blocked --&gt;|&quot;at once&quot;| Pick
     Blocked -.-&gt;|&quot;woken&quot;| Ready
     Running --&gt;|&quot;returns&quot;| Gone[&quot;OnThreadExit(state, thread)&lt;br/&gt;take it out everywhere, drop the record&quot;]
     Queue -.-&gt;|&quot;killed while queued&quot;| Gone
@@ -241,15 +242,15 @@ public class Kernel : Sys.Kernel
 </tr>
 <tr>
 <td><code>GetRunQueueCount(state)</code> / <code>GetRunQueueThread(state, index)</code></td>
-<td><code>SchedulerDiagnostics</code> 读取运行结构时</td>
-<td>只读内省；需要你自己加以保护（参见<a href="#kernel-constraints">内核约束</a>）</td>
+<td><code>Thread.Yield</code> 以及处于等待中的启动线程（例如在 <code>Thread.Sleep</code> 或 <code>Thread.Join</code> 中）读取数量，只在它不为 0 时请求重新调度；<code>SchedulerDiagnostics</code> 读取运行结构时</td>
+<td>如实报告运行结构，不要改动它；需要你自己加以保护（参见<a href="#kernel-constraints">内核约束</a>）。如果线程已入队而数量始终为 0，每次 <code>Thread.Yield</code> 都会不经切换就返回，而在启动线程等待期间，已入队的线程只能等待节拍</td>
 </tr>
 </tbody>
 </table>
 <p>其中有四个成员没有策略可以依赖的调用者。<code>SelectCpu</code> 和 <code>Balance</code> 从不被调用，因为内核只在一个 CPU 上运行（<a href="../dev/sched-concepts/cpu-affinity.html">CPU 亲和性与负载均衡</a>）；<code>OnPickFailed</code> 从不被调用，因为切换总是切换到 <code>PickNext</code> 返回的线程；而 <code>SetPriority</code> 只能通过 <code>SchedulerManager.SetPriority</code> 到达，内核中却没有任何代码调用它。这四个都要实现，但不要指望它们会被执行到。<code>Name</code>、<code>SelectCpu</code> 和 <code>GetPriority</code> 不会收到 <code>PerCpuState</code>，而 <code>InitializeCpu</code> 和 <code>ShutdownCpu</code> 在线程上下文中运行，处于屏蔽中断的替换过程之内。</p>
 <p>被 <code>RequestKill</code> 终止的正在运行的线程只会被标记为 <code>Dead</code>：它在下一次切换时离开 CPU，不经过 <code>OnThreadYield</code>，也永远不会到达 <code>OnThreadExit</code>，因此它的记录会留在槽中。</p>
-<p><code>PickNext</code> 在每次重新调度时都会运行，而不只是在 <code>OnTick</code> 返回 <code>true</code> 之后。唤醒、阻塞、<code>Thread.Yield</code> 或策略替换都会请求重新调度，下一次硬件中断退出时就会为此调用 <code>PickNext</code>：如果那次中断不是节拍，就完全不调用 <code>OnTick</code>；如果是节拍，则无论 <code>OnTick</code> 返回什么都会调用（<a href="../dev/sched-concepts/context-switch.html">上下文切换</a>）。此时，CPU 上的线程通常不在运行结构中（<a href="../dev/sched-concepts/run-queue.html">线程状态与运行队列</a>）：只有在 <code>PickNext</code> 选中另一个线程之后，它才会经由 <code>OnThreadYield</code> 回到运行结构。例外是一个阻塞之后、在切换将其移出 CPU 之前就被唤醒的线程：它处于 <code>Ready</code> 状态且已入队，<code>PickNext</code> 可能像对待其他已入队线程一样把它交回。对线程进行排序的策略不能让每次唤醒都挤掉当前线程，因此它会将最优的已入队线程与 <code>state.CurrentThread</code> 比较，并在该线程的 <code>State</code> 仍为 <code>Running</code> 时返回 <code>state.CurrentThread</code> 本身，从而让它留在 CPU 上。永远不要返回处于 <code>Blocked</code>、<code>Sleeping</code> 或 <code>Dead</code> 状态的线程：管理器不会检查。返回 <code>null</code> 会运行空闲线程，也就是内核自己的启动线程，因此在没有任何线程入队时返回 <code>true</code> 的 <code>OnTick</code> 会把 CPU 交给它。</p>
-<p><strong>保留当前线程，也意味着在它自己调用 <code>Thread.Yield</code> 时同样保留它。</strong> <code>PickNext</code> 并不知道自己为何运行，而 <code>Thread.Yield</code> 请求的重新调度与唤醒请求的完全相同。<code>Thread.Start</code> 依赖这次重新调度：它会循环调用 <code>Thread.Yield</code>，直到新线程第一次运行，因此，如果新线程的排名不高于发起启动的线程，而策略总是保留后者，新线程就永远得不到运行，这个调用也永远不会返回。所以，保留当前线程的策略会在下一次重新调度时，让仍处于 <code>Created</code> 状态的已入队线程进行首次运行。任何其他通过 <code>Thread.Yield</code> 等待一个被策略排得更低的线程的循环，都会以同样的方式空转下去。</p>
+<p><code>PickNext</code> 在每次重新调度时都会运行，而不只是在 <code>OnTick</code> 返回 <code>true</code> 之后。唤醒、阻塞、<code>Thread.Yield</code> 或策略替换都会请求重新调度，下一次硬件中断退出时就会为此调用 <code>PickNext</code>：如果那次中断不是节拍，就完全不调用 <code>OnTick</code>；如果是节拍，则无论 <code>OnTick</code> 返回什么都会调用（<a href="../dev/sched-concepts/context-switch.html">上下文切换</a>）。阻塞，以及在 <code>GetRunQueueCount</code> 报告有已入队线程时调用的 <code>Thread.Yield</code>，会在自己的 CPU 上亲自触发这次中断，因此 <code>PickNext</code> 在几条指令之内就会运行，而不必等待节拍或某个设备。此时，CPU 上的线程通常不在运行结构中（<a href="../dev/sched-concepts/run-queue.html">线程状态与运行队列</a>）：只有在 <code>PickNext</code> 选中另一个线程之后，它才会经由 <code>OnThreadYield</code> 回到运行结构。例外是一个阻塞之后、在切换将其移出 CPU 之前就被唤醒的线程：它处于 <code>Ready</code> 状态且已入队，<code>PickNext</code> 可能像对待其他已入队线程一样把它交回。对线程进行排序的策略不能让每次唤醒都挤掉当前线程，因此它会将最优的已入队线程与 <code>state.CurrentThread</code> 比较，并在该线程的 <code>State</code> 仍为 <code>Running</code> 时返回 <code>state.CurrentThread</code> 本身，从而让它留在 CPU 上。永远不要返回处于 <code>Blocked</code>、<code>Sleeping</code> 或 <code>Dead</code> 状态的线程：管理器不会检查。返回 <code>null</code> 会运行空闲线程，也就是内核自己的启动线程，因此在没有任何线程入队时返回 <code>true</code> 的 <code>OnTick</code> 会把 CPU 交给它。</p>
+<p><strong>保留当前线程，也意味着在它自己调用 <code>Thread.Yield</code> 时同样保留它。</strong> <code>PickNext</code> 并不知道自己为何运行，而 <code>Thread.Yield</code> 请求的重新调度与唤醒请求的完全相同。<code>Thread.Start</code> 依赖这次重新调度：它会循环调用 <code>Thread.Yield</code>，直到新线程第一次运行，因此，如果新线程的排名不高于发起启动的线程，而策略总是保留后者，新线程就永远得不到运行，这个调用也永远不会返回。所以，保留当前线程的策略会在下一次重新调度时，让仍处于 <code>Created</code> 状态的已入队线程进行首次运行。让出只在 <code>GetRunQueueCount</code> 把新线程计算在内时才请求这次重新调度，而到那时新线程已经入队。任何其他通过 <code>Thread.Yield</code> 等待一个被策略排得更低的线程的循环，都会以同样的方式空转下去。</p>
 <hr>
 <p><a id="attaching-state"></a></p>
 <h2 id="附加状态">附加状态</h2>
