@@ -371,6 +371,7 @@ client.Close();
 listener.Stop();
 </code></pre>
 <p>有些客户端在发送请求后会关闭自己的发送方向，然后等待应答。读取完请求后 <code>Read</code> 返回 0，而 <code>Write</code> 仍然可以发送应答：调用 <code>Close</code> 时连接才会结束。已接受的客户端的流在等待和失败方面与客户端的流相同（<a href="#tcp-client">TCP 客户端</a>），只是两端的角色互换。</p>
+<p>一个监听端口可以同时应答多个客户端。每个客户端的握手都会打开一个独立的连接，按客户端到达的顺序等待 <code>AcceptTcpClient</code> 将其返回，在此之前保留其客户端发送的数据。<code>Start(backlog)</code> 设置端口最多保留多少个连接（包括正在握手的连接），上限为 64（<code>Start()</code> 请求的就是上限）。如果客户端到达时端口已保留了这么多连接，它不会得到应答，其协议栈会在一秒或更久之后重试。<code>Stop</code> 会重置无人接受的连接，而在另一个线程中阻塞的 <code>AcceptTcpClient</code> 会抛出 <code>SocketException</code>。</p>
 <p>要从主机访问 QEMU 用户模式网络中的监听器，请用 <code>cosmos run --hostfwd tcp::4444-:4444</code> 将主机端口转发到客户机（可重复使用；直接使用 QEMU 时写作 <code>-nic user,model=e1000e,hostfwd=tcp::4444-:4444</code>），然后在主机上连接 <code>localhost:4444</code>。</p>
 <p>如果需要通过网络使用交互式 shell，<a href="https://github.com/CosmosOS/Cosmos.Network.Telnet">Cosmos.Network.Telnet</a> 包中的 <code>TelnetServer</code> 会为每个客户端提供一个独立的控制台会话（<a href="sessions.html">控制台会话与 Telnet</a>）。</p>
 <!-- screenshot: 控制台显示 "Listening on port 4444..."、"Client connected!" 和收到的消息 -->
@@ -592,7 +593,6 @@ icmp.Close();
 <li>驱动工具包撤回的接口会离开管理器的表，但其 IP 配置不会被移除，而且 <code>NetworkAdapter</code> 句柄仍按位置索引，因此在撤回之前获取的句柄可能指向后来移入该位置的设备。</li>
 <li>在 Cosmos 的 <code>UdpClient</code> 和 <code>IcmpClient</code> 上，<code>Close()</code> 和 <code>Dispose()</code> 不是同一回事。<code>Close()</code> 停止向客户端投递数据，<code>IcmpClient</code> 可以通过再次调用 <code>Connect()</code> 重新打开；<code>Dispose()</code>（包括 <code>using</code> 块执行的那一次）会永久停用该客户端，此后其他所有成员都会抛出 <code>ObjectDisposedException</code>。</li>
 <li>TCP 没有拥塞控制，也不保留乱序到达的报文段。无论两端之间的链路多慢，连接都按对端声明的可接收量发送；在缺口之后到达的报文段及其后的所有报文段都会被丢弃，由对端重传，因此不稳定的链路每丢失一个报文段，传输就至少多花一个往返时间。</li>
-<li>一个监听端口一次只接受一个连接，无论传给 <code>Start</code> 的 backlog 是多少：从某个客户端的连接请求（它的 SYN）到达，到 <code>AcceptTcpClient</code> 返回该客户端为止，其他客户端的请求都得不到应答，它们的协议栈会在几秒后重发。握手始终未完成的客户端会让其他客户端约一分钟内无法使用该端口。</li>
 </ul>
 <p><a id="how-it-works"></a></p>
 <h2 id="工作原理">工作原理</h2>
