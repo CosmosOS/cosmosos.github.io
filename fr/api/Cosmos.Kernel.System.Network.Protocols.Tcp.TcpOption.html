@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class TcpOption | Cosmos Gen 3 ">
       
-      <meta name="description" content="A TCP header option parsed from a received segment. Options are parse products only: the stack reads them from incoming segments but never serializes them into packets it builds.">
+      <meta name="description" content="A TCP header option parsed from a segment&#39;s header. The stack writes one option itself, the maximum segment size of the SYN segments it sends.">
       <link rel="icon" href="../images/favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -97,8 +97,8 @@ Class TcpOption
   <dl><dt>Assembly</dt><dd>Cosmos.Kernel.System.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>A TCP header option parsed from a received segment.
-Options are parse products only: the stack reads them from incoming segments but never serializes them into packets it builds.</p>
+  <div class="markdown summary"><p>A TCP header option parsed from a segment's header.
+The stack writes one option itself, the maximum segment size of the SYN segments it sends.</p>
 </div>
   <div class="markdown conceptual"></div>
 

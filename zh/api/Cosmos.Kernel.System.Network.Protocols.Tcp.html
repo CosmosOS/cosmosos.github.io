@@ -96,8 +96,8 @@
 </h3>
     <dl class="jumplist">
       <dt><a class="xref" href="Cosmos.Kernel.System.Network.Protocols.Tcp.TcpOption.html">TcpOption</a></dt>
-      <dd><p>A TCP header option parsed from a received segment.
-Options are parse products only: the stack reads them from incoming segments but never serializes them into packets it builds.</p>
+      <dd><p>A TCP header option parsed from a segment's header.
+The stack writes one option itself, the maximum segment size of the SYN segments it sends.</p>
 </dd>
     </dl>
     <dl class="jumplist">

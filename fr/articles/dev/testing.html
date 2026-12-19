@@ -670,7 +670,7 @@ ALL TESTS PASSED
 <p>Détection de corruption : la charge utile de <code>TestSuiteEnd</code> est validée en vérifiant <code>total == passed + failed</code>. Si cet invariant n'est pas respecté (par exemple parce qu'une interruption de minuteur intercalée a corrompu des octets UART), le message de fin est ignoré et les résultats se rabattent sur les compteurs suivis individuellement.</p>
 <p><a id="host-requests"></a></p>
 <h3 id="requêtes-à-lhôte">Requêtes à l'hôte</h3>
-<p>Un test appelle <code>TR.RequestHost(request)</code> lorsqu'il a besoin que la machine soit modifiée sous lui, ou que l'hôte agisse, et le moteur exécute la requête dès que la trame apparaît sur l'UART, via le moniteur QMP de QEMU pour les requêtes qui portent sur la machine et via son propre serveur de test TCP pour <code>tcp-connect</code> :</p>
+<p>Un test appelle <code>TR.RequestHost(request)</code> lorsqu'il a besoin que la machine soit modifiée sous lui, ou que l'hôte agisse, et le moteur exécute la requête dès que la trame apparaît sur l'UART, via le moniteur QMP de QEMU pour les requêtes qui portent sur la machine et via son propre serveur de test TCP pour <code>tcp-connect</code> et <code>tcp-halfclose</code> :</p>
 <table>
 <thead>
 <tr>
@@ -718,6 +718,10 @@ ALL TESTS PASSED
 <tr>
 <td><code>tcp-connect</code></td>
 <td>Connecte le serveur de test TCP du moteur au serveur TCP du noyau sur le port 5558 et exécute l'échange d'écho <code>TEST_FROM_HOST</code> ; le <code>TCP_ServerAccept</code> de la suite Network l'envoie juste après <code>listener.Start()</code>, si bien que le SYN part pendant que l'écouteur est actif (le port 5558 est un <code>hostfwd</code>, que slirp accepte immédiatement côté hôte et livre à l'invité selon son propre calendrier de retransmission, à 6 puis 12 s d'intervalle : une connexion effectuée selon une horloge manquait un écouteur apparu tardivement, #3361)</td>
+</tr>
+<tr>
+<td><code>tcp-halfclose</code></td>
+<td>Connecte le serveur de test TCP du moteur au serveur TCP du noyau sur le port 5558, envoie <code>HALF_CLOSE_REQUEST</code>, ferme son côté émission et lit la réponse jusqu'à ce que le noyau ferme ; le <code>TCP_ServerHalfClose</code> de la suite Network l'envoie juste après <code>listener.Start()</code>, pour la même raison que <code>tcp-connect</code></td>
 </tr>
 </tbody>
 </table>

@@ -325,6 +325,7 @@ Console.WriteLine(&quot;Received '&quot; + Encoding.ASCII.GetString(buffer, 0, b
 tcpClient.Close();
 </code></pre>
 <p data-audio="7eac3416f664a936"><code>Read</code> waits for data as it does in .NET: it returns once bytes have arrived, and 0 only once the peer has closed the connection, so the <code>DataAvailable</code> loop is optional. Set <code>ReadTimeout</code> (the socket's <code>ReceiveTimeout</code>) to bound the wait, past which <code>Read</code> throws an <code>IOException</code>.</p>
+<p data-audio="15cb40ec190ad6ae"><code>Connect</code> throws a <code>SocketException</code> when the server refuses the connection (<code>SocketError.ConnectionRefused</code>) or does not answer within 5 seconds (<code>SocketError.TimedOut</code>). A server that sends its answer and closes at once, as an HTTP server answering <code>Connection: close</code> does, is read the same way: <code>Read</code> returns what it sent, then 0. Close the client after that, since the connection ends only when your side closes too.</p>
 <!-- screenshot: console showing the TCP echo received back from the host -->
 <p><img src="images/network-tcp-client.png" alt="TCP Client"></p>
 <h2 id="tcp-server" data-audio="8044b2f3adc52254">TCP server</h2>
@@ -357,6 +358,7 @@ stream.Write(buffer, 0, bytesRead);
 client.Close();
 listener.Stop();
 </code></pre>
+<p data-audio="30c126cd22ac34c4">Some clients send their request and then shut down their sending side while they wait for the answer. <code>Read</code> returns 0 once the request has been read, and <code>Write</code> still sends the answer: the connection ends when you call <code>Close</code>.</p>
 <p data-audio="c684209f0851adc1">To reach a listener inside QEMU user networking from your host, forward a host port to the guest with <code>cosmos run --hostfwd tcp::4444-:4444</code> (repeatable; plain QEMU spells it <code>-nic user,model=e1000e,hostfwd=tcp::4444-:4444</code>), then connect to <code>localhost:4444</code> on the host.</p>
 <p data-audio="839fee5fd3178810">For an interactive shell over the network, the <a href="https://github.com/CosmosOS/Cosmos.Network.Telnet">Cosmos.Network.Telnet</a> package's <code>TelnetServer</code> gives every client a console session of its own (<a href="sessions.html">Console Sessions and Telnet</a>).</p>
 <!-- screenshot: console showing "Listening on port 4444...", "Client connected!" and the received message -->
@@ -578,7 +580,6 @@ icmp.Close();
 <li data-audio="9a0ab2b245270cf2">TLS is not part of the kernel, because the BCL's <code>SslStream</code> calls OpenSSL, which a kernel does not have. <code>https://</code> goes through the Cosmos.Network.Http package instead (<a href="#http-and-https">HTTP and HTTPS</a>), which speaks HTTP/1.1 only, checks no certificate revocation, and reaches IPv4 only, as the standard socket classes it is built on do.</li>
 <li data-audio="9a4771eeb20bb016">Several NICs are registered and configured, and outbound packets are routed by matching the source address against each interface's configuration, so <code>NetworkManager.Primary</code> decides only where the unrouted helpers (<code>NetworkManager.Send</code>, the no-handle <code>IPConfig.Enable</code>) go.</li>
 <li data-audio="7c3d8791fa1553e6">An interface the driver kit withdraws leaves the manager's table, but its IP configuration is not removed and <code>NetworkAdapter</code> handles stay positional, so a handle taken before the withdrawal may name the device that moved into its slot.</li>
-<li data-audio="6b5d3783d5bb5620">Half-close is not supported: <code>Close()</code> on an established TCP connection expects the peer to answer the FIN handshake within 5 seconds and throws if it keeps the connection open.</li>
 <li data-audio="ca2439bebcd73368">On the Cosmos <code>UdpClient</code> and <code>IcmpClient</code>, <code>Close()</code> and <code>Dispose()</code> are not the same door. <code>Close()</code> stops delivery to the client and an <code>IcmpClient</code> reopens with another <code>Connect()</code>; <code>Dispose()</code> (including the one a <code>using</code> block runs) retires the client for good, and every other member throws <code>ObjectDisposedException</code> afterwards.</li>
 </ul>
 <h2 id="how-it-works" data-audio="5ce64cd3828985c4">How it works</h2>
