@@ -230,7 +230,6 @@ $ telnet localhost 2323
 <ul>
 <li data-audio="7de14396623d5236">There is no login: a Telnet client gets a shell as soon as it connects.</li>
 <li data-audio="55508365d645e1f5">There is no SSH yet. Telnet is a first transport over the same sessions; SSH needs a key exchange, a cipher and a random source the kernel does not have.</li>
-<li data-audio="98b7174e18577269">The TCP stack does not retransmit. On QEMU's user network nothing is lost, but on a real network a lost segment stalls the session.</li>
 <li data-audio="e86e854751518c83">A session's screen lives on the display's canvas, so a kernel without a display has no sessions, remote ones included.</li>
 <li data-audio="478b80518eea5952">Ctrl+C reaches the session as a key; nothing interrupts a running command.</li>
 </ul>
