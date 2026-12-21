@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Kernel Startup | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Kernel Startup | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/startup.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="kernel-startup" data-audio="98f86b199eccf79b">Kernel Startup</h1>
+
+<p data-audio="84cf0ea8325a1bad">In this article, we'll explore what happens from the moment your machine is powered on until the first call to your kernel's method: the boot chain, the initialization phases, and the lifecycle on which your kernel is based.</p>
+<p data-audio="fca04e05580a8f50">The main differences if you come from Gen2:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Gen2</th>
+<th>Gen3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compiler</td>
+<td>IL2CPU</td>
+<td>.NET NativeAOT (ILC) + the Cosmos IL patcher</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td>BIOS</td>
+<td>UEFI, on x64 and ARM64</td>
+</tr>
+<tr>
+<td>Bootloader</td>
+<td>Limine</td>
+<td>Limine</td>
+</tr>
+<tr>
+<td>Entry plumbing</td>
+<td>IL2CPU emits the call to <code>Kernel.Start()</code></td>
+<td>A source generator emits <code>CosmosEntryPoint.Main()</code></td>
+</tr>
+<tr>
+<td>Lifecycle</td>
+<td><code>BeforeRun</code> / <code>Run</code> / <code>AfterRun</code></td>
+<td><code>BeforeRun</code> / <code>Run</code> / <code>AfterRun</code> (unchanged)</td>
+</tr>
+</tbody>
+</table>
+<p data-audio="5c3ba697e8a256b6">The steps from power-on to your kernel's main loop have pages of their own:</p>
+<ul>
+<li data-audio="2ce07fb5cec73bc7"><a href="startup-boot-chain.html">The Boot Chain</a> follows the machine from power-on to your kernel's <code>Start()</code>.</li>
+<li data-audio="1342cb9363de7b21"><a href="startup-managed-kernel.html">How the Managed Kernel Comes Up</a> details the third phase of that chain, where the C# runtime and the Cosmos packages start.</li>
+<li data-audio="a2330f63d1dcfd3c"><a href="startup-entry-point.html">The Generated Entry Point</a> details the fourth phase, the <code>Main()</code> method the SDK writes for you, which starts your kernel.</li>
+<li data-audio="6048f41d726f798c"><a href="startup-lifecycle.html">Managed Kernel Lifecycle</a> follows what your kernel's <code>Start()</code> does, from enabling interrupts to calling your <code>BeforeRun()</code>, <code>Run()</code> and <code>AfterRun()</code>.</li>
+</ul>
+<h2 id="a-minimal-kernel" data-audio="a42ab222c0c393fd">A minimal kernel</h2>
+<pre><code class="lang-csharp">using System;
+using Sys = Cosmos.Kernel.System;
+
+namespace MyOS;
+
+public class Kernel : Sys.Kernel
+{
+    protected override void BeforeRun()
+    {
+        Console.WriteLine(&quot;Cosmos booted successfully!&quot;);
+    }
+
+    protected override void Run()
+    {
+        Console.Write(&quot;Input: &quot;);
+        string? input = Console.ReadLine();
+        Console.Write(&quot;Text typed: &quot;);
+        Console.WriteLine(input);
+    }
+}
+</code></pre>
+<ul>
+<li data-audio="8a021b2c713fa480"><code>BeforeRun()</code>: one-time setup (mount a <a href="filesystem.html">filesystem</a>, configure the <a href="network.html">network</a>, draw a splash screen).</li>
+<li data-audio="594b73e5bafd338d"><code>Run()</code>: your main loop body. It is called again as soon as it returns, so it does not need to loop itself; keep it re-entrant.</li>
+<li data-audio="7281ad87aca1c575"><code>Stop()</code>: call it from anywhere to exit the loop after the current <code>Run()</code> completes.</li>
+<li data-audio="03eb7f69a7d14e10"><code>AfterRun()</code>: optional cleanup once the loop has ended.</li>
+</ul>
+<div class="WARNING" data-audio="03e96e12fb060aa0">
+<h5>Warning</h5>
+<p>An uncaught exception inside <code>Run()</code> propagates out of the loop, so wrap the body in <code>try</code>/<code>catch</code> if a command failing should not take the kernel down.</p>
+</div>
+<h2 id="customizing-startup" data-audio="01b2aeddefbbd6fd">Customizing startup</h2>
+<p data-audio="03057120557f60d3"><code>OnBoot()</code> runs before the console exists, the right place for early setup of your own. Interrupts are already enabled and the driver stage has run, so a device a driver bound is usable from here on; code that must run with interrupts off belongs in an override of <code>Start()</code> itself:</p>
+<pre><code class="lang-csharp">protected override void OnBoot()
+{
+    base.OnBoot();   // keep the KernelConsole setup; drop this line to boot headless
+
+    // your early initialization here
+}
+</code></pre>
+<div class="NOTE" data-audio="5337b2edba3bea1b">
+<h5>Note</h5>
+<p>A headless kernel that later wants <code>Console</code> output calls <code>KernelConsole.Initialize()</code> itself: <code>Console.WriteLine</code> does not bring the console up on its own. The call is idempotent, so it is safe whether or not <code>base.OnBoot()</code> already ran, and it returns <code>false</code> when graphics are compiled out, no display is published, or the display has no mode.</p>
+</div>
+<div class="NOTE" data-audio="3cedd7519cdce2e6">
+<h5>Note</h5>
+<p>For total control you can override <code>Start()</code> itself and take over the lifecycle: the default implementation in <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.System/Kernel.cs"><code>Cosmos.Kernel.System/Kernel.cs</code></a> is small and a good starting point to copy from.</p>
+</div>
+<h2 id="the-kernel-command-line" data-audio="0737d977df7541d3">The kernel command line</h2>
+<p data-audio="ecc769dbbe5b8d3e">Limine passes a command line to the kernel: the <code>cmdline:</code> entry of the <code>Bootloader/limine.conf</code> file in your kernel project. It comes out the standard way:</p>
+<pre><code class="lang-csharp">foreach (string arg in Environment.GetCommandLineArgs())
+{
+    Console.WriteLine(arg);
+}
+</code></pre>
+<h2 id="watching-a-boot" data-audio="c5c0f97c47bb2003">Watching a boot</h2>
+<p data-audio="29121de9a2a17f70">Every phase of the <a href="startup-boot-chain.html">boot chain</a> logs to the serial port (COM1), which <code>cosmos run</code> connects to your terminal, the first thing to read when a kernel does not come up:</p>
+<pre><code>========================================
+  CosmosOS v3.0.62 (gen3)
+  Architecture: x86-64
+========================================
+[KMAIN] Phase 1: CPU initialization
+[KMAIN] Phase 2: Platform initialization
+[KMAIN]   - RSDP found at: 0xFFFF8000000F52D0
+[KMAIN]   - Initializing ACPI...
+[KMAIN] Phase 3: Managed kernel initialization
+[KERNEL]   - Initializing heap...
+[KERNEL]   - Initializing garbage collector...
+[KERNEL]   - Initializing HAL...
+[KERNEL]   - Recording the firmware device tree...
+[Firmware] No device tree
+[KERNEL]   - Initializing interrupts...
+[KERNEL]   - Initializing platform hardware...
+[KERNEL]   - Publishing platform nodes...
+[KERNEL]   - Recording the firmware framebuffer...
+[KERNEL]   - Initializing scheduler...
+[KMAIN] Phase 4: User kernel
+[KernelEntry] Registering kernel
+[Kernel] Enabling interrupts...
+[Kernel] Starting drivers...
+[Drivers] manifest: HdAudioDriver(prio 0) EhciDriver(prio 0) OhciDriver(prio 0) PcieRootPortDriver(prio 0) VirtioPciTransportDriver(prio 0) XhciDriver(prio 0) AmdDcnDriver(prio 0) IntelGraphicsDriver(prio 0) VmwareSvgaDriver(prio 0) E1000EDriver(prio 0) AhciDriver(prio 0) NvmeDriver(prio 0) I8042Driver(prio 0) PciHostDriver(prio 0) VirtioMmioTransportDriver(prio 0) Ps2KeyboardDriver(prio 0) Ps2MouseDriver(prio 0) UsbHubDriver(prio 0) UsbKeyboardDriver(prio 0) UsbMouseDriver(prio 0) UsbMassStorageDriver(prio 0) VirtioGpuDriver(prio 0) VirtioInputDriver(prio 0) VirtioNetDriver(prio 0) VirtioBlkDriver(prio 0)
+[Display] primary: firmware &quot;framebuffer&quot; (the only display)
+[Drivers] firmware published display &quot;framebuffer&quot; (consumed)
+[Drivers] engine started, worker thread
+...
+[StorageManager] sata0 registered by AhciDriver (primary)
+[Drivers] pci:0000:00:03.0 AhciDriver published block &quot;sata0&quot; (consumed)
+...
+[Kernel] Calling OnBoot()...
+[Kernel] Calling BeforeRun()...
+[Kernel] Entering main loop...
+[Kernel] Calling Run()...
+</code></pre>
+<p data-audio="1001e271cade0162">The lines that start with <code>[Drivers]</code> come from the <a href="drivers.html">driver kit</a>, the part of Cosmos that matches each device of the machine with a driver. A line about a device starts with the device's name, such as <code>pci:0000:00:03.0</code> for the PCI device at that address, then says what happened to it: a driver bound it (<code>offer XhciDriver -&gt; bound</code>), or a driver published what it found there, such as a disk or a display.</p>
+<p data-audio="46c50e31f17cd93e">For example, the two <code>sata0</code> lines appear only when a disk is attached (<code>cosmos run --disk disk.img</code>): the AHCI driver found the disk and published it, and the storage manager registered it. With the disk attached as a USB stick instead (<code>cosmos run --disk disk.img,usb</code>), the USB drivers log the same steps: the xHCI driver finds the stick, then the mass storage driver binds it and publishes its disk, <code>usb0</code>:</p>
+<pre><code>[Drivers] pci:0000:00:03.0 XhciDriver: usb 1-1: 46f4:0001 SuperSpeed, 1 interface(s)
+[Drivers] pci:0000:00:03.0 XhciDriver: version 0x100, 64 slots, 8 ports, 32-byte contexts, 0 scratchpad buffers, events via message interrupt, 1 device(s)
+[Drivers] pci:0000:00:03.0 offer XhciDriver -&gt; bound
+[Drivers] usb:1-1:0 UsbMassStorageDriver: usb0 (LUN 0): QEMU QEMU HARDDISK, 524288 blocks of 512 bytes
+[StorageManager] usb0 registered by UsbMassStorageDriver (primary)
+[Drivers] usb:1-1:0 UsbMassStorageDriver published block &quot;usb0&quot; (consumed)
+[Drivers] usb:1-1:0 UsbMassStorageDriver: 1 unit(s), max LUN 0
+[Drivers] usb:1-1:0 offer UsbMassStorageDriver -&gt; bound
+</code></pre>
+<p data-audio="aa978c4cdada13aa">For interactive debugging on top of the serial log, see <a href="debugging.html">Debugging with VSCode and QEMU</a>.</p>
+<h2 id="summary" data-audio="d3d604060513d7da">Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set up once before the main loop</td>
+<td><code>BeforeRun()</code></td>
+</tr>
+<tr>
+<td>Write the main loop body</td>
+<td><code>Run()</code></td>
+</tr>
+<tr>
+<td>Clean up after the loop ends</td>
+<td><code>AfterRun()</code></td>
+</tr>
+<tr>
+<td>End the main loop</td>
+<td><code>Stop()</code></td>
+</tr>
+<tr>
+<td>Run early setup before the console exists</td>
+<td><code>OnBoot()</code></td>
+</tr>
+<tr>
+<td>Bring the console up on a headless kernel</td>
+<td><code>KernelConsole.Initialize()</code></td>
+</tr>
+<tr>
+<td>Take over the whole lifecycle</td>
+<td><code>Start()</code></td>
+</tr>
+<tr>
+<td>Read the kernel command line</td>
+<td><code>Environment.GetCommandLineArgs()</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/startup.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/driver-concepts/buses.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/driver-concepts/buses.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,26 +88,23 @@
 
 
 <p><a id="buses-and-enumeration"></a></p>
-<h1 id="bus-et-énumération">Bus et énumération</h1>
-<p>Un bus relie des périphériques au processeur, et l'énumération est la façon dont le logiciel découvre ce qui s'y trouve. PCI et USB peuvent être énumérés parce que chaque périphérique répond à un endroit prévisible avec une description standard de lui-même : le logiciel lit l'identifiant de fabricant à chaque adresse PCI, où un emplacement vide se lit avec tous les bits à un (<a href="pci.html">PCI</a>), et demande ses descripteurs à chaque nouveau périphérique <a href="usb.html">USB</a>.</p>
-<p>D'autres périphériques n'offrent aucun endroit de ce genre où les interroger. Le contrôleur <a href="ps2.html">PS/2</a> d'un PC se trouve à des ports d'E/S fixes, les périphériques d'une machine ARM à des adresses mémoire fixes, et le pont hôte PCI, d'où part tout balayage PCI, en fait partie. Lire une adresse où rien ne répond peut provoquer une faute, et un périphérique qui répond n'a aucun moyen standard de dire ce qu'il est : ces périphériques de plateforme doivent donc être décrits au noyau. Sur les PC et les serveurs ARM, ce sont les tables ACPI du firmware qui les décrivent. Sur de nombreuses cartes ARM, c'est un device tree : une structure que le chargeur d'amorçage transmet, dont les nœuds listent les registres, les interruptions et les chaînes compatibles de chaque périphérique, c'est-à-dire les noms des modèles de programmation qu'il suit. Une machine à la disposition fixe, comme la machine virt de QEMU, peut aussi être décrite par une table dans le noyau.</p>
-<p>Les deux sortes de périphériques se combinent en un arbre. La description fournit les racines, et le pilote d'une racine qui est un contrôleur de bus énumère son bus et publie ce qu'il y trouve comme enfants, auxquels d'autres pilotes se lieront : un hôte PCI donne des fonctions PCI, dont l'une peut être un contrôleur USB qui donne des périphériques USB.</p>
-<p>Le piège est que rien ne vient confirmer une description. Un périphérique qu'elle omet est invisible, et un périphérique qu'elle liste mais qui est absent laisse un pilote sonder des adresses vides.</p>
-<p>Dans le kit de pilotes, les nœuds de plateforme sont publiés au démarrage par la description de la machine : sur x64, la disposition fixe d'un PC avec le contrôleur 8042 (<code>pnp0303</code>) et l'hôte PCI (<code>pci-host-legacy</code>) ; sur ARM64, l'hôte PCI issu d'ACPI ou du device tree, et chaque emplacement <code>virtio,mmio</code> occupé, issu du device tree ou de la disposition fixe de la machine virt (<a href="../drivers.html#platform-nodes">Nœuds de plateforme</a>). Les pilotes les mettent en correspondance avec <code>PlatformMatch.Compatible</code>, et un pilote de bus ajoute des enfants avec <code>binding.PublishChild</code>, si bien que les <code>Parent</code> et <code>Children</code> de chaque nœud forment l'arbre (<a href="../drivers.html#publishing-child-nodes">Publier des nœuds enfants</a>, <a href="../drivers.html#buses">Bus</a>).</p>
+<h1 id="bus-et-énumération" data-audio="ece0f4ac9c2828c2">Bus et énumération</h1>
+<p data-audio="0cc9ba684c72ee8a">Un bus relie des périphériques au processeur, et l'énumération est la façon dont le logiciel découvre ce qui s'y trouve. PCI et USB peuvent être énumérés parce que chaque périphérique répond à un endroit prévisible avec une description standard de lui-même : le logiciel lit l'identifiant de fabricant à chaque adresse PCI, où un emplacement vide se lit avec tous les bits à un (<a href="pci.html">PCI</a>), et demande ses descripteurs à chaque nouveau périphérique <a href="usb.html">USB</a>.</p>
+<p data-audio="d9a7767413ee2f9f">D'autres périphériques n'offrent aucun endroit de ce genre où les interroger. Le contrôleur <a href="ps2.html">PS/2</a> d'un PC se trouve à des ports d'E/S fixes, les périphériques d'une machine ARM à des adresses mémoire fixes, et le pont hôte PCI, d'où part tout balayage PCI, en fait partie. Lire une adresse où rien ne répond peut provoquer une faute, et un périphérique qui répond n'a aucun moyen standard de dire ce qu'il est : ces périphériques de plateforme doivent donc être décrits au noyau. Sur les PC et les serveurs ARM, ce sont les tables ACPI du firmware qui les décrivent. Sur de nombreuses cartes ARM, c'est un device tree : une structure que le chargeur d'amorçage transmet, dont les nœuds listent les registres, les interruptions et les chaînes compatibles de chaque périphérique, c'est-à-dire les noms des modèles de programmation qu'il suit. Une machine à la disposition fixe, comme la machine virt de QEMU, peut aussi être décrite par une table dans le noyau.</p>
+<p data-audio="0f7c5cd3ca51c988">Les deux sortes de périphériques se combinent en un arbre. La description fournit les racines, et le pilote d'une racine qui est un contrôleur de bus énumère son bus et publie ce qu'il y trouve comme enfants, auxquels d'autres pilotes se lieront : un hôte PCI donne des fonctions PCI, dont l'une peut être un contrôleur USB qui donne des périphériques USB.</p>
+<p data-audio="488a6e2100a2edb4">Le piège est que rien ne vient confirmer une description. Un périphérique qu'elle omet est invisible, et un périphérique qu'elle liste mais qui est absent laisse un pilote sonder des adresses vides.</p>
+<p data-audio="fb23627ca17a2da8">Dans le kit de pilotes, les nœuds de plateforme sont publiés au démarrage par la description de la machine : sur x64, la disposition fixe d'un PC avec le contrôleur 8042 (<code>pnp0303</code>) et l'hôte PCI (<code>pci-host-legacy</code>) ; sur ARM64, l'hôte PCI issu d'ACPI ou du device tree, et chaque emplacement <code>virtio,mmio</code> occupé, issu du device tree ou de la disposition fixe de la machine virt (<a href="../drivers.html#platform-nodes">Nœuds de plateforme</a>). Les pilotes les mettent en correspondance avec <code>PlatformMatch.Compatible</code>, et un pilote de bus ajoute des enfants avec <code>binding.PublishChild</code>, si bien que les <code>Parent</code> et <code>Children</code> de chaque nœud forment l'arbre (<a href="../drivers.html#publishing-child-nodes">Publier des nœuds enfants</a>, <a href="../drivers.html#buses">Bus</a>).</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/driver-concepts/buses.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/driver-concepts/buses.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

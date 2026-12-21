@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/debugging.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/debugging.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,11 +88,11 @@
 
 
 <p><a id="debugging-with-vs-code-and-qemu"></a></p>
-<h1 id="déboguer-avec-vs-code-et-qemu">Déboguer avec VS Code et QEMU</h1>
-<p>Le débogage du noyau passe par GDB à distance : QEMU expose un serveur GDB sur <code>localhost:1234</code>, VS Code s'y connecte avec <code>cppdbg</code>, et les points d'arrêt se posent directement dans l'éditeur. Le modèle <code>cosmos new</code> fournit les fichiers <code>.vscode/launch.json</code> et <code>.vscode/tasks.json</code> nécessaires, déjà configurés.</p>
+<h1 id="déboguer-avec-vs-code-et-qemu" data-audio="859e92854e2d78b9">Déboguer avec VS Code et QEMU</h1>
+<p data-audio="f0d9a3a7ebea1da7">Le débogage du noyau passe par GDB à distance : QEMU expose un serveur GDB sur <code>localhost:1234</code>, VS Code s'y connecte avec <code>cppdbg</code>, et les points d'arrêt se posent directement dans l'éditeur. Le modèle <code>cosmos new</code> fournit les fichiers <code>.vscode/launch.json</code> et <code>.vscode/tasks.json</code> nécessaires, déjà configurés.</p>
 <hr>
 <p><a id="prerequisites"></a></p>
-<h2 id="prérequis">Prérequis</h2>
+<h2 id="prérequis" data-audio="fcd6296bb6c004a1">Prérequis</h2>
 <table>
 <thead>
 <tr>
@@ -124,24 +124,24 @@
 </tr>
 </tbody>
 </table>
-<p><code>cosmos check</code> vérifie la chaîne d'outils. Sous Debian/Ubuntu, <code>apt install gdb gdb-multiarch</code> installe les deux débogueurs.</p>
+<p data-audio="7a41b4dda4c32575"><code>cosmos check</code> vérifie la chaîne d'outils. Sous Debian/Ubuntu, <code>apt install gdb gdb-multiarch</code> installe les deux débogueurs.</p>
 <hr>
 <p><a id="debugging-a-kernel-created-with-cosmos-new"></a></p>
-<h2 id="déboguer-un-noyau-créé-avec-cosmos-new">Déboguer un noyau créé avec <code>cosmos new</code></h2>
+<h2 id="déboguer-un-noyau-créé-avec-cosmos-new" data-audio="94c26031eaa8fd32">Déboguer un noyau créé avec <code>cosmos new</code></h2>
 <ol>
-<li>Ouvrez le dossier du noyau dans VS Code.</li>
-<li>Placez des points d'arrêt dans le code source de votre noyau.</li>
-<li>Ouvrez la vue <strong>Exécuter et déboguer</strong> et sélectionnez <strong>Debug x64 Kernel</strong> (ou <strong>Debug ARM64 Kernel</strong>).</li>
-<li>Appuyez sur F5. La tâche préalable au lancement compile le noyau, démarre QEMU avec <code>-s -S</code> (serveur GDB, exécution figée au démarrage), puis le débogueur s'y attache. L'exécution s'arrête sur vos points d'arrêt.</li>
+<li data-audio="d75bc10158db48e9">Ouvrez le dossier du noyau dans VS Code.</li>
+<li data-audio="0c09dc2a716b74fa">Placez des points d'arrêt dans le code source de votre noyau.</li>
+<li data-audio="102db063abd07ff6">Ouvrez la vue <strong>Exécuter et déboguer</strong> et sélectionnez <strong>Debug x64 Kernel</strong> (ou <strong>Debug ARM64 Kernel</strong>).</li>
+<li data-audio="d0d3bdd3a2c79ea3">Appuyez sur F5. La tâche préalable au lancement compile le noyau, démarre QEMU avec <code>-s -S</code> (serveur GDB, exécution figée au démarrage), puis le débogueur s'y attache. L'exécution s'arrête sur vos points d'arrêt.</li>
 </ol>
 <hr>
 <p><a id="serial-log"></a></p>
-<h2 id="journal-série">Journal série</h2>
-<p>Chaque phase de démarrage du noyau écrit dans le port série (COM1 sur x64, PL011 sur ARM64), que <code>cosmos run</code> relie à votre terminal. Quand un noyau ne démarre pas, ou plante avant que le débogueur ne soit utile, le journal série est la première chose à lire ; voir <a href="startup.html">Démarrage du noyau</a> pour un parcours phase par phase et pour savoir comment résoudre les adresses de plantage en symboles.</p>
+<h2 id="journal-série" data-audio="d3e5f92a2b1410e0">Journal série</h2>
+<p data-audio="42c5edcc63cbcc54">Chaque phase de démarrage du noyau écrit dans le port série (COM1 sur x64, PL011 sur ARM64), que <code>cosmos run</code> relie à votre terminal. Quand un noyau ne démarre pas, ou plante avant que le débogueur ne soit utile, le journal série est la première chose à lire ; voir <a href="startup.html">Démarrage du noyau</a> pour un parcours phase par phase et pour savoir comment résoudre les adresses de plantage en symboles.</p>
 <hr>
 <p><a id="writing-to-the-serial-log"></a></p>
-<h2 id="écrire-dans-le-journal-série">Écrire dans le journal série</h2>
-<p><code>Log</code> place votre propre sortie sur ce même flux. C'est le pendant de <code>Console.WriteLine</code>, et la différence compte précisément dans les cas où vous avez besoin d'un journal : <code>Console</code> dessine sur le canvas du framebuffer, il lui faut donc des graphismes déjà initialisés, il redessine l'écran à chaque écriture et il alloue. <code>Log</code> écrit directement sur le port série, de manière synchrone, sans allocation pour les chaînes et les nombres, et fonctionne dès la première ligne de <code>BeforeRun</code>, avant qu'il n'existe une console où écrire comme après qu'un plantage a emporté le framebuffer avec lui.</p>
+<h2 id="écrire-dans-le-journal-série" data-audio="80ff8ec5499e60a5">Écrire dans le journal série</h2>
+<p data-audio="3f12ff07e1dd72c8"><code>Log</code> place votre propre sortie sur ce même flux. C'est le pendant de <code>Console.WriteLine</code>, et la différence compte précisément dans les cas où vous avez besoin d'un journal : <code>Console</code> dessine sur le canvas du framebuffer, il lui faut donc des graphismes déjà initialisés, il redessine l'écran à chaque écriture et il alloue. <code>Log</code> écrit directement sur le port série, de manière synchrone, sans allocation pour les chaînes et les nombres, et fonctionne dès la première ligne de <code>BeforeRun</code>, avant qu'il n'existe une console où écrire comme après qu'un plantage a emporté le framebuffer avec lui.</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.System.Diagnostics;
 using Cosmos.Kernel.System.Storage;
 
@@ -151,7 +151,7 @@ Log.WriteString(&quot; device(s), &quot;);
 Log.WriteNumber(StorageManager.Partitions.Count);
 Log.WriteString(&quot; partition(s)\n&quot;);
 </code></pre>
-<p>Il n'y a pas de <code>WriteLine</code> : ajoutez <code>&quot;\n&quot;</code> vous-même, comme le fait le noyau partout.</p>
+<p data-audio="b5217d230c0b9025">Il n'y a pas de <code>WriteLine</code> : ajoutez <code>&quot;\n&quot;</code> vous-même, comme le fait le noyau partout.</p>
 <table>
 <thead>
 <tr>
@@ -186,30 +186,27 @@ Log.WriteString(&quot; partition(s)\n&quot;);
 </tr>
 </tbody>
 </table>
-<p>Préférez <code>WriteString</code> et <code>WriteNumber</code> à <code>Write</code> sur tout chemin qui s'exécute souvent ou tôt. La liste d'arguments de <code>Write</code> est construite sur la pile et ne coûte rien, mais un nombre ou un <code>bool</code> qui lui est passé subit d'abord un boxing, et cet objet boxé est une allocation sur le tas que les surcharges typées n'effectuent pas.</p>
-<p>Le port série lui-même dépend du commutateur de fonctionnalité <code>CosmosEnableUART</code>. Quand il est désactivé, les appels retournent toujours normalement, mais rien n'atteint le flux série : un noyau qui désactive ce commutateur ne doit donc pas compter sur <code>Log</code> pour quoi que ce soit qu'il a besoin de relire.</p>
+<p data-audio="1513cac914b9db64">Préférez <code>WriteString</code> et <code>WriteNumber</code> à <code>Write</code> sur tout chemin qui s'exécute souvent ou tôt. La liste d'arguments de <code>Write</code> est construite sur la pile et ne coûte rien, mais un nombre ou un <code>bool</code> qui lui est passé subit d'abord un boxing, et cet objet boxé est une allocation sur le tas que les surcharges typées n'effectuent pas.</p>
+<p data-audio="597016bb5411e699">Le port série lui-même dépend du commutateur de fonctionnalité <code>CosmosEnableUART</code>. Quand il est désactivé, les appels retournent toujours normalement, mais rien n'atteint le flux série : un noyau qui désactive ce commutateur ne doit donc pas compter sur <code>Log</code> pour quoi que ce soit qu'il a besoin de relire.</p>
 <hr>
 <p><a id="known-limitations"></a></p>
-<h2 id="limitations-connues">Limitations connues</h2>
+<h2 id="limitations-connues" data-audio="c918f78f1406651a">Limitations connues</h2>
 <ul>
-<li>L'expérience de débogage dans VS Code souffre de bugs de correspondance avec le code source et d'inspection des variables (voir la <a href="../../roadmap.html">feuille de route</a>) ; le pas à pas et les points d'arrêt fonctionnent, mais l'inspection de certaines variables locales peut afficher des valeurs fausses ou absentes.</li>
-<li>Le débogage suppose QEMU. VMware, VirtualBox et Hyper-V sont des cibles non testées.</li>
-<li>Le débogage ARM64 sous émulation TCG est lent : attendez-vous à des pauses de plusieurs secondes lors des opérations de pas à pas sur les gros noyaux.</li>
+<li data-audio="c6306f38a9e246f9">L'expérience de débogage dans VS Code souffre de bugs de correspondance avec le code source et d'inspection des variables (voir la <a href="../../roadmap.html">feuille de route</a>) ; le pas à pas et les points d'arrêt fonctionnent, mais l'inspection de certaines variables locales peut afficher des valeurs fausses ou absentes.</li>
+<li data-audio="5560954d130eb2a7">Le débogage suppose QEMU. VMware, VirtualBox et Hyper-V sont des cibles non testées.</li>
+<li data-audio="7ee642f7e1defa0f">Le débogage ARM64 sous émulation TCG est lent : attendez-vous à des pauses de plusieurs secondes lors des opérations de pas à pas sur les gros noyaux.</li>
 </ul>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/debugging.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/debugging.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

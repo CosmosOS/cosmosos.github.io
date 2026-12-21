@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/user/driver-concepts/interrupt-context.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/driver-concepts/interrupt-context.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -85,27 +85,24 @@
         </div>
 
         <article data-uid="">
-<h1 id="interrupt-context">Interrupt context</h1>
+<h1 id="interrupt-context" data-audio="424cc421203832d8">Interrupt context</h1>
 
-<p>When a device raises an interrupt, the CPU stops the running code at the next <a href="../../dev/sched-concepts/instruction-boundary.html">instruction boundary</a> and jumps to a handler. The handler is not a thread: it borrows the stack of whatever it interrupted and runs with interrupts masked, so nothing else runs on that CPU until it returns, not even the timer tick that drives <a href="../../dev/sched-concepts/preemption.html">preemption</a>. A handler runs in interrupt context, and everything else in thread context.</p>
-<p>A handler therefore cannot wait. Waiting means giving the CPU to another thread, and a handler has no thread to park: one that sleeps, waits for an event or spins on a lock the interrupted code holds waits forever. Kernels split interrupt work in two. The top half, in the handler, acknowledges the device and wakes whoever waits. The bottom half runs later in thread context, where it may block and take ordinary locks.</p>
-<p>Data a handler shares with a thread needs a spin lock that disables interrupts while held, or the handler can fire on the holder's CPU and spin forever on a thread that cannot run until the handler returns. Such a lock is held briefly, never across a wait.</p>
-<p>In the driver kit, a handler acknowledges through its register window and hands off through its <code>InterruptContext</code>: <code>Mask()</code> masks its source, <code>Signal(DeviceEvent)</code> wakes a waiting thread, and <code>Schedule(WorkItem)</code> queues the bottom half on the kit worker, while <code>DeviceLock.Acquire()</code> is the spin lock that disables interrupts. The guard catches calls to <code>DeviceBinding</code> methods and to some access-object members, such as <code>UsbAccess</code> transfers and <code>Ps2Access.TryCommand</code>: it halts the kernel in a real interrupt, naming the member, and throws in a synthetic dispatch, where the kit records the fault and masks the source.</p>
-<p>The kit also adds a rule of its own: a driver's handler must not allocate. The kernel's own handlers do, and the garbage collector tolerates it; this is a safety rule, because an allocation can pull in runtime machinery that misbehaves in interrupt context, notably interface dispatch resolution and exception throwing. Nothing detects an allocation: the guard runs only inside those kit members, never in the driver's own code. See <a href="../drivers.html#the-two-execution-contexts-and-the-guard">The two execution contexts and the guard</a>, <a href="../drivers.html#work-items">Work items</a> and <a href="../drivers.html#device-locks">Device locks</a>.</p>
+<p data-audio="31a4c2c4a67bc9fe">When a device raises an interrupt, the CPU stops the running code at the next <a href="../../dev/sched-concepts/instruction-boundary.html">instruction boundary</a> and jumps to a handler. The handler is not a thread: it borrows the stack of whatever it interrupted and runs with interrupts masked, so nothing else runs on that CPU until it returns, not even the timer tick that drives <a href="../../dev/sched-concepts/preemption.html">preemption</a>. A handler runs in interrupt context, and everything else in thread context.</p>
+<p data-audio="016734179dc737a5">A handler therefore cannot wait. Waiting means giving the CPU to another thread, and a handler has no thread to park: one that sleeps, waits for an event or spins on a lock the interrupted code holds waits forever. Kernels split interrupt work in two. The top half, in the handler, acknowledges the device and wakes whoever waits. The bottom half runs later in thread context, where it may block and take ordinary locks.</p>
+<p data-audio="b9946d29b87fdc30">Data a handler shares with a thread needs a spin lock that disables interrupts while held, or the handler can fire on the holder's CPU and spin forever on a thread that cannot run until the handler returns. Such a lock is held briefly, never across a wait.</p>
+<p data-audio="d2fa8a8041442d89">In the driver kit, a handler acknowledges through its register window and hands off through its <code>InterruptContext</code>: <code>Mask()</code> masks its source, <code>Signal(DeviceEvent)</code> wakes a waiting thread, and <code>Schedule(WorkItem)</code> queues the bottom half on the kit worker, while <code>DeviceLock.Acquire()</code> is the spin lock that disables interrupts. The guard catches calls to <code>DeviceBinding</code> methods and to some access-object members, such as <code>UsbAccess</code> transfers and <code>Ps2Access.TryCommand</code>: it halts the kernel in a real interrupt, naming the member, and throws in a synthetic dispatch, where the kit records the fault and masks the source.</p>
+<p data-audio="0d4365a5083e9118">The kit also adds a rule of its own: a driver's handler must not allocate. The kernel's own handlers do, and the garbage collector tolerates it; this is a safety rule, because an allocation can pull in runtime machinery that misbehaves in interrupt context, notably interface dispatch resolution and exception throwing. Nothing detects an allocation: the guard runs only inside those kit members, never in the driver's own code. See <a href="../drivers.html#the-two-execution-contexts-and-the-guard">The two execution contexts and the guard</a>, <a href="../drivers.html#work-items">Work items</a> and <a href="../drivers.html#device-locks">Device locks</a>.</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/user/driver-concepts/interrupt-context.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/driver-concepts/interrupt-context.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

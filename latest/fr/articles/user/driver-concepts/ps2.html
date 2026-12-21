@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/driver-concepts/ps2.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/driver-concepts/ps2.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,25 +88,22 @@
 
 
 <p><a id="ps2-and-the-8042-controller"></a></p>
-<h1 id="ps2-et-le-contrôleur-8042">PS/2 et le contrôleur 8042</h1>
-<p>PS/2 est l'interface clavier et souris des PC compatibles IBM. Chaque périphérique dialogue par une ligne série avec un contrôleur de la carte mère, le 8042, qui doit son nom au microcontrôleur Intel du PC/AT ; beaucoup de PC en fournissent encore un, parfois émulé par le firmware. Son premier port sert au clavier et son second, le port auxiliaire, à une souris ; le CPU l'atteint par deux <a href="registers.html">ports d'E/S</a> : <code>0x60</code> transporte les octets de données dans les deux sens, et <code>0x64</code> est le registre d'état en lecture et reçoit les commandes du contrôleur en écriture. Le port clavier lève l'IRQ 1, le port souris l'IRQ 12.</p>
-<p>Les commandes se situent à deux niveaux. Celles du contrôleur lui-même, écrites sur <code>0x64</code>, lisent et écrivent son octet de configuration, lancent son auto-test et testent ou activent chaque port. Les commandes d'un périphérique s'écrivent comme des données sur <code>0x60</code>, à destination du second port après un <code>0xD4</code> écrit sur <code>0x64</code> : réinitialiser, identifier, régler les voyants du clavier, activer le balayage. Le périphérique acquitte chaque octet de commande par <code>0xFA</code>, ou le redemande par <code>0xFE</code>, puis envoie sa réponse éventuelle ; une réinitialisation reçoit la réponse <code>0xAA</code> une fois que le périphérique a réussi son auto-test.</p>
-<p>Une fois le balayage activé, le clavier envoie un code pour chaque appui de touche et un autre pour chaque relâchement, dans l'un des trois jeux de scancodes, et le contrôleur peut traduire le jeu 2 dans l'ancien jeu 1. Une souris, une fois qu'elle signale ses mouvements, envoie des paquets de mouvement de trois octets, quatre pour une souris à molette. Le piège est le port de données partagé : les acquittements et les réponses d'une commande arrivent sans étiquette au milieu du flux, si bien qu'un pilote qui envoie une commande pendant que l'utilisateur tape doit trier les octets qu'il lit.</p>
-<p>Dans le kit de pilotes, <code>I8042Driver</code> possède le contrôleur : il le teste ainsi que ses deux ports, active la traduction pour que le port clavier délivre des codes du jeu 1, connecte l'IRQ 1 et l'IRQ 12 ou scrute à la place, et publie un nœud par port fonctionnel. Un pilote de classe dialogue à travers <code>Ps2Access</code>, dont <code>TryCommand</code> attend chaque <code>Acknowledge</code>, renvoie à chaque <code>Resend</code> jusqu'à <code>MaxResends</code> fois et recueille la réponse ; tout autre octet rejoint le flux que le gestionnaire d'interruption vide avec <code>TryReceive</code>. Voir <a href="../drivers.html#ps2-devices">Périphériques PS/2</a> et <a href="../drivers.html#the-ps2-access-object">L'objet d'accès PS/2</a>.</p>
+<h1 id="ps2-et-le-contrôleur-8042" data-audio="a88c2d9829f451da">PS/2 et le contrôleur 8042</h1>
+<p data-audio="a6c81f40f7ce31d1">PS/2 est l'interface clavier et souris des PC compatibles IBM. Chaque périphérique dialogue par une ligne série avec un contrôleur de la carte mère, le 8042, qui doit son nom au microcontrôleur Intel du PC/AT ; beaucoup de PC en fournissent encore un, parfois émulé par le firmware. Son premier port sert au clavier et son second, le port auxiliaire, à une souris ; le CPU l'atteint par deux <a href="registers.html">ports d'E/S</a> : <code>0x60</code> transporte les octets de données dans les deux sens, et <code>0x64</code> est le registre d'état en lecture et reçoit les commandes du contrôleur en écriture. Le port clavier lève l'IRQ 1, le port souris l'IRQ 12.</p>
+<p data-audio="c5de54b9726d05a7">Les commandes se situent à deux niveaux. Celles du contrôleur lui-même, écrites sur <code>0x64</code>, lisent et écrivent son octet de configuration, lancent son auto-test et testent ou activent chaque port. Les commandes d'un périphérique s'écrivent comme des données sur <code>0x60</code>, à destination du second port après un <code>0xD4</code> écrit sur <code>0x64</code> : réinitialiser, identifier, régler les voyants du clavier, activer le balayage. Le périphérique acquitte chaque octet de commande par <code>0xFA</code>, ou le redemande par <code>0xFE</code>, puis envoie sa réponse éventuelle ; une réinitialisation reçoit la réponse <code>0xAA</code> une fois que le périphérique a réussi son auto-test.</p>
+<p data-audio="75aa6903b3b322f8">Une fois le balayage activé, le clavier envoie un code pour chaque appui de touche et un autre pour chaque relâchement, dans l'un des trois jeux de scancodes, et le contrôleur peut traduire le jeu 2 dans l'ancien jeu 1. Une souris, une fois qu'elle signale ses mouvements, envoie des paquets de mouvement de trois octets, quatre pour une souris à molette. Le piège est le port de données partagé : les acquittements et les réponses d'une commande arrivent sans étiquette au milieu du flux, si bien qu'un pilote qui envoie une commande pendant que l'utilisateur tape doit trier les octets qu'il lit.</p>
+<p data-audio="165e05f5de0d0373">Dans le kit de pilotes, <code>I8042Driver</code> possède le contrôleur : il le teste ainsi que ses deux ports, active la traduction pour que le port clavier délivre des codes du jeu 1, connecte l'IRQ 1 et l'IRQ 12 ou scrute à la place, et publie un nœud par port fonctionnel. Un pilote de classe dialogue à travers <code>Ps2Access</code>, dont <code>TryCommand</code> attend chaque <code>Acknowledge</code>, renvoie à chaque <code>Resend</code> jusqu'à <code>MaxResends</code> fois et recueille la réponse ; tout autre octet rejoint le flux que le gestionnaire d'interruption vide avec <code>TryReceive</code>. Voir <a href="../drivers.html#ps2-devices">Périphériques PS/2</a> et <a href="../drivers.html#the-ps2-access-object">L'objet d'accès PS/2</a>.</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/driver-concepts/ps2.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/driver-concepts/ps2.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

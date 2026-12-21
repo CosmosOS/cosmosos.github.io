@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/user/driver-concepts/physical-addresses.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/driver-concepts/physical-addresses.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -85,27 +85,24 @@
         </div>
 
         <article data-uid="">
-<h1 id="physical-addresses">Physical addresses</h1>
+<h1 id="physical-addresses" data-audio="3e89cda6b0696296">Physical addresses</h1>
 
-<p>Code running on a CPU with paging never names memory directly. Every pointer it holds is a virtual address, which the memory management unit translates through page tables into a physical address, the location the memory bus actually carries, in RAM or in a device's register space. Translation works page by page, usually 4 KiB at a time, and neighboring virtual pages need not map to neighboring physical ones.</p>
-<p>A device sits outside that translation. When it reads or writes memory by <a href="dma.html">DMA</a>, it puts an address on the bus with no page table to consult, so a driver gives it the physical address of a buffer, never the pointer its own code uses. An IOMMU can give devices a translation of their own; without one, the device address is the physical address. The split also runs the other way: a device's <a href="registers.html">registers</a> sit at a physical address, which the kernel maps into the virtual address space before the CPU can reach them.</p>
-<p>Two constraints follow. A buffer contiguous in virtual memory may be scattered across physical pages, while a device told to transfer N bytes from an address reads N physically consecutive bytes, so a driver allocates physically contiguous memory or describes a scattered buffer as a list of fragments. Devices also impose alignment: a register that holds a base address often ignores its low bits, and some structures must not cross a page boundary.</p>
-<p>The trap is that both kinds of address are plain integers. Nothing stops a driver from handing a device a virtual address, and the device then reads or writes an unrelated physical location, with no fault to show where.</p>
-<p>In the driver kit, a <code>DmaBuffer</code> from <code>binding.AllocateDma(length, alignment)</code> hands out both views together: it is physically contiguous, starts at least on a 4 KiB boundary, and carries <code>Span</code> for the CPU and <code>PhysicalAddress</code> for the device. A node's memory windows (<code>DeviceResource.PhysicalBase</code>, and <code>PciBar.Base</code> for a memory BAR) are physical addresses that <code>MapRegisters</code> and <code>MapRegion</code> make reachable, and the kernel sets up no IOMMU, so a physical address is what a device uses. See <a href="../drivers.html#dma-memory">DMA memory</a> and <a href="../drivers.html#bar-resources">BAR resources</a>.</p>
+<p data-audio="731fd98f5e6a75a2">Code running on a CPU with paging never names memory directly. Every pointer it holds is a virtual address, which the memory management unit translates through page tables into a physical address, the location the memory bus actually carries, in RAM or in a device's register space. Translation works page by page, usually 4 KiB at a time, and neighboring virtual pages need not map to neighboring physical ones.</p>
+<p data-audio="6aba7b9ae4a4a623">A device sits outside that translation. When it reads or writes memory by <a href="dma.html">DMA</a>, it puts an address on the bus with no page table to consult, so a driver gives it the physical address of a buffer, never the pointer its own code uses. An IOMMU can give devices a translation of their own; without one, the device address is the physical address. The split also runs the other way: a device's <a href="registers.html">registers</a> sit at a physical address, which the kernel maps into the virtual address space before the CPU can reach them.</p>
+<p data-audio="716d3056707eb677">Two constraints follow. A buffer contiguous in virtual memory may be scattered across physical pages, while a device told to transfer N bytes from an address reads N physically consecutive bytes, so a driver allocates physically contiguous memory or describes a scattered buffer as a list of fragments. Devices also impose alignment: a register that holds a base address often ignores its low bits, and some structures must not cross a page boundary.</p>
+<p data-audio="d898ac6f0a345f73">The trap is that both kinds of address are plain integers. Nothing stops a driver from handing a device a virtual address, and the device then reads or writes an unrelated physical location, with no fault to show where.</p>
+<p data-audio="bb752c07f4e84fcb">In the driver kit, a <code>DmaBuffer</code> from <code>binding.AllocateDma(length, alignment)</code> hands out both views together: it is physically contiguous, starts at least on a 4 KiB boundary, and carries <code>Span</code> for the CPU and <code>PhysicalAddress</code> for the device. A node's memory windows (<code>DeviceResource.PhysicalBase</code>, and <code>PciBar.Base</code> for a memory BAR) are physical addresses that <code>MapRegisters</code> and <code>MapRegion</code> make reachable, and the kernel sets up no IOMMU, so a physical address is what a device uses. See <a href="../drivers.html#dma-memory">DMA memory</a> and <a href="../drivers.html#bar-resources">BAR resources</a>.</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/user/driver-concepts/physical-addresses.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/driver-concepts/physical-addresses.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

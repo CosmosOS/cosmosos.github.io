@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>在 Windows 上安装 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="在 Windows 上安装 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/install-windows.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="installing-on-windows"></a></p>
+<h1 id="在-windows-上安装">在 Windows 上安装</h1>
+<p>在 Windows 上，Cosmos 通过安装程序安装，x64 计算机和 ARM64 计算机各有一个安装程序。</p>
+<p>从 <a href="https://github.com/CosmosOS/Cosmos/releases">Releases</a> 页面下载并运行最新的安装程序：</p>
+<pre><code>CosmosSetup-&lt;version&gt;-windows.exe
+</code></pre>
+<p>安装程序会部署工具链（Clang、LLD、xorriso、QEMU 和 GDB）的预编译二进制文件，随后安装 Cosmos 补丁程序和 Dotnet 项目模板。</p>
+<p>安装程序会扫描您已安装的IDE（Visual Studio Code、Visual Studio 和 Rider），并建议在检测到的每个IDE中安装Cosmos扩展（参见<a href="install-ide-extensions.html">IDE扩展</a>）。</p>
+<div class="WARNING">
+<h5>警告</h5>
+<p>Visual Studio 必须处于关闭状态，且 Visual Studio 扩展会请求管理员权限，因为它将安装给所有用户。</p>
+</div>
+<div class="WARNING">
+<h5>警告</h5>
+<p>Rider 只有在至少启动过一次后才会被检测到。</p>
+</div>
+<p>安装完成后，打开一个新的终端并验证：</p>
+<pre><code class="lang-powershell">cosmos check
+</code></pre>
+<p>要卸载 Cosmos，请在 Windows 设置中使用“<strong>添加或删除程序</strong>”选项，选择要卸载的程序，然后运行该程序。</p>
+<p><a id="windows-on-arm"></a></p>
+<h2 id="arm-上的-windows">ARM 上的 Windows</h2>
+<p>采用 ARM64 处理器（例如 Snapdragon）的 Windows 计算机在同一 <a href="https://github.com/CosmosOS/Cosmos/releases">Releases</a> 页面上有专用的安装程序：</p>
+<pre><code>CosmosSetup-&lt;version&gt;-windows-arm64.exe
+</code></pre>
+<div class="WARNING">
+<h5>警告</h5>
+<p>计算机必须运行 Windows 11 系统，因为该系统已支持 x64 模拟，而某些工具仍以 x64 架构编译。</p>
+</div>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/install-windows.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

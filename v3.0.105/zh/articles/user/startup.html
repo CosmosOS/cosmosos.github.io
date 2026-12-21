@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>内核启动 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="内核启动 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/startup.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="kernel-startup"></a></p>
+<h1 id="内核启动">内核启动</h1>
+<p>在本文中，我们将探讨从计算机通电到首次调用内核方法之间的过程：启动链、初始化阶段以及内核所依赖的生命周期。</p>
+<p>如果你之前使用的是 Gen2，主要区别如下：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Gen2</th>
+<th>Gen3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>编译器</td>
+<td>IL2CPU</td>
+<td>.NET NativeAOT（ILC）+ Cosmos 的 IL patcher</td>
+</tr>
+<tr>
+<td>固件</td>
+<td>BIOS</td>
+<td>UEFI，x64 和 ARM64 均如此</td>
+</tr>
+<tr>
+<td>引导加载程序</td>
+<td>Limine</td>
+<td>Limine</td>
+</tr>
+<tr>
+<td>入口衔接机制</td>
+<td>由 IL2CPU 生成对 <code>Kernel.Start()</code> 的调用</td>
+<td>由源代码生成器生成 <code>CosmosEntryPoint.Main()</code></td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td><code>BeforeRun</code> / <code>Run</code> / <code>AfterRun</code></td>
+<td><code>BeforeRun</code> / <code>Run</code> / <code>AfterRun</code>（未变）</td>
+</tr>
+</tbody>
+</table>
+<p>从通电到你的内核主循环的各个步骤都有专门的页面：</p>
+<ul>
+<li><a href="startup-boot-chain.html">启动链</a>介绍机器从通电到调用你的内核的 <code>Start()</code> 的过程。</li>
+<li><a href="startup-managed-kernel.html">托管内核如何启动</a>详细介绍这条链的第三个阶段，即 C# 运行时和 Cosmos 包启动的阶段。</li>
+<li><a href="startup-entry-point.html">生成的入口点</a> 详细介绍了第四个阶段，即 SDK 为您生成的 <code>Main()</code> 方法，该方法用于启动您的内核。</li>
+<li><a href="startup-lifecycle.html">托管内核的生命周期</a>介绍你的内核的 <code>Start()</code> 所做的事情，从启用中断一直到调用你的 <code>BeforeRun()</code>、<code>Run()</code> 和 <code>AfterRun()</code>。</li>
+</ul>
+<p><a id="a-minimal-kernel"></a></p>
+<h2 id="最小内核">最小内核</h2>
+<pre><code class="lang-csharp">using System;
+using Sys = Cosmos.Kernel.System;
+
+namespace MyOS;
+
+public class Kernel : Sys.Kernel
+{
+    protected override void BeforeRun()
+    {
+        Console.WriteLine(&quot;Cosmos booted successfully!&quot;);
+    }
+
+    protected override void Run()
+    {
+        Console.Write(&quot;Input: &quot;);
+        string? input = Console.ReadLine();
+        Console.Write(&quot;Text typed: &quot;);
+        Console.WriteLine(input);
+    }
+}
+</code></pre>
+<ul>
+<li><code>BeforeRun()</code>：一次性的初始化工作（挂载<a href="filesystem.html">文件系统</a>、配置<a href="network.html">网络</a>、绘制启动画面）。</li>
+<li><code>Run()</code>：主循环的循环体。它一返回就会被再次调用，因此它本身不需要循环；请保持它可重入。</li>
+<li><code>Stop()</code>：可以在任何地方调用，用于在当前的 <code>Run()</code> 完成后退出循环。</li>
+<li><code>AfterRun()</code>：循环结束后可选的清理工作。</li>
+</ul>
+<div class="WARNING">
+<h5>警告</h5>
+<p><code>Run()</code> 中未捕获的异常会传播到循环之外，因此如果某条命令失败不应导致内核崩溃，请用 <code>try</code>/<code>catch</code> 包裹循环体。</p>
+</div>
+<p><a id="customizing-startup"></a></p>
+<h2 id="自定义启动过程">自定义启动过程</h2>
+<p><code>OnBoot()</code> 在控制台存在之前运行，是进行你自己的早期初始化的合适位置。此时中断已经启用，驱动阶段也已运行，因此从这里开始，驱动程序已绑定的设备都可以使用；必须在中断关闭时运行的代码，应当放在对 <code>Start()</code> 本身的重写中：</p>
+<pre><code class="lang-csharp">protected override void OnBoot()
+{
+    base.OnBoot();   // keep the KernelConsole setup; drop this line to boot headless
+
+    // your early initialization here
+}
+</code></pre>
+<div class="NOTE">
+<h5>注意</h5>
+<p>一个无控制台内核若后续需要 <code>Console</code> 输出，需自行调用 <code>KernelConsole.Initialize()</code>：<code>Console.WriteLine</code> 并不会自动启动控制台。该调用具有幂等性，因此无论 <code>base.OnBoot()</code> 是否已执行，调用都是安全的；当图形功能被编译掉、未发布显示器，或显示器无模式时，该方法将返回 <code>false</code>。</p>
+</div>
+<div class="NOTE">
+<h5>注意</h5>
+<p>如果需要完全的控制，你可以重写 <code>Start()</code> 本身并接管生命周期：<a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.System/Kernel.cs"><code>Cosmos.Kernel.System/Kernel.cs</code></a> 中的默认实现很短，是一个很好的复制起点。</p>
+</div>
+<p><a id="the-kernel-command-line"></a></p>
+<h2 id="内核命令行">内核命令行</h2>
+<p>Limine 会向内核传递一条命令行，即内核项目中 <code>Bootloader/limine.conf</code> 文件的 <code>cmdline:</code> 条目。通过标准方式即可获取它：</p>
+<pre><code class="lang-csharp">foreach (string arg in Environment.GetCommandLineArgs())
+{
+    Console.WriteLine(arg);
+}
+</code></pre>
+<p><a id="watching-a-boot"></a></p>
+<h2 id="观察启动过程">观察启动过程</h2>
+<p><a href="startup-boot-chain.html">启动链</a>的每个阶段都会把日志输出到串口（COM1），<code>cosmos run</code> 会把串口连接到你的终端；当内核无法启动时，这是首先要查看的内容：</p>
+<pre><code>========================================
+  CosmosOS v3.0.62 (gen3)
+  Architecture: x86-64
+========================================
+[KMAIN] Phase 1: CPU initialization
+[KMAIN] Phase 2: Platform initialization
+[KMAIN]   - RSDP found at: 0xFFFF8000000F52D0
+[KMAIN]   - Initializing ACPI...
+[KMAIN] Phase 3: Managed kernel initialization
+[KERNEL]   - Initializing heap...
+[KERNEL]   - Initializing garbage collector...
+[KERNEL]   - Initializing HAL...
+[KERNEL]   - Recording the firmware device tree...
+[Firmware] No device tree
+[KERNEL]   - Initializing interrupts...
+[KERNEL]   - Initializing platform hardware...
+[KERNEL]   - Publishing platform nodes...
+[KERNEL]   - Recording the firmware framebuffer...
+[KERNEL]   - Initializing scheduler...
+[KMAIN] Phase 4: User kernel
+[KernelEntry] Registering kernel
+[Kernel] Enabling interrupts...
+[Kernel] Starting drivers...
+[Drivers] manifest: HdAudioDriver(prio 0) EhciDriver(prio 0) OhciDriver(prio 0) PcieRootPortDriver(prio 0) VirtioPciTransportDriver(prio 0) XhciDriver(prio 0) AmdDcnDriver(prio 0) IntelGraphicsDriver(prio 0) VmwareSvgaDriver(prio 0) E1000EDriver(prio 0) AhciDriver(prio 0) NvmeDriver(prio 0) I8042Driver(prio 0) PciHostDriver(prio 0) VirtioMmioTransportDriver(prio 0) Ps2KeyboardDriver(prio 0) Ps2MouseDriver(prio 0) UsbHubDriver(prio 0) UsbKeyboardDriver(prio 0) UsbMouseDriver(prio 0) UsbMassStorageDriver(prio 0) VirtioGpuDriver(prio 0) VirtioInputDriver(prio 0) VirtioNetDriver(prio 0) VirtioBlkDriver(prio 0)
+[Display] primary: firmware &quot;framebuffer&quot; (the only display)
+[Drivers] firmware published display &quot;framebuffer&quot; (consumed)
+[Drivers] engine started, worker thread
+...
+[StorageManager] sata0 registered by AhciDriver (primary)
+[Drivers] pci:0000:00:03.0 AhciDriver published block &quot;sata0&quot; (consumed)
+...
+[Kernel] Calling OnBoot()...
+[Kernel] Calling BeforeRun()...
+[Kernel] Entering main loop...
+[Kernel] Calling Run()...
+</code></pre>
+<p>以 <code>[Drivers]</code> 开头的日志来自<a href="drivers.html">驱动工具包</a>，它是 Cosmos 中为机器的每个设备匹配驱动程序的部分。与某个设备有关的日志行以该设备的名称开头，例如 <code>pci:0000:00:03.0</code> 表示位于该地址的 PCI 设备，后面说明这个设备发生了什么：某个驱动程序绑定了它（<code>offer XhciDriver -&gt; bound</code>），或者某个驱动程序发布了它在设备上找到的东西，例如磁盘或显示设备。</p>
+<p>例如，只有在连接了磁盘时（<code>cosmos run --disk disk.img</code>），才会出现那两行 <code>sata0</code> 日志：AHCI 驱动程序找到并发布了该磁盘，存储管理器注册了它。如果把磁盘作为 U 盘连接（<code>cosmos run --disk disk.img,usb</code>），记录同样步骤的就是 USB 驱动程序：xHCI 驱动程序找到 U 盘，然后大容量存储驱动程序绑定它，并发布它的磁盘 <code>usb0</code>：</p>
+<pre><code>[Drivers] pci:0000:00:03.0 XhciDriver: usb 1-1: 46f4:0001 SuperSpeed, 1 interface(s)
+[Drivers] pci:0000:00:03.0 XhciDriver: version 0x100, 64 slots, 8 ports, 32-byte contexts, 0 scratchpad buffers, events via message interrupt, 1 device(s)
+[Drivers] pci:0000:00:03.0 offer XhciDriver -&gt; bound
+[Drivers] usb:1-1:0 UsbMassStorageDriver: usb0 (LUN 0): QEMU QEMU HARDDISK, 524288 blocks of 512 bytes
+[StorageManager] usb0 registered by UsbMassStorageDriver (primary)
+[Drivers] usb:1-1:0 UsbMassStorageDriver published block &quot;usb0&quot; (consumed)
+[Drivers] usb:1-1:0 UsbMassStorageDriver: 1 unit(s), max LUN 0
+[Drivers] usb:1-1:0 offer UsbMassStorageDriver -&gt; bound
+</code></pre>
+<p>如需在串口日志之外进行交互式调试，请参阅<a href="debugging.html">使用 VSCode 和 QEMU 调试</a>。</p>
+<p><a id="summary"></a></p>
+<h2 id="总结">总结</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在主循环之前进行一次性初始化</td>
+<td><code>BeforeRun()</code></td>
+</tr>
+<tr>
+<td>编写主循环的循环体</td>
+<td><code>Run()</code></td>
+</tr>
+<tr>
+<td>循环结束后进行清理</td>
+<td><code>AfterRun()</code></td>
+</tr>
+<tr>
+<td>结束主循环</td>
+<td><code>Stop()</code></td>
+</tr>
+<tr>
+<td>在控制台存在之前进行早期初始化</td>
+<td><code>OnBoot()</code></td>
+</tr>
+<tr>
+<td>在无头内核上启动控制台</td>
+<td><code>KernelConsole.Initialize()</code></td>
+</tr>
+<tr>
+<td>接管整个生命周期</td>
+<td><code>Start()</code></td>
+</tr>
+<tr>
+<td>读取内核命令行</td>
+<td><code>Environment.GetCommandLineArgs()</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/startup.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

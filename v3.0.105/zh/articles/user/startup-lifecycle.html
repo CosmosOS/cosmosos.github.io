@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>托管内核的生命周期 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="托管内核的生命周期 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/startup-lifecycle.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="managed-kernel-lifecycle"></a></p>
+<h1 id="托管内核的生命周期">托管内核的生命周期</h1>
+<p>本页跟随你的内核，从<a href="startup-entry-point.html">生成的入口点</a>调用它的 <code>Start()</code> 开始，直到 CPU 停机为止。</p>
+<p>你的内核类派生自 <code>Cosmos.Kernel.System.Kernel</code>，它的 <code>Start()</code> 方法按以下顺序完成你的内核的整个生命周期：</p>
+<section class="row">
+<div class="column">
+<pre><code class="lang-mermaid">%%{init: {&quot;flowchart&quot;: {&quot;rankSpacing&quot;: 28, &quot;nodeSpacing&quot;: 30}}}%%
+flowchart TD
+entry([&quot;Main() calls Kernel.Start()&quot;])
+irq[&quot;1. Enable interrupts&quot;]
+finalizer[&quot;2. Start the finalizer thread&quot;]
+drivers[&quot;3. Start the drivers&quot;]
+onboot[&quot;4. OnBoot()&lt;br/&gt;sets up the console&quot;]
+bootlog[&quot;5. Take the boot log off the screen&quot;]
+before[&quot;6. BeforeRun()&quot;]
+run[&quot;7. Run()&quot;]
+after[&quot;8. AfterRun()&quot;]
+halt([&quot;9. Halt the CPU&quot;])
+entry --&gt; irq --&gt; finalizer --&gt; drivers --&gt; onboot --&gt; bootlog --&gt; before --&gt; run
+run --&gt;|&quot;Stop() called&quot;| after --&gt; halt
+%% loop: run &quot;called again&quot;
+</code></pre>
+</div>
+<div class="column">
+<ol>
+<li>启用硬件中断。在此之前的一切都是在中断关闭的情况下运行的。</li>
+<li>启动运行终结器的线程。终结器是垃圾回收器释放对象时执行的清理代码（<a href="../dev/garbage-collector.html#finalization">终结</a>）。这个线程默认开启；如果不需要它，请将 <code>CosmosEnableFinalizerThread</code> 设置为 <code>false</code>。</li>
+<li>启动驱动程序：内核携带的每个驱动程序都会查找它的设备，例如磁盘、键盘、网卡或屏幕，并把它们交给对应的管理器。这一步结束时，启动时已连接的设备都可以使用了；之后再插入的设备（例如 USB 设备）也会在插入时被接管。</li>
+<li>调用 <code>OnBoot()</code>。默认情况下，它会在屏幕上建立控制台，<code>Console.WriteLine</code> 正是因此才能工作。</li>
+<li>不再在屏幕上显示启动日志：在此之前，屏幕上显示的是串口日志；从现在起，屏幕归 <code>Console</code> 和<a href="graphics.html">画布</a>所有。如果在启动过程中也不想在屏幕上显示这些日志，请在你的 <code>.csproj</code> 中将 <code>CosmosEnableBootConsole</code> 设置为 <code>false</code>。</li>
+<li>调用一次 <code>BeforeRun()</code>。</li>
+<li>反复调用 <code>Run()</code>，直到 <code>Stop()</code> 被调用。</li>
+<li>调用一次 <code>AfterRun()</code>。</li>
+<li>让 CPU 停机。没有可以返回的操作系统：内核永远不会退出。</li>
+</ol>
+</div>
+</section>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/startup-lifecycle.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

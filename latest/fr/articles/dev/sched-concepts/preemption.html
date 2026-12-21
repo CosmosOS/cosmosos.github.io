@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/dev/sched-concepts/preemption.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/dev/sched-concepts/preemption.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -91,21 +91,18 @@
 <h1 id="préemption">Préemption</h1>
 <p>Un ordonnanceur préemptif peut retirer le CPU à un thread en cours d'exécution sans sa coopération. Une interruption matérielle, le plus souvent un tick du minuteur, transfère le contrôle au noyau quoi que le thread soit en train de faire, et le noyau est alors libre de reprendre un autre thread à sa place. L'alternative est l'ordonnancement coopératif, où un changement n'a lieu que lorsque le thread en cours d'exécution s'y prête de lui-même, en cédant la main ou en se bloquant ; dans ce modèle, un seul thread qui ne cède jamais la main garde le CPU pour toujours, et une seule boucle boguée fige le système.</p>
 <p>La préemption fait du temps CPU une ressource que le noyau attribue, et non une ressource que les threads prennent. La période du tick borne la durée pendant laquelle un thread peut monopoliser un cœur (son <a href="scheduler-tick.html">quantum</a>), si bien qu'une boucle infinie dégénère en une part gaspillée au lieu de figer le système. C'est chaque thread qui en paie le prix : puisque le tick tombe à une <a href="instruction-boundary.html">frontière d'instruction</a> quelconque, le code peut perdre le CPU entre deux instructions quelles qu'elles soient et doit protéger ses sections critiques en conséquence, en masquant les interruptions ou par des instructions atomiques.</p>
-<p>Dans le noyau Cosmos, tout changement de contexte est aujourd'hui préemptif : le changement a lieu à la sortie d'une interruption (le tick de 10 ms, une interruption de périphérique dont le gestionnaire d'interruption a réveillé un autre thread, ou l'interruption qu'un thread qui se bloque déclenche sur son propre CPU), et sinon un thread s'exécute jusqu'à ce qu'il se mette en attente sur une primitive bloquante ou se termine ; il n'existe aucun changement volontaire qui fonctionne. Voir <a href="../scheduler.html#preemption">Préemption</a> et <a href="../scheduler.html#what-there-is-not-a-voluntary-switch">Ce qui n'existe pas : un changement volontaire</a>.</p>
+<p>Dans le noyau Cosmos, tout changement de contexte a lieu à la sortie d'une interruption, y compris les changements volontaires : le tick de 10 ms, une interruption de périphérique dont le gestionnaire d'interruption a réveillé un autre thread, ou l'interruption qu'un thread déclenche sur son propre CPU quand il se bloque, ou quand il appelle <code>Thread.Yield</code> alors que la politique a un autre thread en file. Un thread garde le CPU jusqu'à ce que le tick ou un réveil le préempte, qu'il se mette en attente sur une primitive bloquante, qu'il cède la main à un thread en file ou qu'il se termine. Voir <a href="../scheduler.html#preemption">Préemption</a> et <a href="../scheduler.html#yielding">Céder la main</a>.</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/dev/sched-concepts/preemption.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/dev/sched-concepts/preemption.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

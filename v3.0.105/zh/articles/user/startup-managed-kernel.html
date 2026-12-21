@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>托管内核如何启动 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="托管内核如何启动 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/startup-managed-kernel.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="how-the-managed-kernel-comes-up"></a></p>
+<h1 id="托管内核如何启动">托管内核如何启动</h1>
+<p>本页详细介绍<a href="startup-boot-chain.html">启动链</a>的阶段 3，也就是 Cosmos 的 C# 部分启动的阶段。它在 C 引导代码 <code>kmain()</code> 准备好 CPU 和平台之后、你的内核代码运行之前进行。</p>
+<p>Cosmos 不是单一的 C# 库，而是拆分为多个分层的包，每个包都建立在它下面的包之上。<a href="../dev/kernel-project-layout.html">内核项目结构</a>页面介绍了这些包。</p>
+<p>每个包都有一小段自己的启动代码，即它的<em>库初始化器</em>，Dotnet 运行时会在你的任何代码之前执行它。这些初始化器从最底层开始逐层向上运行，因此每个包运行时，它需要的东西都已经就绪：</p>
+<ol>
+<li><strong>Cosmos.Kernel.Core</strong> 准备内存，包括堆和垃圾回收器，然后准备 C# 的类型系统。在这一步之前，什么都无法分配。</li>
+<li><strong>Dotnet 运行时</strong>完成它自己的初始化，异常和静态构造函数等 C# 功能都依赖于此。</li>
+<li><strong>Cosmos.Kernel.HAL</strong> 准备机器：中断控制器和定时器。它还会列出驱动程序将要查找设备的位置，例如 PCI 总线。驱动程序本身要稍后才随你的内核一起启动（<a href="startup-lifecycle.html">托管内核的生命周期</a>）。</li>
+<li><strong>Cosmos.Kernel</strong> 启动 CPU 异常的处理和调度器，调度器负责在线程之间分配 CPU。</li>
+<li><strong>Cosmos.Kernel.System</strong> 创建你的内核要使用的各个管理器：定时器、键盘、鼠标、网络、显示、音频和存储。除了定时器管理器，它们一开始都是空的，要等驱动程序启动、陆续找到键盘、屏幕或磁盘之后才会被填充。</li>
+</ol>
+<p>启动日志中的 <code>[KERNEL]</code> 行（见<a href="startup.html#watching-a-boot">观察启动过程</a>）对应的就是这些步骤。</p>
+<p>第 3 到第 5 步启动的大部分内容都可以从你的内核中去掉。每一部分都有一个功能开关，默认开启：例如，不需要网络的内核会在它的 <code>.csproj</code> 中将 <code>CosmosEnableNetwork</code> 设置为 <code>false</code>。这样这一步就会被跳过，相应的代码也不会被编译进内核。<a href="driver-concepts/trimming.html">裁剪与功能开关</a>介绍了这一机制。</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/startup-managed-kernel.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

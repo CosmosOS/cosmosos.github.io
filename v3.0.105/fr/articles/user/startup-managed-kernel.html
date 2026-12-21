@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+      <title>Comment le noyau manag&#233; d&#233;marre | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Comment le noyau manag&#233; d&#233;marre | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/startup-managed-kernel.md/#L1">
+      <meta name="loc:inThisArticle" content="Dans cet article">
+      <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
+      <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
+      <meta name="loc:tocFilter" content="Filtrer par titre">
+      <meta name="loc:nextArticle" content="Suivant">
+      <meta name="loc:prevArticle" content="Pr&#233;c&#233;dent">
+      <meta name="loc:themeLight" content="Clair">
+      <meta name="loc:themeDark" content="Sombre">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Changer de th&#232;me">
+      <meta name="loc:copy" content="Copier">
+      <meta name="loc:downloadPdf" content="T&#233;l&#233;charger le PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Rechercher" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="how-the-managed-kernel-comes-up"></a></p>
+<h1 id="comment-le-noyau-managé-démarre" data-audio="41f4dcd4c8ab8569">Comment le noyau managé démarre</h1>
+<p data-audio="04c721a1b142ef0c">Cette page détaille la phase 3 de la <a href="startup-boot-chain.html">chaîne de démarrage</a>, celle où démarre la partie C# de Cosmos. Elle vient après la préparation du CPU et de la plateforme par <code>kmain()</code>, le code d'amorçage en C, et avant l'exécution du code de votre noyau.</p>
+<p data-audio="fd87b1a4b425ffa7">Cosmos n'est pas une seule bibliothèque C# : il est découpé en plusieurs packages empilés en couches, chacun s'appuyant sur ceux du dessous. La page <a href="../dev/kernel-project-layout.html">Organisation des projets du noyau</a> les présente.</p>
+<p data-audio="b02f3afdefb2890c">Chaque package a son propre petit code de démarrage, son <em>initialiseur de bibliothèque</em>, que le runtime Dotnet exécute avant la moindre ligne de votre code. Ces initialiseurs s'exécutent de la couche du bas vers celle du haut, si bien que chaque package trouve déjà en place ce dont il a besoin :</p>
+<ol>
+<li data-audio="8fbb2bd1a14324f4"><strong>Cosmos.Kernel.Core</strong> met en place la mémoire, avec le tas et le ramasse-miettes, puis le système de types de C#. Rien ne peut être alloué avant cette étape.</li>
+<li data-audio="39e3c9116b179e35"><strong>Le runtime Dotnet</strong> termine sa propre initialisation, sur laquelle reposent des fonctionnalités de C# comme les exceptions et les constructeurs statiques.</li>
+<li data-audio="ac2935d6d4090fd9"><strong>Cosmos.Kernel.HAL</strong> prépare la machine : le contrôleur d'interruptions et les minuteurs. Il recense aussi les endroits où les pilotes chercheront des périphériques, comme le bus PCI. Les pilotes eux-mêmes démarrent plus tard, avec votre noyau (<a href="startup-lifecycle.html">Cycle de vie du noyau managé</a>).</li>
+<li data-audio="f18df9b901464635"><strong>Cosmos.Kernel</strong> met en route la gestion des exceptions du CPU et l'ordonnanceur, qui partage le CPU entre les threads.</li>
+<li data-audio="b15ae70c59213c8c"><strong>Cosmos.Kernel.System</strong> crée les gestionnaires avec lesquels votre noyau travaille : minuteurs, clavier, souris, réseau, affichage, audio et stockage. À part le gestionnaire des minuteurs, ils démarrent vides et se remplissent une fois les pilotes démarrés, à mesure que le clavier, l'écran ou les disques sont trouvés.</li>
+</ol>
+<p data-audio="a04e295cf725ad70">Les lignes <code>[KERNEL]</code> du journal de démarrage, présentées dans <a href="startup.html#watching-a-boot">Observer un démarrage</a>, suivent ces étapes.</p>
+<p data-audio="3a816d9e2b19f298">L'essentiel de ce que démarrent les étapes 3 à 5 peut être retiré de votre noyau. Chaque partie a un commutateur de fonctionnalité, activé par défaut : un noyau qui n'a pas besoin du réseau, par exemple, définit <code>CosmosEnableNetwork</code> à <code>false</code> dans son <code>.csproj</code>. L'étape est alors sautée, et son code n'est pas compilé dans le noyau. La page <a href="driver-concepts/trimming.html">Trimming et commutateurs de fonctionnalité</a> explique ce mécanisme.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/startup-managed-kernel.md/#L1" class="edit-link">Modifier cette page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

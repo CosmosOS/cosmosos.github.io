@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/zh/articles/user/network.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/network.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -334,6 +334,10 @@ Console.WriteLine(&quot;Received '&quot; + Encoding.ASCII.GetString(buffer, 0, b
 tcpClient.Close();
 </code></pre>
 <p><code>Read</code> 与在 .NET 中一样会等待数据：字节一到达它就返回，只有在对端关闭连接后才返回 0，因此 <code>DataAvailable</code> 循环是可选的。设置 <code>ReadTimeout</code>（即套接字的 <code>ReceiveTimeout</code>）可以限定等待时间，超时后 <code>Read</code> 会抛出 <code>IOException</code>。</p>
+<p>服务器发来的字节会在连接的接收缓冲区中等待，直到 <code>Read</code> 将其取走。该缓冲区容量为 32 KiB，即 <code>ReceiveBufferSize</code> 返回的大小，连接会告诉服务器其中还剩多少空间，因此无论服务器发送得多快，一个连接中未读的字节都不会超过 32 KiB。缓冲区满时，服务器会等待；一旦 <code>Read</code> 腾出一个完整报文段的空间（约 1.4 KiB），服务器就会继续发送。等待期间不会丢失任何数据。</p>
+<p><code>Write</code> 在字节进入连接的发送缓冲区后就返回，而不是等服务器收到之后。该缓冲区容量为 32 KiB：服务器表示能接收多快，连接就以多快的速度从中发送，并重传网络丢失的任何数据。缓冲区满时，<code>Write</code> 会等待服务器腾出空间。停止读取的服务器可以让缓冲区一直保持满的状态，而连接不会因此失败，所以请设置 <code>WriteTimeout</code>（即套接字的 <code>SendTimeout</code>）来限定整个调用的时长，超时后 <code>Write</code> 会抛出 <code>IOException</code>。已经排入队列的字节仍会发出。<code>Close</code> 同样会保留缓冲区中尚未发出的内容：这些字节会在连接结束前发出，<code>Close</code> 最多等待 5 秒让服务器确认收到，之后把剩下的交给协议栈处理。</p>
+<p>服务器拒绝连接（<code>SocketError.ConnectionRefused</code>）或 5 秒内没有应答（<code>SocketError.TimedOut</code>）时，<code>Connect</code> 会抛出 <code>SocketException</code>。服务器发送应答后立即关闭（例如 HTTP 服务器响应 <code>Connection: close</code> 时）的情况，读取方式相同：<code>Read</code> 先返回服务器发送的内容，然后返回 0。之后请关闭客户端，因为只有你这一端也关闭后，连接才会结束。</p>
+<p>连接建立后，如果服务器重置连接，或者在局域网上约 100 秒内不再确认你写入的字节（链路较慢时更久），连接就会失败。此后 <code>Write</code> 会抛出 <code>IOException</code>，而 <code>Read</code> 会先返回已经到达的数据，然后同样抛出异常。没有数据要发送的连接察觉不到服务器已经消失，因此请设置 <code>ReadTimeout</code> 来限定等待它的 <code>Read</code>。像上面那样的 <code>DataAvailable</code> 循环在失败的连接上永远不会结束，因为不会再有数据到达：请调用 <code>Read</code> 来得知失败。</p>
 <!-- screenshot: 控制台显示从主机回传的 TCP 回显 -->
 <p><img src="images/network-tcp-client.png" alt="TCP 客户端"></p>
 <p><a id="tcp-server"></a></p>
@@ -367,6 +371,8 @@ stream.Write(buffer, 0, bytesRead);
 client.Close();
 listener.Stop();
 </code></pre>
+<p>有些客户端在发送请求后会关闭自己的发送方向，然后等待应答。读取完请求后 <code>Read</code> 返回 0，而 <code>Write</code> 仍然可以发送应答：调用 <code>Close</code> 时连接才会结束。已接受的客户端的流在等待和失败方面与客户端的流相同（<a href="#tcp-client">TCP 客户端</a>），只是两端的角色互换。</p>
+<p>一个监听端口可以同时应答多个客户端。每个客户端的握手都会打开一个独立的连接，按客户端到达的顺序等待 <code>AcceptTcpClient</code> 将其返回，在此之前保留其客户端发送的数据。<code>Start(backlog)</code> 设置端口最多保留多少个连接（包括正在握手的连接），上限为 64（<code>Start()</code> 请求的就是上限）。如果客户端到达时端口已保留了这么多连接，它不会得到应答，其协议栈会在一秒或更久之后重试。<code>Stop</code> 会重置无人接受的连接，而在另一个线程中阻塞的 <code>AcceptTcpClient</code> 会抛出 <code>SocketException</code>。</p>
 <p>要从主机访问 QEMU 用户模式网络中的监听器，请用 <code>cosmos run --hostfwd tcp::4444-:4444</code> 将主机端口转发到客户机（可重复使用；直接使用 QEMU 时写作 <code>-nic user,model=e1000e,hostfwd=tcp::4444-:4444</code>），然后在主机上连接 <code>localhost:4444</code>。</p>
 <p>如果需要通过网络使用交互式 shell，<a href="https://github.com/CosmosOS/Cosmos.Network.Telnet">Cosmos.Network.Telnet</a> 包中的 <code>TelnetServer</code> 会为每个客户端提供一个独立的控制台会话（<a href="sessions.html">控制台会话与 Telnet</a>）。</p>
 <!-- screenshot: 控制台显示 "Listening on port 4444..."、"Client connected!" 和收到的消息 -->
@@ -586,8 +592,8 @@ icmp.Close();
 <li>TLS 不属于内核，因为 BCL 的 <code>SslStream</code> 会调用 OpenSSL，而内核中没有 OpenSSL。<code>https://</code> 改由 Cosmos.Network.Http 包处理（<a href="#http-and-https">HTTP 和 HTTPS</a>），它只支持 HTTP/1.1，不检查证书吊销，并且与它所基于的标准套接字类一样只能访问 IPv4。</li>
 <li>多块网卡都会被注册和配置，出站数据包通过将源地址与每个接口的配置进行匹配来路由，因此 <code>NetworkManager.Primary</code> 只决定不经路由的辅助方法（<code>NetworkManager.Send</code>、不带句柄的 <code>IPConfig.Enable</code>）的去向。</li>
 <li>驱动工具包撤回的接口会离开管理器的表，但其 IP 配置不会被移除，而且 <code>NetworkAdapter</code> 句柄仍按位置索引，因此在撤回之前获取的句柄可能指向后来移入该位置的设备。</li>
-<li>不支持半关闭：在已建立的 TCP 连接上调用 <code>Close()</code> 时，会期望对端在 5 秒内响应 FIN 握手，如果对端保持连接打开则会抛出异常。</li>
 <li>在 Cosmos 的 <code>UdpClient</code> 和 <code>IcmpClient</code> 上，<code>Close()</code> 和 <code>Dispose()</code> 不是同一回事。<code>Close()</code> 停止向客户端投递数据，<code>IcmpClient</code> 可以通过再次调用 <code>Connect()</code> 重新打开；<code>Dispose()</code>（包括 <code>using</code> 块执行的那一次）会永久停用该客户端，此后其他所有成员都会抛出 <code>ObjectDisposedException</code>。</li>
+<li>TCP 没有拥塞控制，也没有选择性确认。无论两端之间的链路多慢，连接都按对端声明的可接收量发送。当某个报文段在到达途中丢失时，连接会在其 32 KiB 接收缓冲区的范围内保留之后到达的报文段，并在丢失的报文段到达后一并确认。它无法告诉对端自己已经持有哪些报文段，因此对端在同一个窗口内丢失多个报文段时，每个往返只能发现其中一个。</li>
 </ul>
 <p><a id="how-it-works"></a></p>
 <h2 id="工作原理">工作原理</h2>
@@ -690,16 +696,13 @@ Network device                                          (e1000e or virtio-net, o
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/zh/articles/user/network.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/network.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

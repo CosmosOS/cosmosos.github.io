@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../index.html">
-            <img id="logo" class="svg" src="../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -211,8 +211,8 @@ alive.</p>
   </h3>
 
   <div class="markdown level1 summary"><p>The destination MAC address. The setter (used by the transmit path
-once ARP resolution completes) rewrites the buffer and re-parses the
-whole packet.</p>
+once ARP resolution completes) writes the address into the buffer and
+keeps it; no other field changes.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -312,8 +312,8 @@ not recomputed.</p>
   </h3>
 
   <div class="markdown level1 summary"><p>The source MAC address. The setter (used by the transmit path when
-it stamps the sending device's address) rewrites the buffer and
-re-parses the whole packet.</p>
+it stamps the sending device's address) writes the address into the
+buffer and keeps it; no other field changes.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -384,9 +384,6 @@ re-parses the whole packet.</p>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

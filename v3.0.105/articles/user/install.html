@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Installation Guide | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Installation Guide | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/install.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="installation-guide" data-audio="e21834f8ab49f5a2">Installation Guide</h1>
+
+<p data-audio="8cce1bf48f261239">Building a Cosmos kernel takes a few tools besides the .NET SDK: the Clang compiler and the LLD linker, xorriso to make the ISO, the QEMU emulator to boot it and the GDB debugger. The installation sets them up for you, along with the Cosmos patcher and the project templates. The steps depend on your system:</p>
+<ul>
+<li data-audio="780af5bbb7855bfb"><a href="install-windows.html">Windows</a>: an installer, for x64 and ARM64 machines.</li>
+<li data-audio="99909e61d9ab8f04"><a href="install-linux-macos.html">Linux and macOS</a>: the <code>cosmos</code> command-line program, installed from a terminal.</li>
+<li data-audio="5598678538dd0479"><a href="install-ide-extensions.html">IDE Extensions</a>: the Cosmos extensions for Visual Studio Code, Visual Studio and Rider.</li>
+</ul>
+<h2 id="prerequisites" data-audio="ff1ec4dc562d9ee7">Prerequisites</h2>
+<ul>
+<li data-audio="d0af9b3ea4030c5c">The <a href="https://dotnet.microsoft.com/download">.NET SDK</a> 10 or 11 (see <a href="#net-versions">.NET versions</a>)</li>
+<li data-audio="261ba56678429bba">An IDE is recommended: <a href="https://code.visualstudio.com/">Visual Studio Code</a>, <a href="https://visualstudio.microsoft.com/">Visual Studio</a> or <a href="https://www.jetbrains.com/rider/">JetBrains Rider</a></li>
+<li data-audio="72f99dd6c2a57cc7"><a href="https://brew.sh/">Homebrew</a> on macOS</li>
+</ul>
+<h2 id="net-versions" data-audio="5a7ddcbc3a0bbef4">.NET versions</h2>
+<p data-audio="c0814cff7836efb1">A kernel targets .NET 10 or .NET 11: its project sets <code>&lt;TargetFramework&gt;</code> to <code>net10.0</code> or <code>net11.0</code>, and the Cosmos packages are the same for both. Each package holds Cosmos built for both versions, and the build takes the one that matches the kernel. The .NET 10 SDK builds a <code>net10.0</code> kernel. The .NET 11 SDK builds both, and a <code>net11.0</code> kernel needs it.</p>
+<table>
+<thead>
+<tr>
+<th>To</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create a .NET 11 kernel</td>
+<td><code>cosmos new MyKernel</code> (or <code>dotnet new cosmos-kernel-csharp</code>), which targets <code>net11.0</code></td>
+</tr>
+<tr>
+<td>Create a .NET 10 kernel</td>
+<td><code>cosmos new MyKernel -f net10.0</code> (or <code>dotnet new cosmos-kernel-csharp -f net10.0</code>)</td>
+</tr>
+<tr>
+<td>Switch an existing kernel</td>
+<td>Change its <code>&lt;TargetFramework&gt;</code>, or pick the .NET version in the kernel properties of the IDE extension</td>
+</tr>
+</tbody>
+</table>
+<p data-audio="267b1a98d9b2bd26">A kernel created before Cosmos supported .NET 11 targets <code>net10.0</code> and builds as it did. Any other target framework stops the build with an error that names the two.</p>
+<h2 id="quick-start" data-audio="26f8db0710808d73">Quick Start</h2>
+<p data-audio="05aacafaf1c9b01a">Once installed, see <a href="startup.html">Kernel Startup</a> to create your first kernel and learn the boot flow.</p>
+<div class="NOTE" data-audio="f55b313703a97238">
+<h5>Note</h5>
+<p>To write it in Visual Basic, see <a href="visual-basic.html">Visual Basic kernels</a>.</p>
+</div>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/install.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+      <title>Installation sous Windows | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Installation sous Windows | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/install-windows.md/#L1">
+      <meta name="loc:inThisArticle" content="Dans cet article">
+      <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
+      <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
+      <meta name="loc:tocFilter" content="Filtrer par titre">
+      <meta name="loc:nextArticle" content="Suivant">
+      <meta name="loc:prevArticle" content="Pr&#233;c&#233;dent">
+      <meta name="loc:themeLight" content="Clair">
+      <meta name="loc:themeDark" content="Sombre">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Changer de th&#232;me">
+      <meta name="loc:copy" content="Copier">
+      <meta name="loc:downloadPdf" content="T&#233;l&#233;charger le PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Rechercher" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="installing-on-windows"></a></p>
+<h1 id="installation-sous-windows" data-audio="638d5e3042515ef8">Installation sous Windows</h1>
+<p data-audio="bedc176c99675e54">Sous Windows, Cosmos s'installe avec un installateur, l'un pour les machines x64, l'autre pour les machines ARM64.</p>
+<p data-audio="28ded9dad5171e41">Téléchargez et lancez le dernier installateur depuis la page <a href="https://github.com/CosmosOS/Cosmos/releases">Releases</a> :</p>
+<pre><code>CosmosSetup-&lt;version&gt;-windows.exe
+</code></pre>
+<p data-audio="9000fce39dc4fdd0">L'installateur met en place les binaires précompilés de la chaîne d'outils (Clang, LLD, xorriso, QEMU et GDB), puis installe le patcher Cosmos et les modèles de projet Dotnet.</p>
+<p data-audio="36198b77bfdd3933">L'installateur recherche vos IDE installés (Visual Studio Code, Visual Studio et Rider) et propose d'installer l'extension Cosmos dans chacun de ceux qu'il trouve (voir <a href="install-ide-extensions.html">Extensions pour IDE</a>).</p>
+<div class="WARNING" data-audio="85a4f11e93fc9e38">
+<h5>Avertissement</h5>
+<p>Visual Studio doit être fermé, et l'extension Visual Studio demande les droits d'administrateur, car elle s'installe pour tous les utilisateurs.</p>
+</div>
+<div class="WARNING" data-audio="099a2a68fdc45080">
+<h5>Avertissement</h5>
+<p>Rider n'est détecté qu'après avoir été lancé au moins une fois.</p>
+</div>
+<p data-audio="c846645172240ef1">Après l'installation, ouvrez un nouveau terminal et vérifiez :</p>
+<pre><code class="lang-powershell">cosmos check
+</code></pre>
+<p data-audio="25022b5242c2f21a">Pour désinstaller Cosmos, utilisez l'option « <strong>Ajouter ou supprimer des programmes</strong> » dans les Paramètres Windows, sélectionnez le programme de désinstallation, puis lancez-le.</p>
+<p><a id="windows-on-arm"></a></p>
+<h2 id="windows-sur-arm" data-audio="b990b83ca19d3366">Windows sur ARM</h2>
+<p data-audio="37fc55bca0977799">Une machine Windows à processeur ARM64, un Snapdragon par exemple, a son propre installateur sur la même page <a href="https://github.com/CosmosOS/Cosmos/releases">Releases</a> :</p>
+<pre><code>CosmosSetup-&lt;version&gt;-windows-arm64.exe
+</code></pre>
+<div class="WARNING" data-audio="2506f7c3681ffa0a">
+<h5>Avertissement</h5>
+<p>La machine doit être sous Windows 11, où l'émulation x64 est apparue, car certains outils restent compilés en x64.</p>
+</div>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/install-windows.md/#L1" class="edit-link">Modifier cette page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

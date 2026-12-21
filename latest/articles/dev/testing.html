@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/dev/testing.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/dev/testing.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -182,8 +182,8 @@ dotnet test tests/Cosmos.Kernel.Tests.System      # the kernel library tests
 </tr>
 <tr>
 <td><strong>Memory</strong></td>
-<td>74</td>
-<td>Boxing/unboxing, struct equality, memory allocation, collections, memory copy, address translation</td>
+<td>78</td>
+<td>Boxing/unboxing, struct equality, memory allocation, collections, memory copy, address translation, the page allocator's counts by type</td>
 </tr>
 <tr>
 <td><strong>Drivers</strong></td>
@@ -640,7 +640,7 @@ ALL TESTS PASSED
 <p><code>tests/Cosmos.TestRunner.Engine/Protocol/UartMessageParser.cs</code> reads the raw UART log captured by QEMU (<code>uart-output.log</code>), scans byte-by-byte for the magic signature, validates the command byte and length, then dispatches to the appropriate parse helper.</p>
 <p>Corruption detection: the <code>TestSuiteEnd</code> payload is validated by checking <code>total == passed + failed</code>. If this invariant does not hold (e.g. due to a timer-interrupt interleave corrupting UART bytes), the end message is ignored and results fall back to the individually tracked counters.</p>
 <h3 id="host-requests">Host Requests</h3>
-<p>A test calls <code>TR.RequestHost(request)</code> when it needs the machine changed under it, or the host to act, and the engine carries the request out as soon as the frame shows up on the UART, through QEMU's QMP monitor for the machine requests and through its own TCP test server for <code>tcp-connect</code>:</p>
+<p>A test calls <code>TR.RequestHost(request)</code> when it needs the machine changed under it, or the host to act, and the engine carries the request out as soon as the frame shows up on the UART, through QEMU's QMP monitor for the machine requests and through its own TCP test server for <code>tcp-connect</code> and <code>tcp-halfclose</code>:</p>
 <table>
 <thead>
 <tr>
@@ -688,6 +688,10 @@ ALL TESTS PASSED
 <tr>
 <td><code>tcp-connect</code></td>
 <td>Connects the engine's TCP test server to the kernel's TCP server on port 5558 and runs the <code>TEST_FROM_HOST</code> echo exchange; the Network suite's <code>TCP_ServerAccept</code> sends it right after <code>listener.Start()</code>, so the SYN leaves while the listener is up (port 5558 is a <code>hostfwd</code>, which slirp accepts on the host side at once and delivers to the guest on its own retransmit schedule, 6 then 12 s apart: a connect made on a clock missed a listener that came up late, #3361)</td>
+</tr>
+<tr>
+<td><code>tcp-halfclose</code></td>
+<td>Connects the engine's TCP test server to the kernel's TCP server on port 5558, sends <code>HALF_CLOSE_REQUEST</code>, shuts down its sending side and reads the answer until the kernel closes; the Network suite's <code>TCP_ServerHalfClose</code> sends it right after <code>listener.Start()</code>, for the same reason as <code>tcp-connect</code></td>
 </tr>
 </tbody>
 </table>
@@ -953,16 +957,13 @@ Only the first failure per test is recorded; subsequent assertions in the same <
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/articles/dev/testing.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/dev/testing.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

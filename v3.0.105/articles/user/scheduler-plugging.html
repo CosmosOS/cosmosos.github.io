@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Writing a scheduler | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Writing a scheduler | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/scheduler-plugging.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="writing-a-scheduler" data-audio="84a83acd3c9efe10">Writing a scheduler</h1>
+
+<p data-audio="9c6794a13daa156d">In this article, we will discuss how to write a scheduling policy for Cosmos Gen3: how to install it, the interface it implements, where it keeps its state and the rules its hooks run under, then sketches of the classic algorithms and what a real-time policy still lacks.</p>
+<p data-audio="7ffa1455e90684ae">The kernel's scheduler is split in two, a <a href="../dev/sched-concepts/policy-and-mechanism.html">mechanism and a policy</a>. The mechanism switches threads, keeps the thread registry, takes the timer tick and lets the garbage collector find every thread, and it never changes. Everything that decides which thread runs when goes through one interface, <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.Core/Scheduler/IScheduler.cs"><code>IScheduler</code></a>, and the policy installed at boot is Stride, a <a href="../dev/sched-concepts/virtual-time-fair-share.html">virtual-time fair-share</a> scheduler. You write a policy when you want threads ordered some other way: by fixed priority, by deadline, in plain rotation, or without preemption while you chase a race. Each linked term has a short background note in the <a href="../dev/scheduler-glossary.html">scheduler glossary</a>, and the mechanism itself is described in <a href="../dev/scheduler.html">Scheduler</a> in the contributor docs.</p>
+<p data-audio="659020fab7b2cd2d">If you find bugs or something abnormal, please <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">submit an issue</a> on our repository.</p>
+<hr>
+<h2 id="experimental-status" data-audio="b71c0783b704ee2c">Experimental status</h2>
+<p data-audio="943b96e19c77d47c">The seam types (<code>IScheduler</code>, <code>SchedulerManager</code>, <code>SchedulerThread</code>, <code>PerCpuState</code>, <code>SchedulerExtensible</code>, <code>InterruptMaskScope</code>, <code>SchedulerThreadState</code>, <code>SchedulerThreadFlags</code>) carry <code>[Experimental(&quot;COSMOS0001&quot;)]</code>: they are usable today but make no compatibility promise, and they are promoted to the stable surface by removing the attribute once proven. Referencing them is a build error until the project acknowledges that contract:</p>
+<pre><code class="lang-xml">&lt;PropertyGroup&gt;
+  &lt;NoWarn&gt;$(NoWarn);COSMOS0001&lt;/NoWarn&gt;
+&lt;/PropertyGroup&gt;
+</code></pre>
+<p data-audio="450dcad004599dd6">See <a href="../dev/public-api.html">Public API Tracking</a> for how experimental seams fit the surface policy.</p>
+<hr>
+<h2 id="replacing-the-policy" data-audio="74b6e0ecd84cb1f8">Replacing the policy</h2>
+<p data-audio="4c4768abb06fc180">Replacing the policy takes three steps:</p>
+<ol>
+<li data-audio="fe6e998f73622c07">Implement <code>IScheduler</code> in your kernel project, keeping the algorithm's bookkeeping in the per-thread and per-CPU data slots (<a href="#attaching-state">Attaching state</a>). The seam is public, so a policy needs no access to <code>Cosmos.Kernel.Core</code> internals.</li>
+<li data-audio="819e3792a236924c">Respect the <a href="#kernel-constraints">kernel constraints</a>: the hooks run in interrupt context or with interrupts masked, on live scheduler state.</li>
+<li data-audio="b9abee47802dc0a9">Install it with <code>SchedulerManager.SetScheduler</code>.</li>
+</ol>
+<p data-audio="bcd2cb90020a8362">A kernel installs its policy once it is up, for example from <code>BeforeRun</code>:</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.Core.Scheduler;
+using Sys = Cosmos.Kernel.System;
+
+namespace MyOS;
+
+public class Kernel : Sys.Kernel
+{
+    protected override void BeforeRun()
+    {
+        SchedulerManager.SetScheduler(new MyScheduler());
+    }
+
+    protected override void Run()
+    {
+        // The kernel's main loop, which runs on the boot thread.
+    }
+}
+</code></pre>
+<p data-audio="2ccdba1ef934cf14">You cannot get in ahead of the default. The kernel installs Stride while it boots, before the driver stage, so by the time your code runs Stride already manages the boot thread, the driver kit's worker thread and any thread a driver started. <code>SetScheduler</code> moves every one of them: the outgoing policy gets <code>OnThreadExit</code> for each live thread and <code>ShutdownCpu</code> for every CPU, then your policy gets <code>InitializeCpu</code> for every CPU, <code>OnThreadCreate</code> for each live thread and <code>OnThreadReady</code> for each one in the <code>Ready</code> state. The whole swap runs with interrupts masked, and every CPU reschedules on its next interrupt exit, so your policy picks from its own run structure from then on. To go back to Stride later, keep the policy <code>SchedulerManager.Current</code> returns before the swap and install it again; the <code>StrideScheduler</code> class itself is internal.</p>
+<p data-audio="db079c93b0f88d28">The scheduler has to be compiled in. With <code>CosmosEnableScheduler</code> off, or with <code>CosmosEnableInterrupts</code> or <code>CosmosEnableTimer</code> off, which turn it off too, <code>SetScheduler</code> throws <code>InvalidOperationException</code>.</p>
+<hr>
+<h2 id="the-interface" data-audio="81f6eed4aa82cd93">The interface</h2>
+<p data-audio="331e6a4484306a84">The manager calls the policy at fixed points in a thread's life and keeps everything else: it sets every <code>SchedulerThread.State</code>, keeps the thread registry, requests a reschedule when a thread wakes, returns an exiting thread's allocation buffer to the garbage collector, performs the switch and runs the idle thread when <code>PickNext</code> returns <code>null</code>, so a policy repeats none of it. The diagram follows a thread through the hooks:</p>
+<pre><code class="lang-mermaid">flowchart TD
+    Install[&quot;SchedulerManager.SetScheduler(new MyScheduler())&lt;br/&gt;the outgoing policy gets OnThreadExit and ShutdownCpu&quot;] --&gt;|&quot;every CPU&quot;| InitCpu[&quot;InitializeCpu(state)&lt;br/&gt;your per-CPU record in state.SchedulerData&quot;]
+    InitCpu --&gt;|&quot;every live thread&quot;| Create
+    Start[&quot;A thread is created&lt;br/&gt;Thread.Start&quot;] --&gt; Create[&quot;OnThreadCreate(state, thread)&lt;br/&gt;your per-thread record in thread.SchedulerData&quot;]
+    Create --&gt;|&quot;first start, or Ready at the swap&quot;| Ready[&quot;OnThreadReady(state, thread)&lt;br/&gt;insert it into your run structure&quot;]
+    Ready --&gt; Queue[(&quot;Your run structure&lt;br/&gt;queue, sorted list, heap, ...&quot;)]
+    Queue --&gt; Pick[&quot;PickNext(state)&lt;br/&gt;remove and return the next thread, or null for the idle thread&quot;]
+    Pick --&gt;|&quot;switches to it&quot;| Running[&quot;The current thread runs&quot;]
+    Pick --&gt;|&quot;another thread was picked&quot;| Requeue[&quot;OnThreadYield(state, previous)&lt;br/&gt;put the thread switched out back, if it was still running&quot;]
+    Requeue --&gt; Queue
+    Running --&gt;|&quot;timer interrupt&quot;| Tick[&quot;OnTick(state, current, elapsedNs)&lt;br/&gt;charge the time, return true to preempt&quot;]
+    Tick --&gt;|&quot;true&quot;| Pick
+    Running --&gt;|&quot;Thread.Yield with a thread queued:&lt;br/&gt;at once&quot;| Pick
+    Running --&gt;|&quot;another thread woken:&lt;br/&gt;next interrupt exit&quot;| Pick
+    Running --&gt;|&quot;blocks or sleeps&quot;| Blocked[&quot;OnThreadBlocked(state, thread)&lt;br/&gt;take it out, keep what survives the park&quot;]
+    Blocked --&gt;|&quot;at once&quot;| Pick
+    Blocked -.-&gt;|&quot;woken&quot;| Ready
+    Running --&gt;|&quot;returns&quot;| Gone[&quot;OnThreadExit(state, thread)&lt;br/&gt;take it out everywhere, drop the record&quot;]
+    Queue -.-&gt;|&quot;killed while queued&quot;| Gone
+</code></pre>
+<p data-audio="b839cdb75fd894f1">Most hooks receive the <code>PerCpuState</code> they operate on, and run either with interrupts masked by the manager or in interrupt context itself; the exceptions are noted below. A policy that does not need a hook leaves it a no-op. The table lists when each member is called and what it has to do:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Called when</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Name</code></td>
+<td><code>SchedulerDiagnostics.SchedulerName</code> reads it</td>
+<td>A display name for logs</td>
+</tr>
+<tr>
+<td><code>InitializeCpu(state)</code></td>
+<td>once per CPU, when the policy is installed</td>
+<td>Allocate the per-CPU bookkeeping into <code>state.SchedulerData</code></td>
+</tr>
+<tr>
+<td><code>ShutdownCpu(state)</code></td>
+<td>once per CPU, when the policy is replaced</td>
+<td>Release it, leaving a clean slot for the incoming policy</td>
+</tr>
+<tr>
+<td><code>OnThreadCreate(state, thread)</code></td>
+<td>a thread is created, and once for every live thread when the policy is installed</td>
+<td>Allocate the per-thread bookkeeping into <code>thread.SchedulerData</code>; do not queue the thread yet</td>
+</tr>
+<tr>
+<td><code>OnThreadReady(state, thread)</code></td>
+<td>a thread becomes runnable: its first start, a wake, an expired sleep, or the <code>Ready</code> state at the swap</td>
+<td>Place the thread and insert it into the run structure, once. The manager writes <code>Ready</code> after the hook returns, so <code>thread.State</code> still says which of the four it is: <code>Created</code>, <code>Blocked</code>, <code>Sleeping</code> or <code>Ready</code></td>
+</tr>
+<tr>
+<td><code>OnThreadBlocked(state, thread)</code></td>
+<td>a thread blocks on a primitive or goes to sleep</td>
+<td>Remove the thread from the run structure; save whatever must survive the park</td>
+</tr>
+<tr>
+<td><code>OnThreadYield(state, thread)</code></td>
+<td>a switch takes the thread off the CPU while it is still <code>Running</code>, preempted or yielding</td>
+<td>Re-insert the thread</td>
+</tr>
+<tr>
+<td><code>OnThreadExit(state, thread)</code></td>
+<td>a thread returns, or <code>SchedulerDiagnostics.RequestKill</code> kills it while it waits in the run structure, and for every live thread when the policy is replaced</td>
+<td>Remove it everywhere and drop its bookkeeping</td>
+</tr>
+<tr>
+<td><code>OnTick(state, current, elapsedNs)</code></td>
+<td>every timer tick, inside the timer interrupt</td>
+<td>Account the elapsed time; return <code>true</code> to request a reschedule. <code>elapsedNs</code> is the configured tick interval, not a measurement</td>
+</tr>
+<tr>
+<td><code>PickNext(state)</code></td>
+<td>every reschedule, in interrupt context</td>
+<td>Remove and return the next thread to run, or return <code>null</code> to run the idle thread</td>
+</tr>
+<tr>
+<td><code>OnPickFailed(state, thread)</code></td>
+<td>never yet</td>
+<td>Put back a thread the mechanism picked but could not switch to</td>
+</tr>
+<tr>
+<td><code>SelectCpu(thread, currentCpu, cpuCount)</code></td>
+<td>never yet</td>
+<td>Choose a starting CPU for a thread; honor <code>SchedulerThreadFlags.Pinned</code></td>
+</tr>
+<tr>
+<td><code>OnThreadMigrate(thread, fromState, toState)</code></td>
+<td>from the policy's own <code>Balance</code></td>
+<td>Move the thread's bookkeeping, and any virtual-time base, between CPUs</td>
+</tr>
+<tr>
+<td><code>Balance(state, allCpuStates)</code></td>
+<td>never yet</td>
+<td>Rebalance load across CPUs; honor <code>Pinned</code></td>
+</tr>
+<tr>
+<td><code>SetPriority(state, thread, priority)</code> / <code>GetPriority(thread)</code></td>
+<td><code>SchedulerManager.SetPriority</code>; <code>SchedulerDiagnostics</code> reads <code>GetPriority</code> on every thread snapshot</td>
+<td>Priority is policy-defined: Stride reads it as tickets, a real-time policy would read it as a priority level. Neither is called with interrupts masked</td>
+</tr>
+<tr>
+<td><code>GetRunQueueCount(state)</code> / <code>GetRunQueueThread(state, index)</code></td>
+<td><code>Thread.Yield</code>, and the boot thread while it waits (in a <code>Thread.Sleep</code> or a <code>Thread.Join</code>, for example), read the count and ask for a reschedule only when it is not 0; <code>SchedulerDiagnostics</code> reads the run structure</td>
+<td>Report the run structure as it is, without changing it; guard it yourself (see <a href="#kernel-constraints">kernel constraints</a>). A count that stays 0 while threads are queued makes every <code>Thread.Yield</code> return without a switch, and leaves the queued threads waiting for the tick while the boot thread waits</td>
+</tr>
+</tbody>
+</table>
+<p data-audio="b96a0d3211fc7b7d">Four of these have no caller a policy can count on. <code>SelectCpu</code> and <code>Balance</code> are never called, because the kernel runs on one CPU (<a href="../dev/sched-concepts/cpu-affinity.html">CPU affinity and load balancing</a>); <code>OnPickFailed</code> is never called, because the switch always goes to the thread <code>PickNext</code> returned; and <code>SetPriority</code> is reached only through <code>SchedulerManager.SetPriority</code>, which nothing in the kernel calls. Implement all four, but do not rely on them being exercised. <code>Name</code>, <code>SelectCpu</code> and <code>GetPriority</code> receive no <code>PerCpuState</code>, and <code>InitializeCpu</code> and <code>ShutdownCpu</code> run in thread context, inside the masked swap.</p>
+<p data-audio="16743c41a64f10ec">A running thread that <code>RequestKill</code> kills is only marked <code>Dead</code>: it leaves the CPU at the next switch without <code>OnThreadYield</code> and never reaches <code>OnThreadExit</code>, so its record stays in the slot.</p>
+<p data-audio="4b4e2ac3f718d1ad"><code>PickNext</code> runs on every reschedule, not only after <code>OnTick</code> returns <code>true</code>. A wake, a block, a <code>Thread.Yield</code> or a policy swap asks for a reschedule, and the next hardware interrupt exit calls <code>PickNext</code> for it: without calling <code>OnTick</code> at all when that interrupt is not the tick, and whatever <code>OnTick</code> answered when it is (<a href="../dev/sched-concepts/context-switch.html">context switch</a>). A block, and a <code>Thread.Yield</code> while <code>GetRunQueueCount</code> reports a queued thread, raise that interrupt themselves on their own CPU, so <code>PickNext</code> runs within a few instructions instead of waiting for the tick or a device. The thread on the CPU is normally not in the run structure at that point (<a href="../dev/sched-concepts/run-queue.html">thread states and the run queue</a>): it goes back through <code>OnThreadYield</code> only after <code>PickNext</code> has chosen another. The exception is a thread that blocked and was woken before the switch took it off the CPU: it is <code>Ready</code> and already queued, and <code>PickNext</code> may hand it back like any other queued thread. A policy that ranks threads, and so must not let every wake displace the current thread, compares the best queued thread with <code>state.CurrentThread</code> and returns <code>state.CurrentThread</code> itself while that thread's <code>State</code> is still <code>Running</code>, which keeps it on the CPU. Never return a thread that is <code>Blocked</code>, <code>Sleeping</code> or <code>Dead</code>: the manager does not check. Returning <code>null</code> runs the idle thread, which is the kernel's own boot thread, so an <code>OnTick</code> that returns <code>true</code> while nothing is queued hands the CPU to it.</p>
+<p data-audio="b14a028f210a8918"><strong>Keeping the current thread also keeps it through its own <code>Thread.Yield</code>.</strong> <code>PickNext</code> is not told why it runs, and <code>Thread.Yield</code> asks for the same reschedule a wake does. <code>Thread.Start</code> relies on that reschedule: it calls <code>Thread.Yield</code> in a loop until the new thread has run for the first time, so a policy that keeps the starting thread over a new thread that does not outrank it never lets that thread run, and the call never returns. A policy that keeps the current thread therefore gives a queued thread that is still <code>Created</code> its first run at the next reschedule. The yield asks for that reschedule only when <code>GetRunQueueCount</code> counts the new thread, which is queued by then. Any other loop that waits through <code>Thread.Yield</code> for a thread the policy ranks lower spins the same way.</p>
+<hr>
+<h2 id="attaching-state" data-audio="12bb8a50022f30c6">Attaching state</h2>
+<p data-audio="080c5690d174ef7b"><code>SchedulerThread</code> and <code>PerCpuState</code> both inherit <code>SchedulerExtensible</code>, which carries exactly one <code>object?</code> slot, <code>SchedulerData</code>, reserved for the active policy. Allocate in the creation hooks, and read the slot with <code>as</code>:</p>
+<pre><code class="lang-csharp">public sealed class MyThreadData { public ulong Deadline; }
+public sealed class MyCpuData { public List&lt;SchedulerThread&gt; Queue { get; } = new(SchedulerThread.MaxThreadCount); }
+
+public void OnThreadCreate(PerCpuState state, SchedulerThread thread)
+    =&gt; thread.SchedulerData = new MyThreadData();
+
+public bool OnTick(PerCpuState state, SchedulerThread current, ulong elapsedNs)
+{
+    MyThreadData? data = current.SchedulerData as MyThreadData;
+    if (data is null) { return true; }   // exited: get it off the CPU
+    ...
+}
+</code></pre>
+<p data-audio="85a2514631953fd4">Read the slot with <code>as</code>, never a cast, and handle <code>null</code> on every hook. <code>OnThreadExit</code> clears the slot, so a thread can lose its record between a tick and the hook that observes it, and dereferencing the empty slot fails inside the timer interrupt. A cast would not help there, since casting <code>null</code> yields <code>null</code>, and it would throw on a slot holding anything but your record; <code>as</code> turns both into <code>null</code>, which the one check handles.</p>
+<p data-audio="902ee0acff989fdb">A record written by another policy is not something a hook has to handle, because <code>SetScheduler</code> re-homes every live thread (<a href="#replacing-the-policy">Replacing the policy</a>). A thread that arrives already running is. The thread on the CPU at the swap (the boot thread when Stride is installed at startup, or whichever thread calls <code>SetScheduler</code> later) reaches <code>OnThreadCreate</code> in the <code>Running</code> state and is never handed to <code>OnThreadReady</code>, so a policy that counts its runnable threads or their weights accounts for it there, without queuing it. Stride adds the thread's tickets to its total in <code>OnThreadCreate</code> for that reason.</p>
+<p data-audio="c8a72aca63f20880">One slot per object is the whole budget. A policy that needs several values defines one class holding them, as Stride does with one record per thread and one per CPU.</p>
+<hr>
+<h2 id="kernel-constraints" data-audio="024a47d8c05e0d26">Kernel constraints</h2>
+<p data-audio="18c3566c4aaab405">The hooks run inside the kernel's most sensitive window, so four rules are not optional.</p>
+<p data-audio="1ff77543a90c9791"><strong>A hook cannot wait.</strong> <code>OnTick</code> runs inside the timer interrupt, and <code>PickNext</code> and <code>OnThreadYield</code> inside whichever interrupt exit carries the reschedule (<a href="driver-concepts/interrupt-context.html">interrupt context</a>); <code>OnThreadReady</code> can run inside an interrupt too when the tick or a device handler wakes a thread, and the other lifecycle hooks run with interrupts masked on whatever thread called the manager. Either way, no other thread and no tick can run on that CPU until the hook returns, so a hook that blocks, parks or waits for another thread waits forever.</p>
+<p data-audio="72b2db83b7b3b4e6"><strong>Do not allocate on the tick path.</strong> Allocation is interrupt-safe in this kernel, but an allocation in <code>OnTick</code> or <code>PickNext</code> can start a garbage collection inside an interrupt. Allocate in <code>OnThreadCreate</code> and <code>InitializeCpu</code>, where creating a thread already pays for it, and give collections their capacity there, since a list that grows inside <code>OnThreadReady</code> or <code>OnThreadYield</code> allocates on the same path.</p>
+<p data-audio="d3275879786da5ce"><strong>Compare threads with <code>ReferenceEquals</code>.</strong> <code>List&lt;T&gt;.Remove</code>, <code>Contains</code> and <code>IndexOf</code> go through <code>EqualityComparer&lt;T&gt;.Default</code>, which needs runtime helpers the kernel does not provide. Scan with <code>ReferenceEquals</code> and remove with <code>RemoveAt</code>, as Stride does.</p>
+<p data-audio="fa7cff9829ef4bd3"><strong>Mask interrupts on the entries the manager does not.</strong> A hook that changes the run structure can be interrupted by the tick halfway through unless interrupts are masked (<a href="../dev/sched-concepts/spinlocks-and-masking.html">spinlocks and interrupt masking</a>). The manager masks them around the lifecycle hooks and the two per-CPU hooks, and the tick hooks run inside the interrupt itself, but four hooks get no mask: <code>SetPriority</code>, <code>GetPriority</code>, <code>GetRunQueueCount</code> and <code>GetRunQueueThread</code>. The per-CPU spinlock the manager holds around <code>SetPriority</code> does not help, because it keeps out another caller and the tick takes no lock at all. Those four, and any entry point a policy adds of its own, such as a tuning setter or a statistics read, mask interrupts themselves:</p>
+<pre><code class="lang-csharp">public int GetRunQueueCount(PerCpuState state)
+{
+    using (SchedulerManager.MaskInterrupts())
+    {
+        MyCpuData? data = state.SchedulerData as MyCpuData;
+        return data is null ? 0 : data.Queue.Count;
+    }
+}
+</code></pre>
+<p data-audio="31fecf9b13be3880">Masking inside a hook makes one call atomic and no more: a caller that reads <code>GetRunQueueCount</code> and then walks the indices needs its own mask around the whole walk.</p>
+<hr>
+<h2 id="worked-sketches" data-audio="71cc2db5a271ffda">Worked sketches</h2>
+<p data-audio="d3a4e5ed8db7de32">The same questions recur for every algorithm: what to store per thread and per CPU, what shape the run structure takes, what triggers preemption in <code>OnTick</code>, and what must survive a park. The sketches below answer them for the classic algorithms. Every policy that ranks threads (MLFQ, fixed priority, EDF) also needs the comparison in <code>PickNext</code> that <a href="#the-interface">The interface</a> describes, keeping the current thread when nothing queued outranks it, together with the first-run exception for a <code>Created</code> thread that goes with it; the tables leave both out.</p>
+<h3 id="round-robin" data-audio="708f702b5124c434">Round-robin</h3>
+<p data-audio="ae3a49b1ca2870e0">A FIFO queue with fixed-quantum <a href="../dev/sched-concepts/preemption.html">preemption</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PerCpuState.SchedulerData</code></td>
+<td>A queue of threads</td>
+</tr>
+<tr>
+<td><code>SchedulerThread.SchedulerData</code></td>
+<td>A remaining-quantum counter</td>
+</tr>
+<tr>
+<td><code>OnThreadReady</code></td>
+<td>Enqueue at the tail with a fresh quantum</td>
+</tr>
+<tr>
+<td><code>OnThreadBlocked</code></td>
+<td>Remove from the queue: the thread blocking is usually the running one, which is not queued, but a thread woken before it left the CPU is queued while it still runs</td>
+</tr>
+<tr>
+<td><code>OnTick</code></td>
+<td>Charge <code>elapsedNs</code> against the quantum; at zero, return <code>true</code> if another thread is queued, or grant a fresh quantum in place</td>
+</tr>
+<tr>
+<td><code>OnThreadYield</code></td>
+<td>Re-enqueue at the tail, reset the quantum</td>
+</tr>
+<tr>
+<td><code>PickNext</code></td>
+<td>Dequeue the head</td>
+</tr>
+</tbody>
+</table>
+<p data-audio="2d72d2cf2de1989c">FIFO order already bounds latency at <code>quantum * queue depth</code>, so round-robin needs no wakeup placement logic at all.</p>
+<p data-audio="1c8a0f75b8c7bd54">This sketch exists as a complete policy written over the public seam only, exactly as a kernel's own would be: <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.Threading/RoundRobinScheduler.cs"><code>RoundRobinScheduler</code></a> on GitHub. Its quantum is two <a href="../dev/sched-concepts/scheduler-tick.html">ticks</a>, so its accounting has to carry over a tick in between. A kernel tests such a policy live, after installing it, because <code>PerCpuState</code> and <code>SchedulerThread</code> have no public constructor and the hooks cannot be driven on objects of your own. Check what only a running kernel shows: that new threads get dispatched, that a thread spinning in a loop is preempted when its quantum expires, that two spinners share the CPU the way the policy intends, and that <code>SchedulerDiagnostics.GetRunQueueCount</code> drops when a thread blocks and rises again when it wakes. Do not assert the order in which threads reach their delegate: it is not the order they became ready, because a thread preempted inside its start-up code goes back to the tail like any other.</p>
+<p data-audio="23b748ce5a1ff2ae">Both swap directions are worth testing as well. Going out, the policy receives the boot thread and every other live thread through <code>OnThreadCreate</code>, and still has to read every slot with <code>as</code> for the reason given in <a href="#attaching-state">Attaching state</a>. Coming back, the policy saved from <code>SchedulerManager.Current</code> receives them the same way, so a thread that stays alive across both swaps changes policy, and a spinner kept running across them should keep making progress under each.</p>
+<h3 id="multi-level-feedback-queue-mlfq" data-audio="ac912449b7928dfc">Multi-level feedback queue (MLFQ)</h3>
+<p data-audio="7914789d243c11ae">Several priority levels; threads demote when they burn a full quantum and promote when they block early:</p>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PerCpuState.SchedulerData</code></td>
+<td>An array of queues, one per level</td>
+</tr>
+<tr>
+<td><code>SchedulerThread.SchedulerData</code></td>
+<td>Current level and quantum-used counter</td>
+</tr>
+<tr>
+<td><code>OnThreadReady</code></td>
+<td>Enqueue at the thread's current level</td>
+</tr>
+<tr>
+<td><code>OnThreadBlocked</code></td>
+<td>Remove from its queue and promote one level: it blocked before its quantum ran out, so treat it as interactive</td>
+</tr>
+<tr>
+<td><code>OnTick</code></td>
+<td>Charge time; at the end of the level's quantum, mark the thread for demotion and return <code>true</code></td>
+</tr>
+<tr>
+<td><code>OnThreadYield</code></td>
+<td>Re-enqueue at the thread's level, one lower if it was marked for demotion</td>
+</tr>
+<tr>
+<td><code>PickNext</code></td>
+<td>Scan levels top-down, dequeue the first non-empty head</td>
+</tr>
+<tr>
+<td>periodic (e.g. every N ticks in <code>OnTick</code>)</td>
+<td>Reset all threads to the top level, the classic boost against <a href="../dev/sched-concepts/starvation.html">starvation</a></td>
+</tr>
+</tbody>
+</table>
+<p data-audio="0767557d79e4f555">MLFQ tracks no virtual time; its whole bookkeeping is integer levels.</p>
+<h3 id="fixed-priority-preemptive-fpp" data-audio="c9a44b848bd97dc9">Fixed-priority preemptive (FPP)</h3>
+<p data-audio="2f5abd8a4db6333b">The default policy of most RTOSes (FreeRTOS, Zephyr, ThreadX): the highest-priority runnable thread always runs, FIFO within a level:</p>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PerCpuState.SchedulerData</code></td>
+<td>An array of queues indexed by priority</td>
+</tr>
+<tr>
+<td><code>SchedulerThread.SchedulerData</code></td>
+<td>A static priority</td>
+</tr>
+<tr>
+<td><code>OnThreadReady</code></td>
+<td>Enqueue at the tail of the thread's level; the reschedule the manager requests on every wake runs <code>PickNext</code> at the next interrupt exit, which is how a higher-priority wake preempts</td>
+</tr>
+<tr>
+<td><code>OnThreadBlocked</code> / <code>OnThreadYield</code></td>
+<td>Remove from its level / re-enqueue at the tail of its level</td>
+</tr>
+<tr>
+<td><code>OnTick</code></td>
+<td>Return <code>true</code> if any level above the current thread's is non-empty (pure priority, no quantum)</td>
+</tr>
+<tr>
+<td><code>PickNext</code></td>
+<td>Top-down scan, dequeue the first head</td>
+</tr>
+<tr>
+<td><code>SetPriority</code></td>
+<td>Move the thread between levels, inside <code>SchedulerManager.MaskInterrupts()</code></td>
+</tr>
+</tbody>
+</table>
+<p data-audio="9fbe6574169f5de7">Rate Monotonic is FPP with priorities assigned from each thread's period, the shorter the period the higher the priority (<a href="../dev/sched-concepts/real-time-scheduling.html">real-time scheduling</a>). The seam carries no period, so the policy takes it through an entry point of its own, or encodes it in the <code>SetPriority</code> value. It also has to keep the total utilization under the schedulability bound itself, and since no hook can refuse a thread (<code>OnThreadCreate</code> returns nothing), that admission check belongs in the policy's own entry point, which the kernel calls before it starts the thread.</p>
+<h3 id="earliest-deadline-first-edf" data-audio="8608a69b032de442">Earliest deadline first (EDF)</h3>
+<p data-audio="33973a1160151045">Dynamic priority by absolute deadline. Earliest Deadline First is optimal on one CPU, meeting every deadline up to 100% utilization where Rate Monotonic guarantees about 69%, and harder to reason about under overload:</p>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PerCpuState.SchedulerData</code></td>
+<td>A min-heap keyed on absolute deadline</td>
+</tr>
+<tr>
+<td><code>SchedulerThread.SchedulerData</code></td>
+<td>Period, relative deadline, absolute deadline, the first two through an entry point of the policy's own, as for Rate Monotonic</td>
+</tr>
+<tr>
+<td><code>OnThreadReady</code></td>
+<td><code>absolute = now + relative</code>, insert into the heap</td>
+</tr>
+<tr>
+<td><code>OnThreadBlocked</code> / <code>OnThreadYield</code></td>
+<td>Remove from the heap / re-insert with its absolute deadline unchanged</td>
+</tr>
+<tr>
+<td><code>OnTick</code></td>
+<td>Return <code>true</code> if the heap root's deadline is earlier than the current thread's</td>
+</tr>
+<tr>
+<td><code>PickNext</code></td>
+<td>Pop the root</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fifo-cooperative" data-audio="cb110db87595a698">FIFO (cooperative)</h3>
+<p data-audio="943a7a232a80b170">A debugging policy, useful when chasing a race that disappears under preemption: one queue, <code>OnTick</code> always returns <code>false</code>, and <code>PickNext</code> keeps the current thread while it is still <code>Running</code>, so a thread runs until it blocks, sleeps or exits. Without that check in <code>PickNext</code>, every wake elsewhere would still switch threads, because the manager reschedules on each one. The check has two costs. A compute-bound thread that never blocks keeps the CPU for good, and so would a thread inside <code>Thread.Start</code>, which waits through <code>Thread.Yield</code> for the new thread's first run, so <code>PickNext</code> has to let a thread that is still <code>Created</code> run first.</p>
+<hr>
+<h2 id="real-time-notes" data-audio="29d9f0b1ca5a6401">Real-time notes</h2>
+<p data-audio="45453d7422a43481">The split between policy and mechanism makes the framework a plausible base for a <a href="../dev/sched-concepts/real-time-scheduling.html">real-time</a> kernel. The context switch allocates nothing, so its cost is deterministic; a timed sleep provides the wake-up a periodic task needs, and <code>SetPriority</code> is the handle a priority protocol would use. Affinity is only half there: a policy honors <code>SchedulerThreadFlags.Pinned</code>, but only the idle threads carry it, since a kernel can read <code>SchedulerThread.Flags</code> and not set it. A hard real-time build still has to add pieces on both sides of the interface.</p>
+<p data-audio="576e7daf8ba76246">The policy side has to bound its own cost and police its load. Everything in <code>OnTick</code> and <code>PickNext</code> adds to the worst-case interrupt latency, so Stride's linear sorted insert would not qualify, while per-priority FIFOs or a heap keep the hooks at O(log n) or better. Nothing stops oversubscription either, and the admission check the Rate Monotonic sketch describes is the policy's own to add.</p>
+<p data-audio="146fd2559a0c9965">The kernel side lacks priority inheritance and a deadline-driven tick. The kernel's own mutex, internal to <code>Cosmos.Kernel.Core</code> and what CoreLib's low-level monitor waits are built on, wakes its waiters in FIFO order and hands ownership directly to the head waiter, with no boost for the holder: fair, but open to <a href="../dev/sched-concepts/priority-inversion.html">priority inversion</a>. An inheritance protocol, which boosts the holder to the highest waiter's priority through <code>SetPriority</code> and restores it on release, has its hook and no implementation. The scheduler tick runs at a fixed period, 10 ms from boot. On ARM64 its timer, the Generic Timer, is already re-armed as a one-shot on every interrupt; on x64 the tick comes from the periodic local APIC timer, which would have to be switched to one-shot re-arming. On either, the missing piece is a channel from the policy to the timer, so that the next interrupt is programmed for the next deadline instead of a fixed period.</p>
+<hr>
+<h2 id="summary" data-audio="d3d604060513d7da">Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Install a policy</td>
+<td><code>SchedulerManager.SetScheduler(policy)</code></td>
+</tr>
+<tr>
+<td>Keep the installed policy, to reinstall it later</td>
+<td><code>SchedulerManager.Current</code></td>
+</tr>
+<tr>
+<td>Attach per-CPU state</td>
+<td><code>state.SchedulerData = new MyCpuData()</code>, in <code>InitializeCpu</code></td>
+</tr>
+<tr>
+<td>Attach per-thread state</td>
+<td><code>thread.SchedulerData = new MyThreadData()</code>, in <code>OnThreadCreate</code></td>
+</tr>
+<tr>
+<td>Read either back</td>
+<td><code>SchedulerData as MyRecord</code>, handling <code>null</code></td>
+</tr>
+<tr>
+<td>Queue a runnable thread</td>
+<td><code>OnThreadReady</code>, <code>OnThreadYield</code></td>
+</tr>
+<tr>
+<td>Take a thread out</td>
+<td><code>OnThreadBlocked</code>, <code>OnThreadExit</code></td>
+</tr>
+<tr>
+<td>Choose the next thread</td>
+<td><code>PickNext</code>, returning <code>state.CurrentThread</code> to keep it or <code>null</code> for the idle thread</td>
+</tr>
+<tr>
+<td>Preempt on the tick</td>
+<td><code>true</code> from <code>OnTick</code></td>
+</tr>
+<tr>
+<td>Guard an entry the manager does not</td>
+<td><code>using (SchedulerManager.MaskInterrupts())</code></td>
+</tr>
+<tr>
+<td>Change a thread's priority</td>
+<td><code>SchedulerManager.SetPriority(cpuId, thread, priority)</code></td>
+</tr>
+<tr>
+<td>Read the run structure at run time</td>
+<td><code>SchedulerDiagnostics.GetRunQueueCount(cpuId)</code>, <code>SchedulerDiagnostics.TryGetRunQueueThread(cpuId, index, out info)</code></td>
+</tr>
+<tr>
+<td>Read the tick period</td>
+<td><code>SchedulerDiagnostics.TickPeriodNs</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/scheduler-plugging.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

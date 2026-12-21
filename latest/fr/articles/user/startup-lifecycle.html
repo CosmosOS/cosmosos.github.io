@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+      <title>Cycle de vie du noyau manag&#233; | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Cycle de vie du noyau manag&#233; | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/startup-lifecycle.md/#L1">
+      <meta name="loc:inThisArticle" content="Dans cet article">
+      <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
+      <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
+      <meta name="loc:tocFilter" content="Filtrer par titre">
+      <meta name="loc:nextArticle" content="Suivant">
+      <meta name="loc:prevArticle" content="Pr&#233;c&#233;dent">
+      <meta name="loc:themeLight" content="Clair">
+      <meta name="loc:themeDark" content="Sombre">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Changer de th&#232;me">
+      <meta name="loc:copy" content="Copier">
+      <meta name="loc:downloadPdf" content="T&#233;l&#233;charger le PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Rechercher" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="managed-kernel-lifecycle"></a></p>
+<h1 id="cycle-de-vie-du-noyau-managé" data-audio="d5ff8cf4d99f4742">Cycle de vie du noyau managé</h1>
+<p data-audio="d112e7406cfb8297">Cette page suit votre noyau depuis l'appel de son <code>Start()</code> par le <a href="startup-entry-point.html">point d'entrée généré</a> jusqu'à l'arrêt du CPU.</p>
+<p data-audio="b643141f564d9dc9">La classe de votre noyau dérive de <code>Cosmos.Kernel.System.Kernel</code>, dont la méthode <code>Start()</code> déroule toute la vie de votre noyau, dans cet ordre :</p>
+<section class="row">
+<div class="column">
+<pre><code class="lang-mermaid">%%{init: {&quot;flowchart&quot;: {&quot;rankSpacing&quot;: 28, &quot;nodeSpacing&quot;: 30}}}%%
+flowchart TD
+entry([&quot;Main() calls Kernel.Start()&quot;])
+irq[&quot;1. Enable interrupts&quot;]
+finalizer[&quot;2. Start the finalizer thread&quot;]
+drivers[&quot;3. Start the drivers&quot;]
+onboot[&quot;4. OnBoot()&lt;br/&gt;sets up the console&quot;]
+bootlog[&quot;5. Take the boot log off the screen&quot;]
+before[&quot;6. BeforeRun()&quot;]
+run[&quot;7. Run()&quot;]
+after[&quot;8. AfterRun()&quot;]
+halt([&quot;9. Halt the CPU&quot;])
+entry --&gt; irq --&gt; finalizer --&gt; drivers --&gt; onboot --&gt; bootlog --&gt; before --&gt; run
+run --&gt;|&quot;Stop() called&quot;| after --&gt; halt
+%% loop: run &quot;called again&quot;
+</code></pre>
+</div>
+<div class="column">
+<ol>
+<li data-audio="e75993ba3f03e655">Active les interruptions matérielles. Tout ce qui précède s'est exécuté sans elles.</li>
+<li data-audio="9c1947611eee7d64">Démarre le thread qui exécute les finaliseurs, le code de nettoyage des objets que le ramasse-miettes libère (<a href="../dev/garbage-collector.html#finalization">Finalisation</a>). Ce thread est activé par défaut ; définissez <code>CosmosEnableFinalizerThread</code> à <code>false</code> pour vous en passer.</li>
+<li data-audio="9f7392d931e4459d">Démarre les pilotes : chaque pilote que votre noyau embarque cherche ses périphériques, comme les disques, le clavier, la carte réseau ou l'écran, et les confie à leur gestionnaire. À la fin de cette étape, les périphériques présents au démarrage sont prêts à l'emploi, et un périphérique branché plus tard, en USB par exemple, est pris en charge dès son arrivée.</li>
+<li data-audio="8f9151b7adc6c155">Appelle <code>OnBoot()</code>. Par défaut, cette méthode met en place la console à l'écran, ce qui fait fonctionner <code>Console.WriteLine</code>.</li>
+<li data-audio="ef84fee59b54014a">Cesse d'afficher le journal de démarrage à l'écran : jusqu'ici, l'écran montrait le journal série ; désormais, il appartient à <code>Console</code> et au <a href="graphics.html">Canvas</a>. Pour ne pas afficher ce journal à l'écran pendant le démarrage non plus, définissez <code>CosmosEnableBootConsole</code> à <code>false</code> dans votre <code>.csproj</code>.</li>
+<li data-audio="08d7219e9183ded7">Appelle <code>BeforeRun()</code> une fois.</li>
+<li data-audio="91de7ee8802c8962">Appelle <code>Run()</code> encore et encore, jusqu'à ce que <code>Stop()</code> soit appelé.</li>
+<li data-audio="b6ae2fd499919125">Appelle <code>AfterRun()</code> une fois.</li>
+<li data-audio="a6d20dd8ec3a1e99">Arrête le CPU. Il n'y a aucun système d'exploitation auquel revenir : un noyau ne se termine jamais.</li>
+</ol>
+</div>
+</section>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/startup-lifecycle.md/#L1" class="edit-link">Modifier cette page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

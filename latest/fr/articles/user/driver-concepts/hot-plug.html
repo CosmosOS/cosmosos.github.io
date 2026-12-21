@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/driver-concepts/hot-plug.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/driver-concepts/hot-plug.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,26 +88,23 @@
 
 
 <p><a id="hot-plug"></a></p>
-<h1 id="branchement-à-chaud">Branchement à chaud</h1>
-<p>Le branchement à chaud signifie qu'un périphérique peut arriver ou partir pendant que la machine fonctionne. L'arrivée est la moitié la plus simple : le pilote de bus remarque le nouveau périphérique, le décrit comme il le ferait au démarrage, et le noyau le propose aux pilotes. Le retrait est plus difficile, car le pilote lié au périphérique peut être en train de s'en servir. Un retrait ordonné demande d'abord l'autorisation : sur un emplacement PCI Express, l'utilisateur appuie sur le bouton d'attention de l'emplacement, le système d'exploitation arrête le périphérique et coupe l'alimentation de l'emplacement, et ce n'est qu'ensuite que la carte est retirée. Un retrait inopiné ne demande rien, et la carte ou le câble a disparu avant que le moindre logiciel n'en soit averti.</p>
-<p>Après un retrait inopiné, le piège est de toucher au périphérique. Une lecture sur un périphérique PCI qui n'est plus là renvoie tous les bits à un, valeur qu'un pilote peut prendre pour un registre d'état dont chaque bit est positionné, ou sur laquelle il peut attendre indéfiniment qu'un bit repasse à zéro. Une écriture peut provoquer une faute, ou atteindre le périphérique, quel qu'il soit, auquel la plage d'adresses est attribuée ensuite. Le démontage d'un pilote doit donc savoir si le matériel est toujours là avant de l'arrêter.</p>
-<p>PCI Express ajoute un second problème. Le firmware n'a donné d'adresses qu'aux périphériques présents au démarrage, si bien qu'une fonction qui arrive plus tard a des BAR non attribués, qu'il faut placer dans les fenêtres d'adresses que relaie le port situé au-dessus de l'emplacement (<a href="pci.html">PCI</a>).</p>
-<p><a href="usb.html">USB</a> et <a href="ps2.html">PS/2</a> se situent aux deux extrêmes. USB a été conçu pour le branchement à chaud : les hubs signalent chaque branchement et chaque débranchement, et l'hôte énumère chaque nouveau périphérique. PS/2 ne l'a pas été, et son clavier et sa souris ne sont détectés qu'une fois, au démarrage.</p>
-<p>Dans le kit de pilotes, <code>OnDetach</code> reçoit une <code>DetachReason</code> dont <code>HardwarePresent</code> vaut <code>false</code> une fois le périphérique parti, et le pilote ne doit alors pas toucher à ses registres (<a href="../drivers.html#teardown-and-ondetach">Démontage et OnDetach</a>). <code>PcieRootPortDriver</code> publie une fonction qui arrive dans un emplacement de branchement à chaud en plaçant ses BAR non attribués dans les fenêtres du port, et la retire quand elle est enlevée (<a href="../drivers.html#hot-plug-slots">Emplacements de branchement à chaud</a>). Le <code>UsbAccess.IsDisconnected</code> d'une interface USB passe à vrai une fois son périphérique débranché (<a href="../drivers.html#the-usb-access-object">L'objet d'accès USB</a>), tandis que les ports PS/2 ne sont publiés qu'au démarrage (<a href="../drivers.html#the-ps2-class-drivers">Les pilotes de classe PS/2</a>).</p>
+<h1 id="branchement-à-chaud" data-audio="9f087d7385fe0083">Branchement à chaud</h1>
+<p data-audio="59a6d5f5006c1fef">Le branchement à chaud signifie qu'un périphérique peut arriver ou partir pendant que la machine fonctionne. L'arrivée est la moitié la plus simple : le pilote de bus remarque le nouveau périphérique, le décrit comme il le ferait au démarrage, et le noyau le propose aux pilotes. Le retrait est plus difficile, car le pilote lié au périphérique peut être en train de s'en servir. Un retrait ordonné demande d'abord l'autorisation : sur un emplacement PCI Express, l'utilisateur appuie sur le bouton d'attention de l'emplacement, le système d'exploitation arrête le périphérique et coupe l'alimentation de l'emplacement, et ce n'est qu'ensuite que la carte est retirée. Un retrait inopiné ne demande rien, et la carte ou le câble a disparu avant que le moindre logiciel n'en soit averti.</p>
+<p data-audio="27b317ec4d0cbf59">Après un retrait inopiné, le piège est de toucher au périphérique. Une lecture sur un périphérique PCI qui n'est plus là renvoie tous les bits à un, valeur qu'un pilote peut prendre pour un registre d'état dont chaque bit est positionné, ou sur laquelle il peut attendre indéfiniment qu'un bit repasse à zéro. Une écriture peut provoquer une faute, ou atteindre le périphérique, quel qu'il soit, auquel la plage d'adresses est attribuée ensuite. Le démontage d'un pilote doit donc savoir si le matériel est toujours là avant de l'arrêter.</p>
+<p data-audio="f3445b9da6cfd11c">PCI Express ajoute un second problème. Le firmware n'a donné d'adresses qu'aux périphériques présents au démarrage, si bien qu'une fonction qui arrive plus tard a des BAR non attribués, qu'il faut placer dans les fenêtres d'adresses que relaie le port situé au-dessus de l'emplacement (<a href="pci.html">PCI</a>).</p>
+<p data-audio="2922335ae9aad8d3"><a href="usb.html">USB</a> et <a href="ps2.html">PS/2</a> se situent aux deux extrêmes. USB a été conçu pour le branchement à chaud : les hubs signalent chaque branchement et chaque débranchement, et l'hôte énumère chaque nouveau périphérique. PS/2 ne l'a pas été, et son clavier et sa souris ne sont détectés qu'une fois, au démarrage.</p>
+<p data-audio="12d9d3081eeb6a67">Dans le kit de pilotes, <code>OnDetach</code> reçoit une <code>DetachReason</code> dont <code>HardwarePresent</code> vaut <code>false</code> une fois le périphérique parti, et le pilote ne doit alors pas toucher à ses registres (<a href="../drivers.html#teardown-and-ondetach">Démontage et OnDetach</a>). <code>PcieRootPortDriver</code> publie une fonction qui arrive dans un emplacement de branchement à chaud en plaçant ses BAR non attribués dans les fenêtres du port, et la retire quand elle est enlevée (<a href="../drivers.html#hot-plug-slots">Emplacements de branchement à chaud</a>). Le <code>UsbAccess.IsDisconnected</code> d'une interface USB passe à vrai une fois son périphérique débranché (<a href="../drivers.html#the-usb-access-object">L'objet d'accès USB</a>), tandis que les ports PS/2 ne sont publiés qu'au démarrage (<a href="../drivers.html#the-ps2-class-drivers">Les pilotes de classe PS/2</a>).</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/driver-concepts/hot-plug.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/driver-concepts/hot-plug.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

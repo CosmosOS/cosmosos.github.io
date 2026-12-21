@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+      <title>Installation sous Linux et macOS | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Installation sous Linux et macOS | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/install-linux-macos.md/#L1">
+      <meta name="loc:inThisArticle" content="Dans cet article">
+      <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
+      <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
+      <meta name="loc:tocFilter" content="Filtrer par titre">
+      <meta name="loc:nextArticle" content="Suivant">
+      <meta name="loc:prevArticle" content="Pr&#233;c&#233;dent">
+      <meta name="loc:themeLight" content="Clair">
+      <meta name="loc:themeDark" content="Sombre">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Changer de th&#232;me">
+      <meta name="loc:copy" content="Copier">
+      <meta name="loc:downloadPdf" content="T&#233;l&#233;charger le PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Rechercher" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="installing-on-linux-and-macos"></a></p>
+<h1 id="installation-sous-linux-et-macos" data-audio="4464db3fec95b6c0">Installation sous Linux et macOS</h1>
+<p data-audio="f577d75d106cf7ca">Sous Linux et macOS, Cosmos s'installe avec <code>cosmos</code>, son programme en ligne de commande, distribué comme outil .NET. C'est aussi lui qui vérifie l'installation, la met à jour et la désinstalle.</p>
+<p data-audio="e3fbe41e798eb967">Depuis un terminal, installez le programme en ligne de commande et ses dépendances :</p>
+<pre><code class="lang-bash">dotnet tool install -g Cosmos.Tools
+cosmos install
+</code></pre>
+<p data-audio="a1225b6256e40657">Cette commande télécharge les bundles précompilés de la chaîne d'outils (Clang, LLD, xorriso, QEMU et GDB), puis installe le patcher Cosmos, les modèles de projet Dotnet et l'extension Visual Studio Code.</p>
+<div class="NOTE" data-audio="009d918ddf0b4135">
+<h5>Remarque</h5>
+<p>Un outil déjà présent dans le <code>PATH</code> est utilisé à la place du bundle lorsque sa version correspond à celle du bundle.</p>
+</div>
+<p data-audio="9d8f9277a03292b0">Après l'installation, vérifiez :</p>
+<pre><code class="lang-bash">cosmos check
+</code></pre>
+<p data-audio="ea20f2425b517b52">Pour désinstaller :</p>
+<pre><code class="lang-bash">cosmos uninstall
+dotnet tool uninstall -g Cosmos.Tools
+</code></pre>
+<p data-audio="b9fd2d6db9ec64e6">Pour mettre à jour :</p>
+<pre><code class="lang-bash">cosmos update
+</code></pre>
+<div class="NOTE" data-audio="b5caece0264533cc">
+<h5>Remarque</h5>
+<p>Lancée dans le dossier d'un projet de noyau, elle passe le projet à la dernière version de Cosmos.</p>
+</div>
+<p data-audio="801a88893efd6783">La commande accepte aussi ces options :</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cosmos update --check</code></td>
+<td>Signale les mises à jour disponibles sans rien installer</td>
+</tr>
+<tr>
+<td><code>cosmos update --no-project</code></td>
+<td>Met à jour les outils sans toucher aux fichiers du projet</td>
+</tr>
+<tr>
+<td><code>cosmos update --version &lt;VERSION&gt;</code></td>
+<td>Fait passer la CLI, le patcher, les modèles et les versions épinglées du projet à une version précise</td>
+</tr>
+</tbody>
+</table>
+<p><a id="macos-on-apple-silicon"></a></p>
+<h2 id="macos-sur-apple-silicon" data-audio="48d3996ba1b29fb4">macOS sur Apple Silicon</h2>
+<p data-audio="99d56039c4638356">Un Mac Apple Silicon nécessite les étapes suivantes en plus de celles ci-dessus :</p>
+<pre><code class="lang-bash">softwareupdate --install-rosetta
+brew install sdl3
+codesign --force --deep --sign - ~/.cosmos/tools/qemu/qemu-system-aarch64.real
+codesign --force --deep --sign - ~/.cosmos/tools/qemu/qemu-system-x86_64.real
+</code></pre>
+<div class="WARNING" data-audio="8134421f05ca4e91">
+<h5>Avertissement</h5>
+<p>Les bundles d'outils sont compilés uniquement pour Apple Silicon (<code>darwin-arm64</code>) ; il n'existe pas de bundle Intel.</p>
+</div>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/install-linux-macos.md/#L1" class="edit-link">Modifier cette page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

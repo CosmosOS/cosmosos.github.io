@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/install.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/install.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,17 +88,23 @@
 
 
 <p><a id="installation-guide"></a></p>
-<h1 id="guide-dinstallation">Guide d'installation</h1>
-<p><a id="prerequisites"></a></p>
-<h2 id="prérequis">Prérequis</h2>
+<h1 id="guide-dinstallation" data-audio="31b29026b3ad5a43">Guide d'installation</h1>
+<p data-audio="4ce626e72a846540">Pour compiler un noyau Cosmos, il faut quelques outils en plus du SDK .NET : le compilateur Clang et l'éditeur de liens LLD, xorriso pour créer l'ISO, l'émulateur QEMU pour la démarrer et le débogueur GDB. L'installation les met en place pour vous, avec le patcher Cosmos et les modèles de projet. Les étapes dépendent de votre système :</p>
 <ul>
-<li>Le <a href="https://dotnet.microsoft.com/download">SDK .NET</a> 10 ou 11 (voir <a href="#net-versions">Versions de .NET</a>)</li>
-<li>Un IDE avec son extension Cosmos : <a href="https://code.visualstudio.com/">Visual Studio Code</a>, <a href="https://visualstudio.microsoft.com/">Visual Studio</a> ou <a href="https://www.jetbrains.com/rider/">JetBrains Rider</a> (voir <a href="#ide-extensions">Extensions pour IDE</a>)</li>
-<li><a href="https://brew.sh/">Homebrew</a> sous macOS</li>
+<li data-audio="4fcdc76c3e102bf9"><a href="install-windows.html">Windows</a> : un installateur, pour les machines x64 et ARM64.</li>
+<li data-audio="28ee6a5d21bf9085"><a href="install-linux-macos.html">Linux et macOS</a> : le programme en ligne de commande <code>cosmos</code>, installé depuis un terminal.</li>
+<li data-audio="dd66283af4be4b24"><a href="install-ide-extensions.html">Extensions pour IDE</a> : les extensions Cosmos pour Visual Studio Code, Visual Studio et Rider.</li>
+</ul>
+<p><a id="prerequisites"></a></p>
+<h2 id="prérequis" data-audio="fcd6296bb6c004a1">Prérequis</h2>
+<ul>
+<li data-audio="7dbe53be01f0f951">Le <a href="https://dotnet.microsoft.com/download">SDK .NET</a> 10 ou 11 (voir <a href="#net-versions">Versions de .NET</a>)</li>
+<li data-audio="ede0d0eb962afe8b">Un IDE est recommandé : <a href="https://code.visualstudio.com/">Visual Studio Code</a>, <a href="https://visualstudio.microsoft.com/">Visual Studio</a> ou <a href="https://www.jetbrains.com/rider/">JetBrains Rider</a></li>
+<li data-audio="321676a8ba3040c1"><a href="https://brew.sh/">Homebrew</a> sous macOS</li>
 </ul>
 <p><a id="net-versions"></a></p>
-<h2 id="versions-de-net">Versions de .NET</h2>
-<p>Un noyau cible .NET 10 ou .NET 11 : son projet donne à <code>&lt;TargetFramework&gt;</code> la valeur <code>net10.0</code> ou <code>net11.0</code>, et les packages Cosmos sont les mêmes pour les deux. Chaque package contient Cosmos compilé pour les deux versions, et le build prend celle du noyau. Le SDK .NET 10 compile un noyau <code>net10.0</code>. Le SDK .NET 11 compile les deux, et un noyau <code>net11.0</code> en a besoin.</p>
+<h2 id="versions-de-net" data-audio="6caecb307d25304a">Versions de .NET</h2>
+<p data-audio="66050235337c3927">Un noyau cible .NET 10 ou .NET 11 : son projet donne à <code>&lt;TargetFramework&gt;</code> la valeur <code>net10.0</code> ou <code>net11.0</code>, et les packages Cosmos sont les mêmes pour les deux. Chaque package contient Cosmos compilé pour les deux versions, et le build prend celle du noyau. Le SDK .NET 10 compile un noyau <code>net10.0</code>. Le SDK .NET 11 compile les deux, et un noyau <code>net11.0</code> en a besoin.</p>
 <table>
 <thead>
 <tr>
@@ -121,165 +127,25 @@
 </tr>
 </tbody>
 </table>
-<p>Un noyau créé avant que Cosmos ne prenne en charge .NET 11 cible <code>net10.0</code> et se compile comme avant. Tout autre framework cible arrête la compilation sur une erreur qui nomme les deux.</p>
-<h2 id="windows">Windows</h2>
-<p>Téléchargez et lancez le dernier installateur depuis la page <a href="https://github.com/CosmosOS/Cosmos/releases">Releases</a> :</p>
-<pre><code>CosmosSetup-&lt;version&gt;-windows.exe
-</code></pre>
-<p>L'installateur recherche VS Code, Visual Studio et Rider, et propose d'installer l'extension Cosmos dans chacun de ceux qu'il trouve (voir <a href="#ide-extensions">Extensions pour IDE</a>). Visual Studio doit être fermé, et l'extension Visual Studio demande les droits d'administrateur, car elle s'installe pour tous les utilisateurs. Rider n'est détecté qu'après avoir été lancé au moins une fois.</p>
-<p>Après l'installation, ouvrez un nouveau terminal et vérifiez :</p>
-<pre><code class="lang-powershell">cosmos check
-</code></pre>
-<p>Pour désinstaller, utilisez <strong>Ajouter ou supprimer des programmes</strong> dans les Paramètres de Windows.</p>
-<p><a id="windows-on-arm"></a></p>
-<h2 id="windows-sur-arm">Windows sur ARM</h2>
-<p>Une machine Windows à processeur ARM64, un Snapdragon par exemple, a son propre installateur sur la même page <a href="https://github.com/CosmosOS/Cosmos/releases">Releases</a> :</p>
-<pre><code>CosmosSetup-&lt;version&gt;-windows-arm64.exe
-</code></pre>
-<p>Il installe Clang, LLD, QEMU et GDB compilés pour ARM64 et s'utilise comme l'installateur x64. Ce dernier fonctionne aussi sur une machine ARM64, où tous ses outils passent par l'émulation x64 de Windows. <code>cosmos install --tools</code> remplace ensuite ces outils par ceux pour ARM64.</p>
-<p>La machine doit être sous Windows 11, où l'émulation x64 est apparue, car deux programmes y restent en x64 :</p>
-<table>
-<thead>
-<tr>
-<th>Programme</th>
-<th>Pourquoi</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>xorriso</td>
-<td>Il repose sur le runtime MSYS2, qui n'existe que pour x64 : l'installateur ARM64 embarque donc la version x64.</td>
-</tr>
-<tr>
-<td>ILCompiler</td>
-<td>Le SDK exécute celui pour x64 (<code>runtime.win-x64.Microsoft.DotNet.ILCompiler</code>) sur tout hôte Windows.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="linux--macos">Linux / macOS</h2>
-<p>Installez la CLI Cosmos et toutes ses dépendances :</p>
-<pre><code class="lang-bash">dotnet tool install -g Cosmos.Tools
-cosmos install
-</code></pre>
-<p>Cette commande télécharge les bundles précompilés de la chaîne d'outils (Clang et LLD, xorriso, QEMU, GDB) depuis la release GitHub <code>tools-latest</code> vers <code>~/.cosmos/tools/</code>, puis installe le patcher Cosmos, les modèles de projet et l'extension VS Code. Un outil déjà présent dans le <code>PATH</code> est utilisé à la place du bundle lorsque sa version correspond à celle du bundle.</p>
-<p>Vérifiez l'installation :</p>
-<pre><code class="lang-bash">cosmos check
-</code></pre>
-<p>Pour désinstaller :</p>
-<pre><code class="lang-bash">cosmos uninstall
-dotnet tool uninstall -g Cosmos.Tools
-</code></pre>
-<p>Pour mettre à jour :</p>
-<pre><code class="lang-bash">cosmos update
-</code></pre>
-<p>Exécutez cette commande dans le dossier d'un projet de noyau pour faire aussi passer les versions de Cosmos épinglées par le projet (l'attribut <code>Sdk=&quot;Cosmos.Sdk/...&quot;</code> et les références de package <code>Cosmos.Kernel*</code> et <code>Cosmos.Build.*</code>) à la dernière version. Les autres packages <code>Cosmos.*</code>, comme <code>Cosmos.Executable.Lua</code>, gardent leur propre version. Options supplémentaires :</p>
-<table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Effet</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>cosmos update --check</code></td>
-<td>Signale les mises à jour disponibles sans rien installer</td>
-</tr>
-<tr>
-<td><code>cosmos update --no-project</code></td>
-<td>Met à jour les outils sans toucher aux fichiers du projet</td>
-</tr>
-<tr>
-<td><code>cosmos update --version &lt;VERSION&gt;</code></td>
-<td>Fait passer la CLI, le patcher, les modèles et les versions épinglées du projet à une version précise (les outils système suivent toujours les bundles <code>tools-latest</code>)</td>
-</tr>
-</tbody>
-</table>
-<p><a id="macos-on-apple-silicon"></a></p>
-<h2 id="macos-sur-apple-silicon">macOS sur Apple Silicon</h2>
-<p>Les bundles d'outils sont compilés uniquement pour Apple Silicon (<code>darwin-arm64</code>) ; il n'existe pas de bundle Intel. Un Mac Apple Silicon nécessite les étapes suivantes en plus de celles de Linux / macOS. <code>cosmos check</code> ne signale pas l'absence de Rosetta 2 ou de SDL 3.</p>
-<table>
-<thead>
-<tr>
-<th>Étape</th>
-<th>Pourquoi</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Installer Rosetta 2</td>
-<td>Le SDK exécute l'ILCompiler x64 (<code>runtime.osx-x64.Microsoft.DotNet.ILCompiler</code>) sur tout hôte macOS. Sans Rosetta 2, <code>cosmos build</code> échoue avec <code>error MSB3073</code> et le code de sortie 126 d'ILC.</td>
-</tr>
-<tr>
-<td>Installer SDL 3 avec Homebrew</td>
-<td>Le QEMU du bundle charge SDL 3 depuis Homebrew pour sa fenêtre d'affichage et plante au démarrage lorsque la bibliothèque est absente. <code>cosmos run --headless</code> n'en a pas besoin.</td>
-</tr>
-<tr>
-<td>Signer à nouveau le QEMU du bundle</td>
-<td>macOS tue le binaire du bundle à son lancement lorsque sa signature de code est absente ou invalide. Il en va de même pour <code>qemu-system-x86_64.real</code> lorsque vous exécutez des noyaux x64.</td>
-</tr>
-<tr>
-<td>Passer <code>-a arm64</code> à <code>cosmos run</code></td>
-<td><code>cosmos build</code> cible arm64 par défaut sur Apple Silicon, mais <code>cosmos run</code> cible x64 par défaut et cherche l'ISO dans <code>output-x64/</code>.</td>
-</tr>
-</tbody>
-</table>
-<pre><code class="lang-bash">softwareupdate --install-rosetta
-brew install sdl3
-codesign --force --deep --sign - ~/.cosmos/tools/qemu/qemu-system-aarch64.real
-codesign --force --deep --sign - ~/.cosmos/tools/qemu/qemu-system-x86_64.real
-</code></pre>
-<p>Ensuite, compilez et lancez :</p>
-<pre><code class="lang-bash">cosmos build
-cosmos run -a arm64
-</code></pre>
-<p>Si un build a échoué avant l'installation de Rosetta 2, supprimez le dossier <code>obj/</code> du projet avant de relancer le build.</p>
-<p><a id="ide-extensions"></a></p>
-<h2 id="extensions-pour-ide">Extensions pour IDE</h2>
-<p>Chaque extension crée, compile, lance et débogue un noyau depuis l'IDE, et peut vérifier et installer elle-même la chaîne d'outils.</p>
-<table>
-<thead>
-<tr>
-<th>IDE</th>
-<th>Extension</th>
-<th>Installation</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Visual Studio Code</td>
-<td><a href="https://github.com/CosmosOS/CosmosVsCodeExtension">CosmosVsCodeExtension</a></td>
-<td>L'installateur Windows ou <code>cosmos install</code></td>
-</tr>
-<tr>
-<td>Visual Studio 2026 (ou 2022 17.14+)</td>
-<td><a href="https://github.com/CosmosOS/CosmosVsExtension">CosmosVsExtension</a></td>
-<td>L'installateur Windows, ou le <code>.vsix</code> de la <a href="https://github.com/CosmosOS/CosmosVsExtension/releases">page Releases</a></td>
-</tr>
-<tr>
-<td>JetBrains Rider 2025.3+</td>
-<td><a href="https://github.com/CosmosOS/CosmosRiderExtension">CosmosRiderExtension</a></td>
-<td>L'installateur Windows, ou le plugin de la <a href="https://github.com/CosmosOS/CosmosRiderExtension/releases">page Releases</a></td>
-</tr>
-</tbody>
-</table>
+<p data-audio="8e5c0ccbd4ef4c4a">Un noyau créé avant que Cosmos ne prenne en charge .NET 11 cible <code>net10.0</code> et se compile comme avant. Tout autre framework cible arrête la compilation sur une erreur qui nomme les deux.</p>
 <p><a id="quick-start"></a></p>
-<h2 id="démarrage-rapide">Démarrage rapide</h2>
-<p>Une fois l'installation terminée, consultez <a href="startup.html">Démarrage du noyau</a> pour créer votre premier noyau et découvrir le déroulement du démarrage. Pour l'écrire en Visual Basic, consultez <a href="visual-basic.html">Noyaux en Visual Basic</a>.</p>
+<h2 id="démarrage-rapide" data-audio="fd5d4c4230ab6ca6">Démarrage rapide</h2>
+<p data-audio="7684d19ff21c948e">Une fois l'installation terminée, consultez <a href="startup.html">Démarrage du noyau</a> pour créer votre premier noyau et découvrir le déroulement du démarrage.</p>
+<div class="NOTE" data-audio="1671fc8de68f5d5b">
+<h5>Remarque</h5>
+<p>Pour l'écrire en Visual Basic, consultez <a href="visual-basic.html">Noyaux en Visual Basic</a>.</p>
+</div>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/install.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/install.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

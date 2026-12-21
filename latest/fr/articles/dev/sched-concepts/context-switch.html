@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/dev/sched-concepts/context-switch.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/dev/sched-concepts/context-switch.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -92,21 +92,18 @@
 <p>Un changement de contexte fait passer un CPU d'un thread à un autre. Les registres du thread qui part sont sauvegardés là où le noyau pourra les retrouver, en général sur la propre pile de ce thread ou dans son bloc de contrôle ; le pointeur de pile est dirigé vers l'état sauvegardé du thread qui arrive, et ses registres sont restaurés, si bien qu'il reprend exactement là où il s'était arrêté. Les noyaux arrivent à un changement par deux voies. Un changement involontaire se produit sur une interruption : l'entrée de l'interruption a déjà sauvegardé les registres du thread interrompu, si bien que le noyau n'a plus qu'à revenir dans un autre état sauvegardé. Un changement volontaire se produit quand un thread appelle le noyau pour se bloquer ou céder la main, par une routine qui sauvegarde elle-même les registres.</p>
 <p>Un changement coûte plus que les registres qu'il copie. Le thread qui arrive trouve les caches et les tampons de traduction d'adresses remplis des données de l'autre thread, et s'exécute plus lentement jusqu'à ce qu'il les ait de nouveau réchauffés ; c'est pourquoi un ordonnanceur ne change pas de thread plus souvent que sa politique ne l'exige.</p>
 <p>Le piège, c'est que décider de changer et changer sont deux étapes distinctes. Un ordonnanceur peut décider pendant un tick, ou quand un thread est réveillé, alors que le changement lui-même n'a lieu que quand le noyau quitte l'interruption. Tout ce qui se trouve entre la décision et le changement doit s'accorder avec elle : le thread enregistré comme courant, le thread remis dans la file et la pile que le CPU va reprendre doivent tous décrire le même changement, sans quoi le CPU reprend un thread que la comptabilité place ailleurs.</p>
-<p>Dans Cosmos, chaque changement a lieu à une sortie d'interruption. Le stub d'interruption sauvegarde les registres du thread, état SIMD compris, sur la pile du thread ; le gestionnaire appelle <code>PickNext</code>, consigne dans le <code>SchedulerThread.StackPointer</code> de l'ancien thread l'endroit où se trouve son état et prépare celui du nouveau, à partir duquel le stub restaure en sortant. La première exécution d'un thread, qui n'a aucun cadre sauvegardé dans lequel revenir, saute plutôt à son point d'entrée. La sortie de n'importe quelle interruption peut porter un changement : le tick du minuteur quand <code>OnTick</code> renvoie <code>true</code>, et toute interruption matérielle dès qu'un réveil, un blocage, un <code>Thread.Yield</code> ou un remplacement de politique a demandé un réordonnancement, auquel cas <code>PickNext</code> s'exécute quoi qu'ait répondu <code>OnTick</code>, ou sans passer du tout par <code>OnTick</code> quand l'interruption n'est pas le tick. Il n'y a pas de changement volontaire : un thread qui se bloque déclenche une interruption sur son propre CPU pour le quitter (le thread inactif s'arrête à la place), et <code>Thread.Yield</code> revient immédiatement en laissant le changement à la prochaine sortie d'interruption. La politique ne touche jamais un registre. Voir <a href="../scheduler.html#the-tick">Le tick</a> et <a href="../scheduler.html#what-there-is-not-a-voluntary-switch">Ce qui n'existe pas : un changement volontaire</a>.</p>
+<p>Dans Cosmos, chaque changement a lieu à une sortie d'interruption. Le stub d'interruption sauvegarde les registres du thread, état SIMD compris, sur la pile du thread ; le gestionnaire appelle <code>PickNext</code>, consigne dans le <code>SchedulerThread.StackPointer</code> de l'ancien thread l'endroit où se trouve son état et prépare celui du nouveau, à partir duquel le stub restaure en sortant. La première exécution d'un thread, qui n'a aucun cadre sauvegardé dans lequel revenir, saute plutôt à son point d'entrée. La sortie de n'importe quelle interruption peut porter un changement : le tick du minuteur quand <code>OnTick</code> renvoie <code>true</code>, et toute interruption matérielle dès qu'un réveil, un blocage, un <code>Thread.Yield</code> ou un remplacement de politique a demandé un réordonnancement, auquel cas <code>PickNext</code> s'exécute quoi qu'ait répondu <code>OnTick</code>, ou sans passer du tout par <code>OnTick</code> quand l'interruption n'est pas le tick. Un changement volontaire prend le même chemin, puisque Cosmos n'a aucune routine qui sauvegarde les registres depuis un appel : un thread qui se bloque, ou qui appelle <code>Thread.Yield</code> alors que la politique a un autre thread en file, déclenche une interruption sur son propre CPU et bascule à sa sortie. Le thread inactif ne se bloque jamais : pendant qu'il attend, il cède la main quand un thread est en file, et sinon tourne en boucle ou s'arrête avant de vérifier de nouveau ce qu'il attend. La politique ne touche jamais un registre. Voir <a href="../scheduler.html#the-tick">Le tick</a> et <a href="../scheduler.html#yielding">Céder la main</a>.</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/dev/sched-concepts/context-switch.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/dev/sched-concepts/context-switch.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

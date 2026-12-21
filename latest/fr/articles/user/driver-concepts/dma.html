@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/driver-concepts/dma.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/driver-concepts/dma.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../../index.html">
-            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -88,26 +88,23 @@
 
 
 <p><a id="dma-direct-memory-access"></a></p>
-<h1 id="dma-accès-direct-à-la-mémoire">DMA (accès direct à la mémoire)</h1>
-<p>Avec les E/S programmées, le CPU copie lui-même chaque mot à travers un registre du périphérique, ce qui accaparerait un cœur pour une carte réseau ou un disque rapide. Avec l'accès direct à la mémoire, le périphérique lit et écrit la mémoire principale de lui-même : le pilote lui donne l'<a href="physical-addresses.html">adresse physique</a> et la longueur d'un tampon, généralement par l'intermédiaire d'un <a href="descriptor-rings.html">anneau de descripteurs</a>, le périphérique déplace les données pendant que le CPU fait autre chose, puis il signale la fin du transfert, souvent par une interruption.</p>
-<p>Un périphérique qui lance de lui-même des transactions mémoire est un maître de bus. Sur <a href="pci.html">PCI</a>, une fonction ne peut le faire que tant que le bit Bus Master Enable de son registre de commande est positionné, ce qui permet au système d'exploitation de l'arrêter. Certains périphériques ne pilotent que 32 bits d'adresse et n'atteignent que les 4 premiers Gio de la mémoire physique.</p>
-<p>Le CPU met la mémoire en cache, et un périphérique qui travaille derrière les caches pourrait lire des données périmées ou laisser des lignes de cache périmées. Sur une plateforme cohérente, ce que sont les PC x64, le matériel maintient les accès des périphériques cohérents avec les caches ; sur une plateforme non cohérente, le pilote nettoie ou invalide les lignes de cache autour de chaque transfert. La cohérence n'impose pourtant aucun ordre, si bien qu'un pilote a toujours besoin de <a href="barriers.html">barrières</a> entre l'écriture des données et le moment où il indique au périphérique qu'elles sont là.</p>
-<p>Le piège est que le DMA contourne tout ce que le noyau utilise pour protéger la mémoire. Un périphérique continue d'écrire à l'adresse qu'on lui a donnée tant qu'on ne l'arrête pas, si bien qu'un tampon libéré alors qu'un transfert est en cours est écrasé à l'intérieur de ce qui le réutilise, quel qu'il soit. Un ramasse-miettes ajoute une façon d'en libérer un par surprise : il récupère un objet dès qu'il n'en reste plus aucune référence, et une adresse dans un descripteur n'est pas une référence qu'il peut voir.</p>
-<p>Dans le kit de pilotes, un <code>DmaBuffer</code> obtenu par <code>binding.AllocateDma</code> vit jusqu'à ce que le démontage le libère après <code>OnDetach</code> ; un pilote ne remet donc à un périphérique que de tels tampons, jamais un tableau managé. <code>TryAllocateDma</code> avec <code>DmaConstraints.Addressable32Bit</code> renvoie <code>false</code> pour un tampon qui se terminerait au-dessus de 4 Gio : le kit n'a pas de réserve de mémoire basse, il alloue donc comme d'habitude et rend un tel tampon. Le kit traite le DMA comme cohérent sur x64 et ARM64. Il désactive le bus mastering d'une fonction PCI avant le premier sondage, puis de nouveau après chaque sondage qui n'aboutit pas à une liaison, avant que les tampons de ce sondage soient libérés : ainsi, chaque sondage part d'une fonction qui ne peut pas écrire en mémoire, et le périphérique d'un sondage décliné s'arrête avant que ses tampons soient rendus ; un pilote le réactive avec <code>PciAccess.EnableBusMastering(true)</code>. Voir <a href="../drivers.html#dma-memory">Mémoire DMA</a> et <a href="../drivers.html#the-pci-access-object">L'objet d'accès PCI</a>.</p>
+<h1 id="dma-accès-direct-à-la-mémoire" data-audio="30ec605f53f54a26">DMA (accès direct à la mémoire)</h1>
+<p data-audio="e06155c9a6e1a9a4">Avec les E/S programmées, le CPU copie lui-même chaque mot à travers un registre du périphérique, ce qui accaparerait un cœur pour une carte réseau ou un disque rapide. Avec l'accès direct à la mémoire, le périphérique lit et écrit la mémoire principale de lui-même : le pilote lui donne l'<a href="physical-addresses.html">adresse physique</a> et la longueur d'un tampon, généralement par l'intermédiaire d'un <a href="descriptor-rings.html">anneau de descripteurs</a>, le périphérique déplace les données pendant que le CPU fait autre chose, puis il signale la fin du transfert, souvent par une interruption.</p>
+<p data-audio="68a78c619d86b635">Un périphérique qui lance de lui-même des transactions mémoire est un maître de bus. Sur <a href="pci.html">PCI</a>, une fonction ne peut le faire que tant que le bit Bus Master Enable de son registre de commande est positionné, ce qui permet au système d'exploitation de l'arrêter. Certains périphériques ne pilotent que 32 bits d'adresse et n'atteignent que les 4 premiers Gio de la mémoire physique.</p>
+<p data-audio="3983197c00be183e">Le CPU met la mémoire en cache, et un périphérique qui travaille derrière les caches pourrait lire des données périmées ou laisser des lignes de cache périmées. Sur une plateforme cohérente, ce que sont les PC x64, le matériel maintient les accès des périphériques cohérents avec les caches ; sur une plateforme non cohérente, le pilote nettoie ou invalide les lignes de cache autour de chaque transfert. La cohérence n'impose pourtant aucun ordre, si bien qu'un pilote a toujours besoin de <a href="barriers.html">barrières</a> entre l'écriture des données et le moment où il indique au périphérique qu'elles sont là.</p>
+<p data-audio="6105cf24b1185fbd">Le piège est que le DMA contourne tout ce que le noyau utilise pour protéger la mémoire. Un périphérique continue d'écrire à l'adresse qu'on lui a donnée tant qu'on ne l'arrête pas, si bien qu'un tampon libéré alors qu'un transfert est en cours est écrasé à l'intérieur de ce qui le réutilise, quel qu'il soit. Un ramasse-miettes ajoute une façon d'en libérer un par surprise : il récupère un objet dès qu'il n'en reste plus aucune référence, et une adresse dans un descripteur n'est pas une référence qu'il peut voir.</p>
+<p data-audio="9e6471a1ca7de7a7">Dans le kit de pilotes, un <code>DmaBuffer</code> obtenu par <code>binding.AllocateDma</code> vit jusqu'à ce que le démontage le libère après <code>OnDetach</code> ; un pilote ne remet donc à un périphérique que de tels tampons, jamais un tableau managé. <code>TryAllocateDma</code> avec <code>DmaConstraints.Addressable32Bit</code> renvoie <code>false</code> pour un tampon qui se terminerait au-dessus de 4 Gio : le kit n'a pas de réserve de mémoire basse, il alloue donc comme d'habitude et rend un tel tampon. Le kit traite le DMA comme cohérent sur x64 et ARM64. Il désactive le bus mastering d'une fonction PCI avant le premier sondage, puis de nouveau après chaque sondage qui n'aboutit pas à une liaison, avant que les tampons de ce sondage soient libérés : ainsi, chaque sondage part d'une fonction qui ne peut pas écrire en mémoire, et le périphérique d'un sondage décliné s'arrête avant que ses tampons soient rendus ; un pilote le réactive avec <code>PciAccess.EnableBusMastering(true)</code>. Voir <a href="../drivers.html#dma-memory">Mémoire DMA</a> et <a href="../drivers.html#the-pci-access-object">L'objet d'accès PCI</a>.</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/fr/articles/user/driver-concepts/dma.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/fr/articles/user/driver-concepts/dma.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>

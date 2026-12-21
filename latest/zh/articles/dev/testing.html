@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/zh/articles/dev/testing.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/dev/testing.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -44,8 +44,8 @@
       <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
         <div class="container-xxl flex-nowrap">
           <a class="navbar-brand" href="../../index.html">
-            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos Gen 3">
-            Cosmos Gen 3
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
           </a>
           <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
             <i class="bi bi-three-dots"></i>
@@ -189,8 +189,8 @@ dotnet test tests/Cosmos.Kernel.Tests.System      # the kernel library tests
 </tr>
 <tr>
 <td><strong>Memory</strong></td>
-<td>74</td>
-<td>装箱/拆箱、结构体相等性、内存分配、集合、内存复制、地址转换</td>
+<td>78</td>
+<td>装箱/拆箱、结构体相等性、内存分配、集合、内存复制、地址转换、页分配器按种类统计的页数</td>
 </tr>
 <tr>
 <td><strong>Drivers</strong></td>
@@ -670,7 +670,7 @@ ALL TESTS PASSED
 <p>损坏检测：通过检查 <code>total == passed + failed</code> 来验证 <code>TestSuiteEnd</code> 的负载。如果该不变式不成立（例如定时器中断穿插导致 UART 字节损坏），则忽略结束消息，结果回退为逐个跟踪的计数器。</p>
 <p><a id="host-requests"></a></p>
 <h3 id="主机请求">主机请求</h3>
-<p>当测试需要在其运行期间更改机器，或需要主机执行某个操作时，会调用 <code>TR.RequestHost(request)</code>；帧一出现在 UART 上，引擎就会执行该请求：针对机器的请求通过 QEMU 的 QMP 监视器执行，<code>tcp-connect</code> 则通过引擎自己的 TCP 测试服务器执行：</p>
+<p>当测试需要在其运行期间更改机器，或需要主机执行某个操作时，会调用 <code>TR.RequestHost(request)</code>；帧一出现在 UART 上，引擎就会执行该请求：针对机器的请求通过 QEMU 的 QMP 监视器执行，<code>tcp-connect</code> 和 <code>tcp-halfclose</code> 则通过引擎自己的 TCP 测试服务器执行：</p>
 <table>
 <thead>
 <tr>
@@ -718,6 +718,10 @@ ALL TESTS PASSED
 <tr>
 <td><code>tcp-connect</code></td>
 <td>将引擎的 TCP 测试服务器连接到内核在端口 5558 上的 TCP 服务器，并执行 <code>TEST_FROM_HOST</code> 回显交换；Network 套件的 <code>TCP_ServerAccept</code> 在 <code>listener.Start()</code> 之后立即发送该请求，使 SYN 在监听器已启动时发出（端口 5558 是一个 <code>hostfwd</code>，slirp 在主机端立即接受连接，并按照自己的重传节奏交付给客户机，先隔 6 秒，再隔 12 秒：按时钟发起的连接会错过启动较晚的监听器，#3361）</td>
+</tr>
+<tr>
+<td><code>tcp-halfclose</code></td>
+<td>将引擎的 TCP 测试服务器连接到内核在端口 5558 上的 TCP 服务器，发送 <code>HALF_CLOSE_REQUEST</code>，关闭自己的发送方向，并读取应答直到内核关闭连接；Network 套件的 <code>TCP_ServerHalfClose</code> 在 <code>listener.Start()</code> 之后立即发送该请求，原因与 <code>tcp-connect</code> 相同</td>
 </tr>
 </tbody>
 </table>
@@ -999,16 +1003,13 @@ Assert.Fail(&quot;Custom error message&quot;);
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.104/docs/zh/articles/dev/testing.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/dev/testing.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>
