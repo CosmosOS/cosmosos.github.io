@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+      <title>Partitionner et formater | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Partitionner et formater | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/fr/articles/user/filesystem-partitions.md/#L1">
+      <meta name="loc:inThisArticle" content="Dans cet article">
+      <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
+      <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
+      <meta name="loc:tocFilter" content="Filtrer par titre">
+      <meta name="loc:nextArticle" content="Suivant">
+      <meta name="loc:prevArticle" content="Pr&#233;c&#233;dent">
+      <meta name="loc:themeLight" content="Clair">
+      <meta name="loc:themeDark" content="Sombre">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Changer de th&#232;me">
+      <meta name="loc:copy" content="Copier">
+      <meta name="loc:downloadPdf" content="T&#233;l&#233;charger le PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Rechercher" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="partitioning-and-formatting"></a></p>
+<h1 id="partitionner-et-formater" data-audio="d4d4075c26eefa52">Partitionner et formater</h1>
+<p data-audio="207c522e46e22429">Un disque tout juste sorti de <code>qemu-img create</code> ne porte aucune table de partitions, et formater demande une partition à formater. <code>StorageManager.Partitions</code> liste celles qui existent déjà sur les disques que le noyau a trouvés au démarrage ; quand il n'y en a aucune, ou que vous voulez une autre organisation, <code>Gpt</code>, <code>Mbr</code> et <code>PartitionManager</code> écrivent la table de partitions elle-même. Tous prennent un <code>IBlockDevice</code>, que vous fournit <code>StorageManager.PrimaryDevice</code>.</p>
+<p data-audio="6a59c46d26832a1e">Partitionnez et formatez les disques de votre noyau depuis Cosmos, avec les appels que montre cette page, plutôt qu'avec Parted ou fdisk. Cosmos est testé sur des disques qu'il a organisés lui-même, et un outil de l'hôte peut organiser un disque d'une façon que ces tests ne couvrent jamais.</p>
+<p data-audio="bd3d326d1528cd43">Les extraits de cette page utilisent les <code>using</code> de <a href="filesystem-mount.html">Monter un système de fichiers</a>, et le formatage utilise le pilote FAT enregistré sur cette page sous le nom <code>&quot;fat&quot;</code>.</p>
+<p><a id="partition-a-disk"></a></p>
+<h2 id="partitionner-un-disque" data-audio="caf10bd2e7c3488a">Partitionner un disque</h2>
+<p data-audio="1ffadeae07ae6fe7">Dans les extraits ci-dessous, <code>disk</code> est l'<code>IBlockDevice</code> à partitionner, par exemple <code>StorageManager.PrimaryDevice</code>, obtenu comme sur la page <a href="filesystem-disks.html">Disques</a>.</p>
+<p data-audio="5797cdd90272bfbf"><code>Gpt.Create</code> et <code>Mbr.Create</code> écrivent une table GPT ou MBR vide, et les partitions que portait le disque disparaissent avec l'ancienne table. <code>PartitionManager.Create</code> ajoute ensuite une partition, quel que soit le schéma que porte le disque, si bien que vous n'avez pas à distinguer les cas :</p>
+<pre><code class="lang-csharp">Gpt.Create(disk);
+
+/* 64 MiB at LBA 2048, on a 512-byte-sector disk. The MBR system id and the
+   GPT type GUID are both given; only the one matching the disk's scheme is
+   used. */
+if (!PartitionManager.Create(disk, startSector: 2048, sectorCount: 131072,
+                             mbrSystemId: 0x0C, gptType: Gpt.BasicDataPartitionType))
+{
+    Console.WriteLine(&quot;Create failed&quot;);
+    return;
+}
+
+StorageManager.RescanPartitions(disk);
+</code></pre>
+<p data-audio="c7a197b434876a8a">C'est <code>RescanPartitions</code> qui fait apparaître la nouvelle partition dans <code>StorageManager.Partitions</code>. Tant que vous ne l'avez pas appelé, la liste décrit encore l'ancienne table.</p>
+<p data-audio="3740011f01e2b2d1">Les partitions existantes sont désignées par un <code>PartitionLocation</code>, le secteur de début et la longueur plutôt qu'un index, si bien qu'une partition garde son identité quand la table est renumérotée :</p>
+<pre><code class="lang-csharp">PartitionManager.PartitionLocation where = new(startSector: 2048, sectorCount: 131072);
+
+PartitionManager.Resize(disk, where, newSectorCount: 262144);
+PartitionManager.MoveWithData(disk, where, newStartSector: 4096);
+PartitionManager.Delete(disk, where);
+</code></pre>
+<p data-audio="c3d658bdd665125f"><code>MoveWithData</code> copie le contenu vers le nouvel emplacement avant de réécrire l'entrée. <code>Resize</code> et <code>Delete</code> ne touchent qu'à la table, si bien que réduire une partition sous la taille de son système de fichiers fait perdre des données.</p>
+<p data-audio="1a7d6bb0d8ce7f1d"><strong>Tout index de partition est positionnel.</strong> Supprimer une partition renumérote les entrées qui la suivent, et <code>StorageManager.Partitions</code> est renumérotée avec elles : relisez donc la liste après chaque modification plutôt que de garder un index d'un côté à l'autre d'une modification.</p>
+<p data-audio="8a2c12a6ab7ce829">Le MBR a quatre emplacements primaires, et une chaîne de partitions logiques dans une partition étendue permet d'aller au-delà. <code>Mbr.TryGetExtendedPartition</code> trouve la partition étendue, et <code>PartitionManager.TryCreateLogical</code> y ajoute une partition logique :</p>
+<pre><code class="lang-csharp">if (Mbr.TryGetExtendedPartition(disk, out ulong extendedStart, out ulong extendedCount)
+    &amp;&amp; PartitionManager.TryCreateLogical(disk, systemId: 0x0C, sectorCount: 65536, out ulong logicalStart))
+{
+    Console.WriteLine(&quot;logical partition at LBA &quot; + logicalStart);
+}
+</code></pre>
+<p data-audio="13d3ce33f4c044d0"><code>Gpt</code>, <code>Mbr</code> et <code>Ebr</code> forment la couche inférieure, un type par schéma, pour les entrées que <code>PartitionManager</code> n'expose pas.</p>
+<p><a id="format-a-partition"></a></p>
+<h2 id="formater-une-partition" data-audio="944df84c07188f86">Formater une partition</h2>
+<p data-audio="6a1be2bce1a8b96f"><code>VfsManager.TryFormat</code> formate (mkfs) une partition par le VFS. Il prend le nom du pilote, la partition et le type d'options du pilote, et chaque option FAT que vous laissez vide (la taille de cluster, le nombre de copies de la FAT, les secteurs réservés) est choisie par le formateur à partir du type de FAT et de la taille de la partition :</p>
+<pre><code class="lang-csharp">FatFormatOptions options = new()
+{
+    Type = FatType.Fat32,
+    VolumeLabel = &quot;COSMOS     &quot;,
+};
+
+if (StorageManager.Partitions.Count == 0
+    || !VfsManager.TryFormat(&quot;fat&quot;, StorageManager.Partitions[0], options))
+{
+    Console.WriteLine(&quot;Format failed&quot;);
+}
+</code></pre>
+<p data-audio="3f67c1a097532e41"><code>TryFormat</code> refuse une partition montée : démontez-la donc d'abord avec <code>VfsManager.TryUnmount(&quot;/mnt&quot;)</code>.</p>
+<p><a id="summary"></a></p>
+<h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
+<table>
+<thead>
+<tr>
+<th>Tâche</th>
+<th>Appel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Écrire une table de partitions</td>
+<td><code>Gpt.Create(disk)</code>, <code>Mbr.Create(disk)</code></td>
+</tr>
+<tr>
+<td>Ajouter, redimensionner, déplacer ou supprimer une partition</td>
+<td><code>PartitionManager.Create</code>, <code>Resize</code>, <code>MoveWithData</code>, <code>Delete</code></td>
+</tr>
+<tr>
+<td>Prendre en compte une nouvelle table de partitions</td>
+<td><code>StorageManager.RescanPartitions(disk)</code></td>
+</tr>
+<tr>
+<td>Ajouter une partition logique</td>
+<td><code>PartitionManager.TryCreateLogical(disk, systemId, sectorCount, out logicalStart)</code></td>
+</tr>
+<tr>
+<td>Formater une partition</td>
+<td><code>VfsManager.TryFormat(name, partition, options)</code></td>
+</tr>
+<tr>
+<td>Démonter</td>
+<td><code>VfsManager.TryUnmount(mountPoint)</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/fr/articles/user/filesystem-partitions.md/#L1" class="edit-link">Modifier cette page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

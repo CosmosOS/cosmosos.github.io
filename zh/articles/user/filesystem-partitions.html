@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>分区与格式化 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="分区与格式化 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/filesystem-partitions.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="partitioning-and-formatting"></a></p>
+<h1 id="分区与格式化">分区与格式化</h1>
+<p>刚由 <code>qemu-img create</code> 创建的磁盘没有分区表，而格式化需要一个可供格式化的分区。<code>StorageManager.Partitions</code> 列出内核启动时找到的磁盘上已有的分区；如果一个分区都没有，或者你想要不同的布局，<code>Gpt</code>、<code>Mbr</code> 和 <code>PartitionManager</code> 可以写入分区表本身。它们都接受一个 <code>IBlockDevice</code>，你可以从 <code>StorageManager.PrimaryDevice</code> 获得。</p>
+<p>请在 Cosmos 中用本页介绍的调用为内核的磁盘分区和格式化，而不要用 Parted 或 fdisk。Cosmos 是在它自己布局的磁盘上测试的，而主机上的工具可能以这些测试从未覆盖的方式来布局磁盘。</p>
+<p>本页的代码片段使用<a href="filesystem-mount.html">挂载文件系统</a>中的 <code>using</code>，格式化则使用在那里以 <code>&quot;fat&quot;</code> 为名注册的 FAT 驱动程序。</p>
+<p><a id="partition-a-disk"></a></p>
+<h2 id="为磁盘分区">为磁盘分区</h2>
+<p>在下面的代码片段中，<code>disk</code> 是要分区的 <code>IBlockDevice</code>，例如 <code>StorageManager.PrimaryDevice</code>，获取方法见<a href="filesystem-disks.html">磁盘</a>一页。</p>
+<p><code>Gpt.Create</code> 和 <code>Mbr.Create</code> 会写入一个空的 GPT 或 MBR 分区表，磁盘原有的分区随旧分区表一起消失。随后 <code>PartitionManager.Create</code> 添加一个分区，它适用于磁盘所采用的任何方案，因此你无需分情况处理：</p>
+<pre><code class="lang-csharp">Gpt.Create(disk);
+
+/* 64 MiB at LBA 2048, on a 512-byte-sector disk. The MBR system id and the
+   GPT type GUID are both given; only the one matching the disk's scheme is
+   used. */
+if (!PartitionManager.Create(disk, startSector: 2048, sectorCount: 131072,
+                             mbrSystemId: 0x0C, gptType: Gpt.BasicDataPartitionType))
+{
+    Console.WriteLine(&quot;Create failed&quot;);
+    return;
+}
+
+StorageManager.RescanPartitions(disk);
+</code></pre>
+<p>正是 <code>RescanPartitions</code> 让新分区出现在 <code>StorageManager.Partitions</code> 中。在调用它之前，该列表描述的仍然是旧的分区表。</p>
+<p>已有分区通过 <code>PartitionLocation</code> 来寻址，它记录的是起始扇区和长度，而不是索引，因此分区表重新编号时，分区的身份不会改变：</p>
+<pre><code class="lang-csharp">PartitionManager.PartitionLocation where = new(startSector: 2048, sectorCount: 131072);
+
+PartitionManager.Resize(disk, where, newSectorCount: 262144);
+PartitionManager.MoveWithData(disk, where, newStartSector: 4096);
+PartitionManager.Delete(disk, where);
+</code></pre>
+<p><code>MoveWithData</code> 会先把内容复制到新位置，再重写分区表项。<code>Resize</code> 和 <code>Delete</code> 只修改分区表，因此把分区缩小到其文件系统大小以下会丢失数据。</p>
+<p><strong>每个分区索引都由位置决定</strong>。删除一个分区会使其后的表项重新编号，<code>StorageManager.Partitions</code> 也会随之重新编号，因此每次修改后都请重新读取列表，而不要跨越修改保留索引。</p>
+<p>MBR 有四个主分区槽位，而扩展分区内的一串逻辑分区可以超出这个数量。<code>Mbr.TryGetExtendedPartition</code> 用于找到扩展分区，<code>PartitionManager.TryCreateLogical</code> 则在其中添加一个逻辑分区：</p>
+<pre><code class="lang-csharp">if (Mbr.TryGetExtendedPartition(disk, out ulong extendedStart, out ulong extendedCount)
+    &amp;&amp; PartitionManager.TryCreateLogical(disk, systemId: 0x0C, sectorCount: 65536, out ulong logicalStart))
+{
+    Console.WriteLine(&quot;logical partition at LBA &quot; + logicalStart);
+}
+</code></pre>
+<p><code>Gpt</code>、<code>Mbr</code> 和 <code>Ebr</code> 是更底层的一层，每种方案一个类型，用于 <code>PartitionManager</code> 没有公开的那些表项。</p>
+<p><a id="format-a-partition"></a></p>
+<h2 id="格式化分区">格式化分区</h2>
+<p><code>VfsManager.TryFormat</code> 通过 VFS 格式化（mkfs）一个分区。它接受驱动程序名称、分区和该驱动程序的选项类型，你没有设置的每个 FAT 选项（簇大小、FAT 副本数、保留扇区）都由格式化程序根据 FAT 类型和分区大小来选择：</p>
+<pre><code class="lang-csharp">FatFormatOptions options = new()
+{
+    Type = FatType.Fat32,
+    VolumeLabel = &quot;COSMOS     &quot;,
+};
+
+if (StorageManager.Partitions.Count == 0
+    || !VfsManager.TryFormat(&quot;fat&quot;, StorageManager.Partitions[0], options))
+{
+    Console.WriteLine(&quot;Format failed&quot;);
+}
+</code></pre>
+<p><code>TryFormat</code> 拒绝已挂载的分区，因此请先用 <code>VfsManager.TryUnmount(&quot;/mnt&quot;)</code> 卸载它。</p>
+<p><a id="summary"></a></p>
+<h2 id="总结">总结</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写入分区表</td>
+<td><code>Gpt.Create(disk)</code>、<code>Mbr.Create(disk)</code></td>
+</tr>
+<tr>
+<td>添加、调整大小、移动或删除分区</td>
+<td><code>PartitionManager.Create</code>、<code>Resize</code>、<code>MoveWithData</code>、<code>Delete</code></td>
+</tr>
+<tr>
+<td>读取新的分区表</td>
+<td><code>StorageManager.RescanPartitions(disk)</code></td>
+</tr>
+<tr>
+<td>添加逻辑分区</td>
+<td><code>PartitionManager.TryCreateLogical(disk, systemId, sectorCount, out logicalStart)</code></td>
+</tr>
+<tr>
+<td>格式化分区</td>
+<td><code>VfsManager.TryFormat(name, partition, options)</code></td>
+</tr>
+<tr>
+<td>卸载</td>
+<td><code>VfsManager.TryUnmount(mountPoint)</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/filesystem-partitions.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

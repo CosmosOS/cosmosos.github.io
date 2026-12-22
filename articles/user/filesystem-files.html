@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Working with Files | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Working with Files | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/articles/user/filesystem-files.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="working-with-files" data-audio="88e05a7a14a83cee">Working with Files</h1>
+
+<p data-audio="a8958478c9c6af21">Once a volume is <a href="filesystem-mount.html">mounted</a>, everything is the standard <code>System.IO</code>, and the paths are the ones under your mount point, <code>/mnt</code> in the snippets below.</p>
+<h2 id="list-a-directory" data-audio="9a4c3b96625631f5">List a directory</h2>
+<p data-audio="b793153217cbff2d"><code>Directory.GetFiles</code> lists the files of a directory:</p>
+<pre><code class="lang-csharp">foreach (string file in Directory.GetFiles(&quot;/mnt&quot;))
+{
+    Console.WriteLine(file);
+}
+</code></pre>
+<!-- screenshot: console listing a few files under /mnt -->
+<p><img src="images/filesystem-files-list.png" alt="Files List"></p>
+<p data-audio="606e78f3534160df">Search patterns work too, since this is the stock .NET enumeration code:</p>
+<pre><code class="lang-csharp">string[] logs = Directory.GetFiles(&quot;/mnt&quot;, &quot;*.txt&quot;);
+</code></pre>
+<p data-audio="1007aa56958f00e2"><code>Directory.GetDirectories</code> lists the subdirectories the same way:</p>
+<pre><code class="lang-csharp">foreach (string directory in Directory.GetDirectories(&quot;/mnt&quot;))
+{
+    Console.WriteLine(directory);
+}
+</code></pre>
+<!-- screenshot: console listing files and directories under /mnt -->
+<p><img src="images/filesystem-directory-listing.png" alt="Directory Listing"></p>
+<h2 id="read-a-file" data-audio="6464c8aa7a6f15d9">Read a file</h2>
+<p data-audio="24f70de6756e06bc"><code>File.ReadAllText</code> reads a whole file as a string. A failing filesystem call throws the standard <code>System.IO</code> exception, as in Gen2, and you catch it as on any other .NET platform, so this loop prints every file under <code>/mnt</code> and reports a failed read instead of stopping the kernel:</p>
+<pre><code class="lang-csharp">try
+{
+    foreach (string file in Directory.GetFiles(&quot;/mnt&quot;))
+    {
+        string content = File.ReadAllText(file);
+
+        Console.WriteLine(&quot;File name: &quot; + file);
+        Console.WriteLine(&quot;File size: &quot; + content.Length);
+        Console.WriteLine(&quot;Content: &quot; + content);
+    }
+}
+catch (Exception e)
+{
+    Console.WriteLine(e.ToString());
+}
+</code></pre>
+<!-- screenshot: console showing a file's name, size and content -->
+<p><img src="images/filesystem-read-all-files.png" alt="Read All Files"></p>
+<p data-audio="77544bee79c85ae3"><code>File.ReadAllBytes</code> reads a file as bytes. The snippets from here on leave the <code>try</code>/<code>catch</code> out to stay short:</p>
+<pre><code class="lang-csharp">Console.WriteLine(File.ReadAllText(&quot;/mnt/testing.txt&quot;));
+
+byte[] data = File.ReadAllBytes(&quot;/mnt/testing.txt&quot;);
+Console.WriteLine(&quot;Read &quot; + data.Length + &quot; bytes&quot;);
+</code></pre>
+<!-- screenshot: console printing the file content written in the previous step -->
+<p><img src="images/filesystem-read-specific-file.png" alt="Read Specific File"></p>
+<h2 id="create-and-write-files" data-audio="26c14644686bdbd1">Create and write files</h2>
+<p data-audio="dd534739c1b68a5b"><code>File.Create</code> creates an empty file, or empties an existing one, and hands back the stream it opened, which the <code>using</code> closes. <code>Directory.CreateDirectory</code> creates a directory along with every missing parent, in one call:</p>
+<pre><code class="lang-csharp">using (FileStream stream = File.Create(&quot;/mnt/testing.txt&quot;))
+{
+}
+
+Directory.CreateDirectory(&quot;/mnt/documents/reports&quot;);
+</code></pre>
+<p data-audio="72bccc39f43b76e8"><code>File.WriteAllText</code> replaces a file's content, creating the file if it does not exist yet, and <code>File.WriteAllBytes</code> and <code>File.WriteAllLines</code> do the same with bytes and lines. <code>File.AppendAllText</code> adds to the end of the file instead, and creates it too when it is missing:</p>
+<pre><code class="lang-csharp">File.WriteAllText(&quot;/mnt/testing.txt&quot;, &quot;Learning how to use the Gen3 VFS!&quot;);
+</code></pre>
+<h2 id="copy-move-and-delete" data-audio="ca1e96f2219c9987">Copy, move and delete</h2>
+<p data-audio="55313c5938f2020a"><code>File.Copy</code>, <code>File.Move</code>, <code>File.Delete</code> and <code>Directory.Delete</code> work as they do on any other .NET platform:</p>
+<pre><code class="lang-csharp">File.Copy(&quot;/mnt/testing.txt&quot;, &quot;/mnt/copy.txt&quot;);
+File.Move(&quot;/mnt/copy.txt&quot;, &quot;/mnt/renamed.txt&quot;);
+File.Delete(&quot;/mnt/renamed.txt&quot;);
+
+Directory.Delete(&quot;/mnt/documents&quot;, recursive: true);
+</code></pre>
+<p data-audio="3edb5b6c24f5d8aa">Unlike Gen2, a <code>File.Move</code> within one mount is a real rename rather than a copy followed by a delete. A move onto an existing file throws <code>IOException</code> unless you pass <code>overwrite: true</code>, and the overwrite loses nothing if it stops halfway: the destination is moved aside as a backup and only deleted once the rename has landed. A move between two mounts is a copy followed by a delete, as on Linux, since a rename cannot cross from one volume to another.</p>
+<p data-audio="353d57a0d4633d28">Deleting a file that is still open does not fail. The VFS holds the delete back until the last handle on the file closes, and only then removes the entry: the FAT driver frees a file's clusters the moment its entry goes, so a handle still reading them would read whatever is written there next. This is also what makes <code>FileOptions.DeleteOnClose</code> work.</p>
+<h2 id="streams" data-audio="bef3ecd1651848ea">Streams</h2>
+<p data-audio="e9560017406dd518">The whole stream stack is available, with seeking, truncation (<code>SetLength</code>) and buffered text I/O:</p>
+<pre><code class="lang-csharp">using (FileStream stream = new(&quot;/mnt/log.bin&quot;, FileMode.Create, FileAccess.ReadWrite))
+{
+    stream.Write(new byte[] { 1, 2, 3, 4 });
+    stream.Seek(0, SeekOrigin.Begin);
+    int first = stream.ReadByte();          // 1
+}
+
+using (StreamWriter writer = new(&quot;/mnt/notes.txt&quot;))
+{
+    writer.WriteLine(&quot;first line&quot;);
+    writer.WriteLine(&quot;second line&quot;);
+}
+
+using (StreamReader reader = new(&quot;/mnt/notes.txt&quot;))
+{
+    string? line;
+    while ((line = reader.ReadLine()) != null)
+    {
+        Console.WriteLine(line);
+    }
+}
+</code></pre>
+<!-- screenshot: console printing the two lines read back through StreamReader -->
+<p><img src="images/filesystem-streams.png" alt="Streams"></p>
+<h2 id="current-directory-and-relative-paths" data-audio="539f6b1232dfaa87">Current directory and relative paths</h2>
+<p data-audio="5ba38839b6204119">The kernel keeps a current directory, which starts at <code>/</code>, so relative paths and <code>Path.GetFullPath</code> behave as on any Unix system:</p>
+<pre><code class="lang-csharp">Directory.CreateDirectory(&quot;/mnt/work&quot;);
+Directory.SetCurrentDirectory(&quot;/mnt/work&quot;);
+
+File.WriteAllText(&quot;relative.txt&quot;, &quot;resolved against the CWD&quot;);
+Console.WriteLine(File.Exists(&quot;/mnt/work/relative.txt&quot;));      // True
+Console.WriteLine(Path.GetFullPath(&quot;sub/../file.txt&quot;));        // /mnt/work/file.txt
+
+Directory.SetCurrentDirectory(&quot;/&quot;);
+</code></pre>
+<h2 id="error-handling" data-audio="6839fcc062029420">Error handling</h2>
+<p data-audio="217bce4d5b5b881a">A failure throws the exception the <code>System.IO</code> documentation names for it, so you can catch exactly the case you expect:</p>
+<table>
+<thead>
+<tr>
+<th>What went wrong</th>
+<th>Exception</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Opening a file that does not exist, in a directory that does</td>
+<td><code>FileNotFoundException</code></td>
+</tr>
+<tr>
+<td>Any path under a missing directory, or under a path nothing is mounted at</td>
+<td><code>DirectoryNotFoundException</code></td>
+</tr>
+<tr>
+<td>Creating a file directly in the root, <code>/</code></td>
+<td><code>IOException</code> (read-only file system)</td>
+</tr>
+<tr>
+<td>Any write under a read-only mount: an ISO 9660 volume, or a mount made with <code>MountFlags.ReadOnly</code></td>
+<td><code>IOException</code> (read-only file system)</td>
+</tr>
+<tr>
+<td>Deleting a directory that is not empty without <code>recursive: true</code></td>
+<td><code>IOException</code></td>
+</tr>
+<tr>
+<td><code>File.Copy</code> or <code>File.Move</code> onto an existing file without <code>overwrite: true</code></td>
+<td><code>IOException</code></td>
+</tr>
+</tbody>
+</table>
+<p data-audio="ca384afd1938c7cb">This holds with nothing mounted at all. <code>Directory.Exists(&quot;/&quot;)</code> is then <code>true</code> and enumerating <code>/</code> gives an empty list, and every other path fails with one of the exceptions above rather than faulting the kernel.</p>
+<h2 id="summary" data-audio="d3d604060513d7da">Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List a directory</td>
+<td><code>Directory.GetFiles(path)</code>, <code>Directory.GetDirectories(path)</code></td>
+</tr>
+<tr>
+<td>Read a file</td>
+<td><code>File.ReadAllText(path)</code>, <code>File.ReadAllBytes(path)</code></td>
+</tr>
+<tr>
+<td>Create a file or a directory</td>
+<td><code>File.Create(path)</code>, <code>Directory.CreateDirectory(path)</code></td>
+</tr>
+<tr>
+<td>Write a file</td>
+<td><code>File.WriteAllText(path, text)</code>, <code>File.AppendAllText(path, text)</code></td>
+</tr>
+<tr>
+<td>Copy, move or delete</td>
+<td><code>File.Copy</code>, <code>File.Move</code>, <code>File.Delete</code>, <code>Directory.Delete</code></td>
+</tr>
+<tr>
+<td>Read and write through a stream</td>
+<td><code>FileStream</code>, <code>StreamReader</code>, <code>StreamWriter</code></td>
+</tr>
+<tr>
+<td>Change the current directory</td>
+<td><code>Directory.SetCurrentDirectory(path)</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/articles/user/filesystem-files.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

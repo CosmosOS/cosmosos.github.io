@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>磁盘 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="磁盘 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/filesystem-disks.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="disks"></a></p>
+<h1 id="磁盘">磁盘</h1>
+<p>内核要读取文件，先得有一个磁盘。本页介绍内核如何找到它的磁盘、给它们起什么名称、按什么顺序列出它们，以及内核运行期间插入或拔出的磁盘。</p>
+<p><a id="enable-storage-in-your-kernel"></a></p>
+<h2 id="在内核中启用存储">在内核中启用存储</h2>
+<p>你不必自己去找磁盘：Cosmos 会在启动过程中找到它们。当你的 <code>BeforeRun()</code> 运行时，<code>StorageManager</code> 已经备好两个列表。<code>StorageManager.Devices</code> 列出磁盘。<code>StorageManager.Partitions</code> 列出它们的分区，这些分区读取自每个磁盘的 MBR 或 GPT 分区表。</p>
+<p>每个磁盘都有一个表明其种类的名称。启动日志打印的、<code>IBlockDevice.Name</code> 返回的，都是这个名称：</p>
+<table>
+<thead>
+<tr>
+<th>磁盘</th>
+<th>名称</th>
+<th>在 QEMU 中的附加方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>位于 AHCI 控制器之后的 SATA 磁盘</td>
+<td><code>sata0</code>、<code>sata1</code>……</td>
+<td><code>cosmos run --disk disk.img</code></td>
+</tr>
+<tr>
+<td>NVMe 命名空间</td>
+<td><code>nvme0n1</code>……</td>
+<td><code>cosmos run --disk disk.img,nvme</code></td>
+</tr>
+<tr>
+<td>virtio-blk 磁盘</td>
+<td><code>vblk0</code>……</td>
+<td><code>cosmos run --disk disk.img,virtio-blk</code>（在 arm64 上为 <code>virtio-blk-mmio</code>）</td>
+</tr>
+<tr>
+<td>U 盘</td>
+<td><code>usb0</code>、<code>usb1</code>……</td>
+<td><code>cosmos run --disk disk.img,usb</code></td>
+</tr>
+<tr>
+<td>位于 AHCI 控制器之后的 CD-ROM 光驱</td>
+<td><code>cdrom0</code>……</td>
+<td>无需附加：在 x64 上，<code>cosmos run</code> 就是从这样一个光驱启动的</td>
+</tr>
+</tbody>
+</table>
+<p>要在 QEMU 中为内核提供磁盘，请为每个驱动器创建一个镜像，并把每个镜像连同上表中它的种类一起传给 <code>cosmos run</code>（不带种类的镜像就是 SATA 磁盘）：</p>
+<pre><code class="lang-console">$ qemu-img create disk.img 64M
+$ qemu-img create stick.img 64M
+$ cosmos run --disk disk.img --disk stick.img,usb
+</code></pre>
+<p>刚由 <code>qemu-img create</code> 创建的镜像是空白的：它既没有分区表也没有文件系统，因此内核会列出这个磁盘，却在上面找不到任何分区。你可以在内核中看到这一点。下面的代码片段取第一个磁盘 <code>StorageManager.PrimaryDevice</code>，并显示它带有哪种分区表：</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.HAL.Devices.Storage;   // IBlockDevice
+using Cosmos.Kernel.System.Storage;        // StorageManager, Gpt, Mbr
+
+IBlockDevice? disk = StorageManager.PrimaryDevice;
+if (disk is null)
+{
+    Console.WriteLine(&quot;No disk&quot;);
+    return;
+}
+
+if (Gpt.IsGpt(disk))
+{
+    Console.WriteLine(&quot;GPT, &quot; + Gpt.Parse(disk).Count + &quot; partition(s)&quot;);
+}
+else if (Mbr.IsMbr(disk))
+{
+    Console.WriteLine(&quot;MBR, &quot; + Mbr.Parse(disk).Count + &quot; partition(s)&quot;);
+}
+else
+{
+    Console.WriteLine(&quot;No partition table&quot;);
+}
+</code></pre>
+<!-- screenshot: 控制台显示 "No partition table"，即空白磁盘的结果 -->
+<p><img src="images/filesystem-disks-scheme.png" alt="分区方案"></p>
+<p>在挂载这个磁盘之前，请先在内核中写入分区表并格式化一个分区，做法见<a href="filesystem-partitions.html#partition-a-disk">为磁盘分区</a>和<a href="filesystem-partitions.html#format-a-partition">格式化分区</a>。</p>
+<p><a id="which-disk-comes-first"></a></p>
+<h2 id="哪个磁盘排在最前">哪个磁盘排在最前</h2>
+<p><code>StorageManager.PrimaryDevice</code> 是 <code>Devices</code> 的第一个条目，管理器让这个列表保持固定的顺序，而不是按磁盘就绪的先后排列，因此主设备不取决于哪个驱动程序先完成。驱动程序找到的磁盘排在最前，按<a href="drivers.html">驱动工具包</a>在其上找到它们的那个设备的总线和地址排序，这样 SATA 或 NVMe 磁盘（<code>pci:</code>）排在 U 盘（<code>usb:</code>）之前，U 盘又排在 virtio-blk 磁盘（<code>virtio:</code>）之前。随后是内核自己用 <code>StorageManager.RegisterDevice</code> 注册的磁盘，按注册顺序排列。CD 这样的只读介质排在最后，因此只要机器上有可以格式化的磁盘，主设备就是这样一个磁盘。</p>
+<p>这种顺序有一个需要预先考虑的后果：后到的磁盘会插到它在顺序中应在的位置，而不是排到列表末尾。在已接有 virtio-blk 磁盘时插入的 U 盘会排到它前面，virtio-blk 磁盘的每个分区在 <code>StorageManager.Partitions</code> 中都会向后移。这就是<a href="filesystem-mount.html">挂载文件系统</a>挂载的是一个 <code>Partition</code>，而不是该列表中的某个索引的原因。</p>
+<p><a id="disks-that-come-and-go"></a></p>
+<h2 id="可随时插拔的磁盘">可随时插拔的磁盘</h2>
+<p>U 盘，以及位于 PCI Express 热插拔插槽之后的 virtio-blk 磁盘，可以在内核运行时插入和拔出。插入的磁盘会像启动时找到的磁盘一样被注册和扫描，名称取空闲的编号最小的 <code>usbN</code> 或 <code>vblkN</code>。</p>
+<p>磁盘被拔出时，Cosmos 先把建立在它上面的挂载从 <code>VfsManager.Mounts</code> 中移除，然后磁盘离开 <code>Devices</code> 和 <code>Partitions</code>。</p>
+<p>此时不会向磁盘刷新任何数据，因为它已无法再接受写入，所以你最后的写入可能会丢失。在拔出写入过的磁盘之前。</p>
+<div class="WARNING">
+<h5>警告</h5>
+<p>请先调用 <code>VfsManager.TryUnmount</code>。</p>
+</div>
+<p>Cosmos 只能找到通过 <code>TryMount</code> 的 <code>Partition</code> 重载建立的挂载，也就是<a href="filesystem-mount.html">挂载文件系统</a>所展示的那个重载。由源字符串建立的挂载并不指向任何磁盘，因此它会留在 <code>VfsManager.Mounts</code> 中。</p>
+<p>无论哪种情况，仍在该磁盘上打开的文件都会在下一次读写时失败。该调用会抛出驱动程序的 <code>IOException</code>，例如 <code>&quot;USB device detached&quot;</code>，或者在驱动程序的内存被释放之后抛出 <code>InvalidOperationException</code>，所以两者都要捕获。</p>
+<p>磁盘接入或移除时，驱动工具包的一个线程会整体替换这两个列表，因此你持有的列表永远不会在你手中发生变化，但再次读取该属性可能得到一个更新的列表。请只读取一次 <code>Devices</code> 或 <code>Partitions</code>，然后对这份副本进行索引。</p>
+<p><a id="summary"></a></p>
+<h2 id="总结">总结</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列出磁盘</td>
+<td><code>StorageManager.Devices</code></td>
+</tr>
+<tr>
+<td>列出分区</td>
+<td><code>StorageManager.Partitions</code></td>
+</tr>
+<tr>
+<td>查询磁盘的分区方案</td>
+<td><code>Gpt.IsGpt(disk)</code>、<code>Mbr.IsMbr(disk)</code></td>
+</tr>
+<tr>
+<td>获取主设备</td>
+<td><code>StorageManager.PrimaryDevice</code></td>
+</tr>
+<tr>
+<td>拔出磁盘前卸载</td>
+<td><code>VfsManager.TryUnmount(mountPoint)</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/filesystem-disks.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

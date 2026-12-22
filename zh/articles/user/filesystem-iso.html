@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>CD-ROM 与 ISO 镜像 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="CD-ROM 与 ISO 镜像 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/filesystem-iso.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="cd-roms-and-iso-images"></a></p>
+<h1 id="cd-rom-与-iso-镜像">CD-ROM 与 ISO 镜像</h1>
+<p>光驱在我们的电脑上已经不多见了，它的文件系统却一直活跃着：操作系统至今仍以 <code>.iso</code> 镜像的形式下载，<code>cosmos build</code> 也会把你自己的内核打包成这样一个镜像。ISO 9660 它让内核能够读取这样的卷，无论卷是在 CD 上、在写入了镜像的 U 盘上，还是在内存中。</p>
+<p><a id="read-a-cd-rom-or-an-iso-image"></a></p>
+<h2 id="读取-cd-rom-或-iso-镜像">读取 CD-ROM 或 ISO 镜像</h2>
+<p>标准本身只认识以版本号结尾的大写名称，例如 <code>HELLO.TXT;1</code>。这就是在 Unix 系统上制作的镜像通常带有 <a href="https://en.wikipedia.org/wiki/Rock_Ridge">Rock Ridge</a> 扩展的原因，<code>cosmos build</code> 制作的镜像也带有它：Rock Ridge 为每个文件提供它真正的名称 <code>hello.txt</code>，以及它的 Unix 权限、时间戳和符号链接，卷带有这一扩展时，驱动程序会读取所有这些信息。在没有 Rock Ridge 的卷上，文件以去掉版本号的原始标识符出现（<code>README</code>、<code>FILE.TXT</code>），你可以用任意大小写输入这个名称，因为标准在这里只允许大写</p>
+<div class="NOTE">
+<h5>注意</h5>
+<p>驱动程序不读取 <a href="https://zh.wikipedia.org/wiki/Joliet_%28%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%29">Joliet</a>，也就是 Windows 工具添加的长文件名，因此只有 Joliet 的卷同样显示原始标识符。</p>
+</div>
+<p>ISO 9660 卷的挂载方式与 FAT 卷相同：从分区挂载，或者从你交给驱动程序构造函数的设备挂载。</p>
+<p>在下面的代码片段中，<code>cdrom</code> 是承载着卷的 <code>IBlockDevice</code>。如何在磁盘中找到光驱，紧接在片段之后介绍。该片段把设备交给构造函数，把卷挂载到 <code>/cd</code>，并从中读取几个文件：</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.System.FileSystem.Iso9660;
+
+Iso9660FileSystemType iso = new(cdrom);
+
+if (!VfsManager.RegisterFileSystem(&quot;iso&quot;, iso)
+    || !VfsManager.TryMount(&quot;iso&quot;, &quot;&quot;, MountFlags.None, &quot;/cd&quot;, out VfsMount? cd))
+{
+    Console.WriteLine(&quot;No ISO 9660 volume there.&quot;);
+    return;
+}
+
+Console.WriteLine(cd.IsReadOnly);                       // True
+foreach (string path in Directory.GetFiles(&quot;/cd/docs&quot;))
+{
+    Console.WriteLine(path + &quot;: &quot; + new FileInfo(path).Length + &quot; bytes&quot;);
+}
+string text = File.ReadAllText(&quot;/cd/hello.txt&quot;);
+</code></pre>
+<!-- screenshot: 控制台先显示 "True"，然后显示 /cd/docs 中的每个文件及其大小 -->
+<p><img src="images/filesystem-iso-read.png" alt="ISO 9660 卷"></p>
+<p>这样的卷大多放在光驱里。Cosmos 会以 <code>cdrom0</code> 的名称把光驱列在 <code>StorageManager.Devices</code> 中，但有两个条件。光驱必须接在 AHCI 模式的 SATA 控制器上。而且启动时光驱里必须有光盘：启动时为空的光驱不会出现，即使你之后放入光盘也一样。</p>
+<p>在这个列表中，光驱与磁盘的区别在于光驱多实现了一个接口：<code>IRemovableMedia</code>，它带有 <code>IsReadOnly</code>、<code>IsRemovable</code> 和 <code>HasMedia</code> 这几个属性。</p>
+<div class="NOTE">
+<h5>注意</h5>
+<p><code>IRemovableMedia</code> 仍是实验性的。它标有 <code>[Experimental(&quot;COSMOS0003&quot;)]</code>，因此在内核的 <code>.csproj</code> 用 <code>&lt;NoWarn&gt;$(NoWarn);COSMOS0003&lt;/NoWarn&gt;</code> 接受这个标识符之前，构建会因该标识符而失败。</p>
+</div>
+<p>下面的循环遍历这个列表，并保留它找到的第一个光驱：</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.HAL.Devices.Storage;   // IBlockDevice, IRemovableMedia
+using Cosmos.Kernel.System.Storage;        // StorageManager
+
+IBlockDevice? cdrom = null;
+foreach (IBlockDevice device in StorageManager.Devices)
+{
+    if (device is IRemovableMedia { IsReadOnly: true })
+    {
+        cdrom = device;
+        break;
+    }
+}
+</code></pre>
+<p>Cosmos 不会在 CD 上查找分区表。ISO 9660 卷占据整张光盘，因此 Cosmos 把整张光盘作为一个分区列在 <code>StorageManager.Partitions</code> 中。</p>
+<p>这个分区排在所有可写磁盘的分区之后，正如<a href="filesystem-disks.html#which-disk-comes-first">哪个磁盘排在最前</a>所说明的。在 x64 上，<code>cosmos run</code> 从 CD 启动，因此启动光盘是 <code>Partitions</code> 的最后一个条目。当没有任何磁盘带有分区时，它同时也是第一个条目。</p>
+<p>无论你用什么标志挂载，该卷都是只读的。<code>VfsMount.IsReadOnly</code> 为 true，<code>VfsMount.Flags</code> 包含 <code>MountFlags.ReadOnly</code>。每个文件的 <code>FileInfo.IsReadOnly</code> 都为 true。每次写入都会失败，抛出 <code>IOException</code>（&quot;Read-only file system&quot;），与在 Linux 上一样。</p>
+<p>驱动程序并不能读取光盘上可能有的一切。分成几段存储的文件不会被列出，而 ISO 9660 正是这样存储超过 4 GiB 的文件的。在多会话光盘上，只读取第一个会话。UDF 是在 DVD 和蓝光光盘上接替 ISO 9660 的格式，它不会被读取。让 CD 可以启动的 <a href="https://zh.wikipedia.org/wiki/El_Torito">El Torito</a> 启动目录不会被解析：当光盘列出它时，它只是又一个文件。</p>
+<div class="WARNING">
+<h5>警告</h5>
+<p>光驱本身必须接在 AHCI 模式的 SATA 控制器上（<a href="drivers.html#the-storage-drivers">存储驱动程序</a>）。接在 USB、virtio-scsi 或 IDE 控制器上的光驱还不会列在 <code>StorageManager.Devices</code> 中。</p>
+</div>
+<p>在 QEMU 中，<code>cosmos run</code> 在 x64 上把启动光盘接到 AHCI 控制器上，因此你的内核可以读取自己的启动光盘。在 arm64 上，它通过 virtio-scsi 附加启动光盘，你的内核无法读取它。在 VMware 中，请把虚拟光驱放在 SATA 控制器上，而不是 IDE 控制器上。</p>
+<p>当光驱无法访问时，你的内核可以改为读取镜像：从 RAM、从写入了镜像的磁盘分区，或者从写入了镜像的 U 盘读取。把整个 U 盘交给构造函数，写作 <code>new Iso9660FileSystemType(stick)</code>。</p>
+<p><a id="ship-files-on-the-boot-iso"></a></p>
+<h2 id="在启动-iso-上随附文件">在启动 ISO 上随附文件</h2>
+<p>既然内核可以读取它的启动光盘，ISO 也就成了存放它运行时所需文件的便利之处：配置文件、字体、图片。往 ISO 上放文件有两种方式，同一个项目中可以两种并用：一个内容会被整体复制的文件夹，以及 <code>.csproj</code> 中每项添加一个文件的项。</p>
+<p>第一种方式是 <code>isoFiles</code> 文件夹，和 Gen2 一样。在内核的 <code>.csproj</code> 旁边创建它：其中的所有内容都会放到 ISO 的根目录，子文件夹也包括在内。于是 <code>isoFiles/data/config.txt</code> 在 ISO 上就是 <code>/data/config.txt</code>。<code>CosmosIsoFilesDirectory</code> 属性可以改为指定另一个文件夹。该文件夹中的内容都不参与编译，因此放在里面的 <code>.cs</code> 文件会作为文件随附，而不会被编译进内核。</p>
+<p>第二种方式是 <code>.csproj</code> 中的 <code>CosmosIsoFile</code> 项，用于位于该文件夹之外的文件，或者在 ISO 上需要换一个名称的文件。它的 <code>IsoPath</code> 元数据就是该文件在 ISO 上的路径。以 <code>/</code> 结尾的 <code>IsoPath</code> 表示一个文件夹，并保留文件原来的名称；没有 <code>IsoPath</code> 的文件放在根目录：</p>
+<pre><code class="lang-xml">&lt;ItemGroup&gt;
+  &lt;CosmosIsoFile Include=&quot;../assets/logo.bmp&quot; IsoPath=&quot;images/logo.bmp&quot; /&gt;
+  &lt;CosmosIsoFile Include=&quot;../assets/readme.txt&quot; IsoPath=&quot;docs/&quot; /&gt;
+&lt;/ItemGroup&gt;
+</code></pre>
+<p>构建宁可报错停止，也不会写出一个损坏的 ISO。它拒绝会落到 <code>/boot</code> 或 <code>/EFI</code> 之下的文件，因为那里存放着 SDK 写入的内核和引导加载程序。它拒绝含有 <code>.</code> 或 <code>..</code> 段的 <code>IsoPath</code>，因为 <code>..</code> 可能爬出 ISO 的根目录。它还拒绝路径相同（比较时不区分大小写）的两个文件，因为在 Windows 主机上，第二次复制会覆盖第一次。</p>
+<div class="NOTE">
+<h5>注意</h5>
+<p>ISO 的构建缓存涵盖这些文件及其路径，因此添加、修改、重命名或删除其中一个文件都会重新生成 ISO，而无需重新编译内核。</p>
+</div>
+<p>在光盘上，这些文件保留它们的名称，包括大小写和空格，因为 Rock Ridge 承载着这些名称。内核按上一节的方法找到启动光盘并挂载之后，就可以把它们读回来：</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.System.FileSystem;           // VfsManager, MountFlags
+using Cosmos.Kernel.System.FileSystem.Iso9660;   // Iso9660FileSystemType
+
+VfsManager.RegisterFileSystem(&quot;bootcd&quot;, new Iso9660FileSystemType(cdrom));
+VfsManager.TryMount(&quot;bootcd&quot;, &quot;&quot;, MountFlags.None, &quot;/cdrom&quot;, out _);
+string config = File.ReadAllText(&quot;/cdrom/data/config.txt&quot;);
+</code></pre>
+<p>这种读取要求启动驱动器是块设备，它位于 AHCI 控制器之后时正是如此。在不满足这一点的地方，例如从 virtio-scsi 启动的 arm64 机器上，文件虽然在光盘上，内核却还无法访问它们。</p>
+<p><a id="summary"></a></p>
+<h2 id="总结">总结</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读取 ISO 9660 卷</td>
+<td><code>new Iso9660FileSystemType(cdrom)</code>，再用 <code>VfsManager.TryMount(name, &quot;&quot;, flags, mountPoint, out mount)</code> 挂载</td>
+</tr>
+<tr>
+<td>找到光驱</td>
+<td><code>device is IRemovableMedia { IsReadOnly: true }</code></td>
+</tr>
+<tr>
+<td>在启动 ISO 上随附文件</td>
+<td><code>isoFiles</code> 文件夹，或 <code>.csproj</code> 中的 <code>CosmosIsoFile</code> 项</td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/filesystem-iso.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

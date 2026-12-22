@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+      <title>Disques | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Disques | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/fr/articles/user/filesystem-disks.md/#L1">
+      <meta name="loc:inThisArticle" content="Dans cet article">
+      <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
+      <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
+      <meta name="loc:tocFilter" content="Filtrer par titre">
+      <meta name="loc:nextArticle" content="Suivant">
+      <meta name="loc:prevArticle" content="Pr&#233;c&#233;dent">
+      <meta name="loc:themeLight" content="Clair">
+      <meta name="loc:themeDark" content="Sombre">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Changer de th&#232;me">
+      <meta name="loc:copy" content="Copier">
+      <meta name="loc:downloadPdf" content="T&#233;l&#233;charger le PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Rechercher" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="disks"></a></p>
+<h1 id="disques" data-audio="50866d53c087df6c">Disques</h1>
+<p data-audio="a89bfe3cd6b38fa3">Avant de pouvoir lire un fichier, votre noyau a besoin d'un disque. Cette page explique comment le noyau trouve ses disques, les noms qu'il leur donne, l'ordre dans lequel il les liste, et les disques branchés ou retirés pendant qu'il tourne.</p>
+<p><a id="enable-storage-in-your-kernel"></a></p>
+<h2 id="activer-le-stockage-dans-votre-noyau" data-audio="7c1fcaba8d75b1df">Activer le stockage dans votre noyau</h2>
+<p data-audio="312f1e48a075e281">Vous n'avez pas à chercher les disques vous-même : Cosmos les trouve pendant le démarrage. Quand votre <code>BeforeRun()</code> s'exécute, <code>StorageManager</code> tient deux listes prêtes. <code>StorageManager.Devices</code> contient les disques. <code>StorageManager.Partitions</code> contient leurs partitions, lues dans la table de partitions MBR ou GPT de chaque disque.</p>
+<p data-audio="57d4b3bfbd71c870">Chaque disque porte un nom qui indique son type. C'est le nom que le journal de démarrage affiche et que <code>IBlockDevice.Name</code> renvoie :</p>
+<table>
+<thead>
+<tr>
+<th>Disque</th>
+<th>Noms</th>
+<th>L'attacher dans QEMU avec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Un disque SATA, derrière un contrôleur AHCI</td>
+<td><code>sata0</code>, <code>sata1</code>, ...</td>
+<td><code>cosmos run --disk disk.img</code></td>
+</tr>
+<tr>
+<td>Un namespace NVMe</td>
+<td><code>nvme0n1</code>, ...</td>
+<td><code>cosmos run --disk disk.img,nvme</code></td>
+</tr>
+<tr>
+<td>Un disque virtio-blk</td>
+<td><code>vblk0</code>, ...</td>
+<td><code>cosmos run --disk disk.img,virtio-blk</code> (ou <code>virtio-blk-mmio</code> sur arm64)</td>
+</tr>
+<tr>
+<td>Une clé USB</td>
+<td><code>usb0</code>, <code>usb1</code>, ...</td>
+<td><code>cosmos run --disk disk.img,usb</code></td>
+</tr>
+<tr>
+<td>Un lecteur de CD-ROM, derrière un contrôleur AHCI</td>
+<td><code>cdrom0</code>, ...</td>
+<td>Rien : sur x64, <code>cosmos run</code> démarre depuis un tel lecteur</td>
+</tr>
+</tbody>
+</table>
+<p data-audio="23eaea687ad4447a">Pour donner des disques à votre noyau dans QEMU, créez une image par lecteur et passez chacune à <code>cosmos run</code> avec son type, pris dans le tableau ci-dessus (une image sans type est un disque SATA) :</p>
+<pre><code class="lang-console">$ qemu-img create disk.img 64M
+$ qemu-img create stick.img 64M
+$ cosmos run --disk disk.img --disk stick.img,usb
+</code></pre>
+<p data-audio="3d320fd1d3fcfd0a">Une image tout juste sortie de <code>qemu-img create</code> est vierge : elle ne porte ni table de partitions ni système de fichiers, si bien que le noyau liste le disque mais n'y trouve aucune partition. Vous pouvez le constater depuis votre noyau. L'extrait ci-dessous prend le premier disque, <code>StorageManager.PrimaryDevice</code>, et affiche la table de partitions qu'il porte :</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.HAL.Devices.Storage;   // IBlockDevice
+using Cosmos.Kernel.System.Storage;        // StorageManager, Gpt, Mbr
+
+IBlockDevice? disk = StorageManager.PrimaryDevice;
+if (disk is null)
+{
+    Console.WriteLine(&quot;No disk&quot;);
+    return;
+}
+
+if (Gpt.IsGpt(disk))
+{
+    Console.WriteLine(&quot;GPT, &quot; + Gpt.Parse(disk).Count + &quot; partition(s)&quot;);
+}
+else if (Mbr.IsMbr(disk))
+{
+    Console.WriteLine(&quot;MBR, &quot; + Mbr.Parse(disk).Count + &quot; partition(s)&quot;);
+}
+else
+{
+    Console.WriteLine(&quot;No partition table&quot;);
+}
+</code></pre>
+<!-- screenshot: console affichant "No partition table", la réponse pour un disque vierge -->
+<p><img src="images/filesystem-disks-scheme.png" alt="Schéma de partitionnement"></p>
+<p data-audio="07f9787b44168e60">Avant de pouvoir monter le disque, écrivez une table et formatez une partition depuis votre noyau, comme le montrent <a href="filesystem-partitions.html#partition-a-disk">Partitionner un disque</a> et <a href="filesystem-partitions.html#format-a-partition">Formater une partition</a>.</p>
+<p><a id="which-disk-comes-first"></a></p>
+<h2 id="quel-disque-vient-en-premier" data-audio="b5fa12f48036c830">Quel disque vient en premier</h2>
+<p data-audio="04323dc5b7f84361"><code>StorageManager.PrimaryDevice</code> est la première entrée de <code>Devices</code>, et le gestionnaire tient cette liste dans un ordre fixe plutôt que dans l'ordre d'arrivée des disques, si bien que le périphérique principal ne dépend pas du pilote qui a fini le premier. Les disques trouvés par les pilotes viennent d'abord, classés selon le bus et l'adresse du périphérique sur lequel le <a href="drivers.html">kit de pilotes</a> les a trouvés, ce qui place un disque SATA ou NVMe (<code>pci:</code>) avant une clé USB (<code>usb:</code>) et une clé USB avant un disque virtio-blk (<code>virtio:</code>). Les disques que votre noyau a enregistrés lui-même avec <code>StorageManager.RegisterDevice</code> suivent, dans l'ordre où il les a enregistrés. Les supports en lecture seule comme un CD viennent en dernier, si bien que le périphérique principal est un disque que vous pouvez formater dès que la machine en a un.</p>
+<p data-audio="2c1ac1e60dd50d8f">Cet ordre a une conséquence à prévoir : un disque qui arrive plus tard prend sa place dans cet ordre, et non la fin de la liste. Une clé USB branchée alors qu'un disque virtio-blk est attaché passe devant lui, et chaque partition du disque virtio-blk recule dans <code>StorageManager.Partitions</code>. C'est pourquoi <a href="filesystem-mount.html">Monter un système de fichiers</a> monte une <code>Partition</code> plutôt qu'un index dans cette liste.</p>
+<p><a id="disks-that-come-and-go"></a></p>
+<h2 id="les-disques-qui-vont-et-viennent" data-audio="0291bb09138a891c">Les disques qui vont et viennent</h2>
+<p data-audio="e698646c94e7b116">Les clés USB, ainsi que les disques virtio-blk derrière un emplacement de branchement à chaud PCI Express, peuvent être branchés et retirés pendant que le noyau tourne. Un disque branché est enregistré et analysé comme un disque trouvé au démarrage, sous le plus petit nom <code>usbN</code> ou <code>vblkN</code> libre.</p>
+<p data-audio="a36c16e0d33737ec">Quand un disque est retiré, Cosmos enlève de <code>VfsManager.Mounts</code> les montages faits dessus, puis le disque quitte <code>Devices</code> et <code>Partitions</code>.</p>
+<p data-audio="e3bd86e97a012c06">Rien n'est vidé sur le disque à ce moment-là, puisqu'il ne peut plus recevoir d'écriture : vos dernières écritures peuvent donc être perdues.</p>
+<div class="WARNING" data-audio="038dd1c6db9e2f4f">
+<h5>Avertissement</h5>
+<p>Appelez <code>VfsManager.TryUnmount</code> avant de retirer un disque sur lequel vous avez écrit.</p>
+</div>
+<p data-audio="28668dbc33c2b5ef">Cosmos ne retrouve que les montages faits avec la surcharge <code>Partition</code> de <code>TryMount</code>, celle que montre <a href="filesystem-mount.html">Monter un système de fichiers</a>. Un montage fait à partir d'une chaîne source ne désigne aucun disque, si bien qu'il reste dans <code>VfsManager.Mounts</code>.</p>
+<p data-audio="dbec60c8afed1dcc">Dans les deux cas, un fichier encore ouvert sur le disque échoue à sa prochaine lecture ou écriture. L'appel lève l'<code>IOException</code> du pilote, par exemple <code>&quot;USB device detached&quot;</code>, ou une <code>InvalidOperationException</code> une fois la mémoire du pilote libérée. Interceptez donc les deux.</p>
+<p data-audio="c36325fe599df70e">Quand un disque arrive ou s'en va, un thread du kit de pilotes remplace les deux listes en entier : une liste que vous tenez ne change donc jamais sous vos yeux, mais relire la propriété peut en donner une plus récente. Lisez <code>Devices</code> ou <code>Partitions</code> une seule fois et indexez cette copie.</p>
+<p><a id="summary"></a></p>
+<h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
+<table>
+<thead>
+<tr>
+<th>Tâche</th>
+<th>Appel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lister les disques</td>
+<td><code>StorageManager.Devices</code></td>
+</tr>
+<tr>
+<td>Lister les partitions</td>
+<td><code>StorageManager.Partitions</code></td>
+</tr>
+<tr>
+<td>Trouver le schéma de partitionnement du disque</td>
+<td><code>Gpt.IsGpt(disk)</code>, <code>Mbr.IsMbr(disk)</code></td>
+</tr>
+<tr>
+<td>Obtenir le périphérique principal</td>
+<td><code>StorageManager.PrimaryDevice</code></td>
+</tr>
+<tr>
+<td>Démonter avant de retirer un disque</td>
+<td><code>VfsManager.TryUnmount(mountPoint)</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/fr/articles/user/filesystem-disks.md/#L1" class="edit-link">Modifier cette page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

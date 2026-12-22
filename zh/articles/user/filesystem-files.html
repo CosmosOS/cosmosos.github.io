@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>操作文件 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="操作文件 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/filesystem-files.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="working-with-files"></a></p>
+<h1 id="操作文件">操作文件</h1>
+<p>卷一旦<a href="filesystem-mount.html">挂载</a>，一切都是标准的 <code>System.IO</code>，路径就是挂载点下的那些路径，下面的代码片段中是 <code>/mnt</code>。</p>
+<p><a id="list-a-directory"></a></p>
+<h2 id="列出目录">列出目录</h2>
+<p><code>Directory.GetFiles</code> 列出一个目录中的文件：</p>
+<pre><code class="lang-csharp">foreach (string file in Directory.GetFiles(&quot;/mnt&quot;))
+{
+    Console.WriteLine(file);
+}
+</code></pre>
+<!-- screenshot: 控制台列出 /mnt 下的几个文件 -->
+<p><img src="images/filesystem-files-list.png" alt="文件列表"></p>
+<p>搜索模式同样可用，因为这就是 .NET 原有的枚举代码：</p>
+<pre><code class="lang-csharp">string[] logs = Directory.GetFiles(&quot;/mnt&quot;, &quot;*.txt&quot;);
+</code></pre>
+<p><code>Directory.GetDirectories</code> 以同样的方式列出子目录：</p>
+<pre><code class="lang-csharp">foreach (string directory in Directory.GetDirectories(&quot;/mnt&quot;))
+{
+    Console.WriteLine(directory);
+}
+</code></pre>
+<!-- screenshot: 控制台列出 /mnt 下的文件和目录 -->
+<p><img src="images/filesystem-directory-listing.png" alt="目录列表"></p>
+<p><a id="read-a-file"></a></p>
+<h2 id="读取文件">读取文件</h2>
+<p><code>File.ReadAllText</code> 把整个文件读成一个字符串。失败的文件系统调用会抛出标准的 <code>System.IO</code> 异常，这一点与 Gen2 相同，你可以像在任何其他 .NET 平台上一样捕获它，因此下面的循环会打印 <code>/mnt</code> 下的每个文件，并在读取失败时报告错误，而不是让内核停下来：</p>
+<pre><code class="lang-csharp">try
+{
+    foreach (string file in Directory.GetFiles(&quot;/mnt&quot;))
+    {
+        string content = File.ReadAllText(file);
+
+        Console.WriteLine(&quot;File name: &quot; + file);
+        Console.WriteLine(&quot;File size: &quot; + content.Length);
+        Console.WriteLine(&quot;Content: &quot; + content);
+    }
+}
+catch (Exception e)
+{
+    Console.WriteLine(e.ToString());
+}
+</code></pre>
+<!-- screenshot: 控制台显示一个文件的名称、大小和内容 -->
+<p><img src="images/filesystem-read-all-files.png" alt="读取所有文件"></p>
+<p><code>File.ReadAllBytes</code> 以字节形式读取文件。为了保持简短，从这里开始的代码片段都省略了 <code>try</code>/<code>catch</code>：</p>
+<pre><code class="lang-csharp">Console.WriteLine(File.ReadAllText(&quot;/mnt/testing.txt&quot;));
+
+byte[] data = File.ReadAllBytes(&quot;/mnt/testing.txt&quot;);
+Console.WriteLine(&quot;Read &quot; + data.Length + &quot; bytes&quot;);
+</code></pre>
+<!-- screenshot: 控制台打印上一步写入的文件内容 -->
+<p><img src="images/filesystem-read-specific-file.png" alt="读取指定文件"></p>
+<p><a id="create-and-write-files"></a></p>
+<h2 id="创建和写入文件">创建和写入文件</h2>
+<p><code>File.Create</code> 创建一个空文件，或者清空已有的文件，并交回它打开的流，由 <code>using</code> 负责关闭。<code>Directory.CreateDirectory</code> 一次调用即可创建一个目录及其所有缺失的父目录：</p>
+<pre><code class="lang-csharp">using (FileStream stream = File.Create(&quot;/mnt/testing.txt&quot;))
+{
+}
+
+Directory.CreateDirectory(&quot;/mnt/documents/reports&quot;);
+</code></pre>
+<p><code>File.WriteAllText</code> 替换文件的内容，文件尚不存在时会创建它，<code>File.WriteAllBytes</code> 和 <code>File.WriteAllLines</code> 对字节和文本行做同样的事。<code>File.AppendAllText</code> 则把内容添加到文件末尾，文件不存在时同样会创建它：</p>
+<pre><code class="lang-csharp">File.WriteAllText(&quot;/mnt/testing.txt&quot;, &quot;Learning how to use the Gen3 VFS!&quot;);
+</code></pre>
+<p><a id="copy-move-and-delete"></a></p>
+<h2 id="复制移动和删除">复制、移动和删除</h2>
+<p><code>File.Copy</code>、<code>File.Move</code>、<code>File.Delete</code> 和 <code>Directory.Delete</code> 的行为与在任何其他 .NET 平台上相同：</p>
+<pre><code class="lang-csharp">File.Copy(&quot;/mnt/testing.txt&quot;, &quot;/mnt/copy.txt&quot;);
+File.Move(&quot;/mnt/copy.txt&quot;, &quot;/mnt/renamed.txt&quot;);
+File.Delete(&quot;/mnt/renamed.txt&quot;);
+
+Directory.Delete(&quot;/mnt/documents&quot;, recursive: true);
+</code></pre>
+<p>与 Gen2 不同，同一挂载内的 <code>File.Move</code> 是真正的重命名，而不是先复制再删除。移动到已有文件上时会抛出 <code>IOException</code>，除非你传入 <code>overwrite: true</code>，而且覆盖操作即使中途停止也不会丢失任何内容：目标会先被移到一旁作为备份，只有在重命名完成之后才会被删除。在两个挂载之间移动则是先复制再删除，这与 Linux 相同，因为重命名无法从一个卷跨到另一个卷。</p>
+<p>删除仍处于打开状态的文件不会失败。VFS 会把删除推迟到该文件的最后一个句柄关闭时，到那时才移除表项：FAT 驱动程序在文件的表项消失的那一刻就会释放它的簇，因此仍在读取这些簇的句柄会读到接下来写在那里的任何内容。这也是 <code>FileOptions.DeleteOnClose</code> 能够工作的原因。</p>
+<p><a id="streams"></a></p>
+<h2 id="流">流</h2>
+<p>完整的流栈均可使用，包括定位、截断（<code>SetLength</code>）和带缓冲的文本 I/O：</p>
+<pre><code class="lang-csharp">using (FileStream stream = new(&quot;/mnt/log.bin&quot;, FileMode.Create, FileAccess.ReadWrite))
+{
+    stream.Write(new byte[] { 1, 2, 3, 4 });
+    stream.Seek(0, SeekOrigin.Begin);
+    int first = stream.ReadByte();          // 1
+}
+
+using (StreamWriter writer = new(&quot;/mnt/notes.txt&quot;))
+{
+    writer.WriteLine(&quot;first line&quot;);
+    writer.WriteLine(&quot;second line&quot;);
+}
+
+using (StreamReader reader = new(&quot;/mnt/notes.txt&quot;))
+{
+    string? line;
+    while ((line = reader.ReadLine()) != null)
+    {
+        Console.WriteLine(line);
+    }
+}
+</code></pre>
+<!-- screenshot: 控制台打印通过 StreamReader 读回的两行 -->
+<p><img src="images/filesystem-streams.png" alt="流"></p>
+<p><a id="current-directory-and-relative-paths"></a></p>
+<h2 id="当前目录与相对路径">当前目录与相对路径</h2>
+<p>内核维护一个当前目录，它的初始值为 <code>/</code>，因此相对路径和 <code>Path.GetFullPath</code> 的行为与在任何 Unix 系统上一样：</p>
+<pre><code class="lang-csharp">Directory.CreateDirectory(&quot;/mnt/work&quot;);
+Directory.SetCurrentDirectory(&quot;/mnt/work&quot;);
+
+File.WriteAllText(&quot;relative.txt&quot;, &quot;resolved against the CWD&quot;);
+Console.WriteLine(File.Exists(&quot;/mnt/work/relative.txt&quot;));      // True
+Console.WriteLine(Path.GetFullPath(&quot;sub/../file.txt&quot;));        // /mnt/work/file.txt
+
+Directory.SetCurrentDirectory(&quot;/&quot;);
+</code></pre>
+<p><a id="error-handling"></a></p>
+<h2 id="错误处理">错误处理</h2>
+<p>失败时抛出的是 <code>System.IO</code> 文档为该情况指定的异常，因此你可以精确地捕获预期的那种情况：</p>
+<table>
+<thead>
+<tr>
+<th>出了什么问题</th>
+<th>异常</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在存在的目录中打开不存在的文件</td>
+<td><code>FileNotFoundException</code></td>
+</tr>
+<tr>
+<td>位于不存在的目录之下，或位于没有挂载任何东西的路径之下的任何路径</td>
+<td><code>DirectoryNotFoundException</code></td>
+</tr>
+<tr>
+<td>直接在根目录 <code>/</code> 中创建文件</td>
+<td><code>IOException</code>（只读文件系统）</td>
+</tr>
+<tr>
+<td>在只读挂载（ISO 9660 卷，或用 <code>MountFlags.ReadOnly</code> 建立的挂载）下进行的任何写入</td>
+<td><code>IOException</code>（只读文件系统）</td>
+</tr>
+<tr>
+<td>不带 <code>recursive: true</code> 删除非空目录</td>
+<td><code>IOException</code></td>
+</tr>
+<tr>
+<td>不带 <code>overwrite: true</code> 用 <code>File.Copy</code> 或 <code>File.Move</code> 写到已有文件上</td>
+<td><code>IOException</code></td>
+</tr>
+</tbody>
+</table>
+<p>即使完全没有挂载任何东西，这些规则也成立。此时 <code>Directory.Exists(&quot;/&quot;)</code> 为 <code>true</code>，枚举 <code>/</code> 得到空列表，其他任何路径都会以上述异常之一失败，而不会让内核出错。</p>
+<p><a id="summary"></a></p>
+<h2 id="总结">总结</h2>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>调用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列出目录</td>
+<td><code>Directory.GetFiles(path)</code>、<code>Directory.GetDirectories(path)</code></td>
+</tr>
+<tr>
+<td>读取文件</td>
+<td><code>File.ReadAllText(path)</code>、<code>File.ReadAllBytes(path)</code></td>
+</tr>
+<tr>
+<td>创建文件或目录</td>
+<td><code>File.Create(path)</code>、<code>Directory.CreateDirectory(path)</code></td>
+</tr>
+<tr>
+<td>写入文件</td>
+<td><code>File.WriteAllText(path, text)</code>、<code>File.AppendAllText(path, text)</code></td>
+</tr>
+<tr>
+<td>复制、移动或删除</td>
+<td><code>File.Copy</code>、<code>File.Move</code>、<code>File.Delete</code>、<code>Directory.Delete</code></td>
+</tr>
+<tr>
+<td>通过流读写</td>
+<td><code>FileStream</code>、<code>StreamReader</code>、<code>StreamWriter</code></td>
+</tr>
+<tr>
+<td>更改当前目录</td>
+<td><code>Directory.SetCurrentDirectory(path)</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/zh/articles/user/filesystem-files.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

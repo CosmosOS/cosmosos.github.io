@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+      <title>Monter un syst&#232;me de fichiers | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Monter un syst&#232;me de fichiers | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/fr/articles/user/filesystem-mount.md/#L1">
+      <meta name="loc:inThisArticle" content="Dans cet article">
+      <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
+      <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
+      <meta name="loc:tocFilter" content="Filtrer par titre">
+      <meta name="loc:nextArticle" content="Suivant">
+      <meta name="loc:prevArticle" content="Pr&#233;c&#233;dent">
+      <meta name="loc:themeLight" content="Clair">
+      <meta name="loc:themeDark" content="Sombre">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Changer de th&#232;me">
+      <meta name="loc:copy" content="Copier">
+      <meta name="loc:downloadPdf" content="T&#233;l&#233;charger le PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Rechercher" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="mounting-a-filesystem"></a></p>
+<h1 id="monter-un-système-de-fichiers" data-audio="266f2dd169c8b38b">Monter un système de fichiers</h1>
+<p data-audio="97fa15ced8bed1a4">Une partition n'est qu'une plage de secteurs tant qu'un pilote de système de fichiers ne la lit pas. Cosmos fournit trois pilotes, chacun dans son espace de noms : FAT (FAT12, FAT16 et FAT32), ext2 et ISO 9660. Votre noyau enregistre ceux qu'il veut sous des noms de son choix, puis monte une partition avec l'un d'eux sur un point de montage.</p>
+<p data-audio="600ca82674915253">Voici les <code>using</code> sur lesquels s'appuient les extraits ci-dessous :</p>
+<pre><code class="lang-csharp">using System.IO;                             // File, Directory, FileStream
+using Cosmos.Kernel.HAL.Devices.Storage;     // IBlockDevice
+using Cosmos.Kernel.System.FileSystem;       // VfsManager, VfsMount, MountFlags, VfsStatFs
+using Cosmos.Kernel.System.FileSystem.Fat;   // FatFileSystemType, FatFormatOptions, FatType
+using Cosmos.Kernel.System.Storage;          // StorageManager, Partition
+</code></pre>
+<p><a id="register-a-filesystem-driver-and-mount-it"></a></p>
+<h2 id="enregistrer-un-pilote-de-système-de-fichiers-et-le-monter" data-audio="8c0c9a9efed29430">Enregistrer un pilote de système de fichiers et le monter</h2>
+<p data-audio="8948e55c23352bf8">Enregistrez le pilote FAT, puis montez la première partition sur <code>/mnt</code>. Ceci va dans le <code>BeforeRun()</code> de votre noyau :</p>
+<pre><code class="lang-csharp">FatFileSystemType fat = new();
+
+if (!VfsManager.RegisterFileSystem(&quot;fat&quot;, fat))
+{
+    Console.WriteLine(&quot;The name \&quot;fat\&quot; is already registered.&quot;);
+    return;
+}
+
+if (StorageManager.Partitions.Count == 0)
+{
+    Console.WriteLine(&quot;No partitions found.&quot;);
+    return;
+}
+
+if (VfsManager.TryMount(&quot;fat&quot;, StorageManager.Partitions[0], MountFlags.None, &quot;/mnt&quot;, out VfsMount? mount))
+{
+    Console.WriteLine(&quot;Mounted &quot; + mount.Name + &quot; partition &quot; + mount.Source + &quot; at &quot; + mount.MountPoint);
+}
+else
+{
+    Console.WriteLine(&quot;No FAT volume on the first partition.&quot;);
+}
+</code></pre>
+<p data-audio="fc5fb596ff103886"><code>RegisterFileSystem</code> et <code>TryMount</code> renvoient <code>false</code> quand ils refusent, au lieu de lever une exception. <code>RegisterFileSystem</code> refuse un nom déjà enregistré, et <code>TryMount</code> une partition sur laquelle le pilote FAT ne trouve aucun volume. Si c'est la lecture du disque qui échoue, l'appel lève quand même l'exception du pilote du disque.</p>
+<p data-audio="4253a7dade3fa3bc">L'extrait vérifie <code>Count</code> parce que <code>Partitions</code> peut être vide. La liste contient les partitions trouvées dans la table de partitions d'un disque, un volume FAT formaté directement sur un disque, et un CD présent dans un lecteur. Un disque vierge n'y ajoute rien, et elle est vide aussi quand votre noyau est compilé sans le stockage.</p>
+<p data-audio="1f2b6e5db84a8cfc">Sur x64, <code>cosmos run</code> démarre votre noyau depuis un CD, et ce CD figure aussi dans la liste. Quand aucun de vos disques n'a de partition, la première entrée est ce CD : le pilote FAT n'y trouve aucun volume, et <code>TryMount</code> renvoie <code>false</code>.</p>
+<p data-audio="e9599c7afa7594dd"><code>StorageManager.GetPartitions(device)</code> donne les partitions d'un seul disque, numérotées comme un utilisateur les numérote, alors que <code>Partitions</code> est la liste à plat de tous les disques.</p>
+<p data-audio="2830d3bdb49cd551"><code>TryMount</code> accepte aussi la source sous forme de chaîne, comme dans <code>VfsManager.TryMount(&quot;fat&quot;, &quot;0&quot;, ...)</code>, que chaque pilote lit à sa façon : le pilote FAT la lit comme un index dans <code>StorageManager.Partitions</code>.</p>
+<!-- screenshot: console du noyau juste après le démarrage, avec la ligne "Mounted fat partition 0 at /mnt" -->
+<p><img src="images/filesystem-mount.png" alt="Montage"></p>
+<p data-audio="0f4f2b8ba3d61b38">À partir de là, tout ce qui se trouve sous <code>/mnt</code> est servi par le pilote FAT.</p>
+<div class="NOTE" data-audio="07be041d0c3a1ee6">
+<h5>Remarque</h5>
+<p>La racine, <code>/</code>, n'est pas un volume. Elle existe même quand rien n'est monté, et l'énumérer liste les points de montage, mais y créer un fichier directement échoue avec <code>IOException</code> (système de fichiers en lecture seule), puisqu'aucun pilote ne s'y trouve pour stocker le fichier. Créez les fichiers sous un point de montage comme <code>/mnt</code>.</p>
+</div>
+<p><a id="try-it-on-a-ram-disk"></a></p>
+<h2 id="essayer-sur-un-disque-ram" data-audio="97fcf4bceb5b6a2b">Essayer sur un disque RAM</h2>
+<p data-audio="23a6e4b47c4f2f99">Pour des essais rapides, vous n'avez même pas besoin d'image disque. Un périphérique bloc est tout ce qui implémente <code>IBlockDevice</code>, et un périphérique adossé à un tableau tient en quelques lignes :</p>
+<pre><code class="lang-csharp">internal sealed class MemoryBlockDevice : IBlockDevice
+{
+    private readonly byte[] _storage;
+
+    public MemoryBlockDevice(string name, ulong blockSize, ulong blockCount)
+    {
+        Name = name;
+        BlockSize = blockSize;
+        BlockCount = blockCount;
+        _storage = new byte[blockSize * blockCount];
+    }
+
+    public string Name { get; }
+    public ulong BlockSize { get; }
+    public ulong BlockCount { get; }
+
+    public void ReadBlock(ulong blockNo, ulong blockCount, Span&lt;byte&gt; data)
+        =&gt; _storage.AsSpan((int)(blockNo * BlockSize), (int)(blockCount * BlockSize)).CopyTo(data);
+
+    public void WriteBlock(ulong blockNo, ulong blockCount, ReadOnlySpan&lt;byte&gt; data)
+        =&gt; data.Slice(0, (int)(blockCount * BlockSize)).CopyTo(_storage.AsSpan((int)(blockNo * BlockSize)));
+
+    public void Flush() { }
+}
+</code></pre>
+<p data-audio="561c2549d4ba525a">Le pilote FAT prend un tel périphérique dans son constructeur. Enregistrez-le comme d'habitude et passez une <code>source</code> vide, puisqu'un pilote qui tient déjà son périphérique n'a rien à chercher, puis formatez le périphérique et montez-le :</p>
+<pre><code class="lang-csharp">MemoryBlockDevice ramDisk = new(&quot;RAMDISK&quot;, 512, 65536);   // 32 MiB
+FatFileSystemType fat = new(ramDisk);
+
+if (!VfsManager.RegisterFileSystem(&quot;ramfat&quot;, fat)
+    || !VfsManager.TryFormat(&quot;ramfat&quot;, &quot;&quot;, new FatFormatOptions { Type = FatType.Fat16 })
+    || !VfsManager.TryMount(&quot;ramfat&quot;, &quot;&quot;, MountFlags.None, &quot;/mnt&quot;, out _))
+{
+    Console.WriteLine(&quot;RAM disk setup failed.&quot;);
+    return;
+}
+</code></pre>
+<p><a id="list-mounted-volumes"></a></p>
+<h2 id="lister-les-volumes-montés" data-audio="41c41f1138061f8a">Lister les volumes montés</h2>
+<p data-audio="78d6bca159043dcb"><code>VfsManager.Mounts</code> est la table des montages. Chaque entrée donne le nom sous lequel le pilote a été enregistré, la source depuis laquelle il a été monté et le point de montage :</p>
+<pre><code class="lang-csharp">foreach (VfsMount m in VfsManager.Mounts)
+{
+    Console.WriteLine(m.MountPoint + &quot; -&gt; &quot; + m.Name + &quot; (source &quot; + m.Source + &quot;)&quot;);
+}
+</code></pre>
+<!-- screenshot: sortie console de la boucle sur la table des montages, par exemple "/mnt -> fat (source 0)" -->
+<p><img src="images/filesystem-mounts.png" alt="Montages"></p>
+<p><a id="check-free-space"></a></p>
+<h2 id="vérifier-lespace-libre" data-audio="450a44499c50c7f7">Vérifier l'espace libre</h2>
+<p data-audio="6d157bc9f672e77b"><code>VfsManager.TryStatFs</code> rapporte le décompte des blocs d'un montage. L'espace libre est le nombre de blocs disponibles multiplié par la taille de bloc :</p>
+<pre><code class="lang-csharp">if (VfsManager.TryStatFs(&quot;/mnt&quot;, out VfsStatFs stats))
+{
+    ulong freeBytes = stats.AvailableBlocks * stats.BlockSize;
+    ulong totalBytes = stats.Blocks * stats.BlockSize;
+    Console.WriteLine(freeBytes + &quot; of &quot; + totalBytes + &quot; bytes free&quot;);
+}
+</code></pre>
+<div class="NOTE" data-audio="3fa558fabf29c741">
+<h5>Remarque</h5>
+<p>Un montage ISO 9660 rapporte sa taille sans aucun bloc libre, puisque rien ne peut y être écrit.</p>
+</div>
+<p><a id="summary"></a></p>
+<h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
+<table>
+<thead>
+<tr>
+<th>Tâche</th>
+<th>Appel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enregistrer un pilote de système de fichiers</td>
+<td><code>VfsManager.RegisterFileSystem(name, driver)</code></td>
+</tr>
+<tr>
+<td>Monter une partition</td>
+<td><code>VfsManager.TryMount(name, partition, flags, mountPoint, out mount)</code></td>
+</tr>
+<tr>
+<td>Lister les partitions d'un disque</td>
+<td><code>StorageManager.GetPartitions(device)</code></td>
+</tr>
+<tr>
+<td>Monter un périphérique que tient le pilote</td>
+<td><code>VfsManager.TryMount(name, &quot;&quot;, flags, mountPoint, out mount)</code></td>
+</tr>
+<tr>
+<td>Lister les montages</td>
+<td><code>VfsManager.Mounts</code></td>
+</tr>
+<tr>
+<td>Lire l'espace libre</td>
+<td><code>VfsManager.TryStatFs(mountPoint, out stats)</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/fr/articles/user/filesystem-mount.md/#L1" class="edit-link">Modifier cette page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+      <title>Fichiers compress&#233;s | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Fichiers compress&#233;s | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/fr/articles/user/filesystem-compression.md/#L1">
+      <meta name="loc:inThisArticle" content="Dans cet article">
+      <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
+      <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
+      <meta name="loc:tocFilter" content="Filtrer par titre">
+      <meta name="loc:nextArticle" content="Suivant">
+      <meta name="loc:prevArticle" content="Pr&#233;c&#233;dent">
+      <meta name="loc:themeLight" content="Clair">
+      <meta name="loc:themeDark" content="Sombre">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Changer de th&#232;me">
+      <meta name="loc:copy" content="Copier">
+      <meta name="loc:downloadPdf" content="T&#233;l&#233;charger le PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Rechercher" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="compressed-files"></a></p>
+<h1 id="fichiers-compressés" data-audio="e40d215251eed5ab">Fichiers compressés</h1>
+<p data-audio="d9ac6db774bb7441">Les données circulent souvent compressées : un fichier <code>.gz</code> téléchargé depuis un serveur, une page web envoyée en Brotli, ou le flux zlib d'une image PNG. Les flux standard de <code>System.IO.Compression</code> les lisent dans votre kernel, sans appel propre à Cosmos. <code>GZipStream</code> lit le gzip, <code>ZLibStream</code> le zlib et <code>DeflateStream</code> le DEFLATE brut, c'est-à-dire les données compressées que gzip et zlib entourent d'un en-tête et d'une somme de contrôle. <code>BrotliStream</code> lit le Brotli, un format à part entière et non une enveloppe de plus autour du DEFLATE.</p>
+<p data-audio="efcf0ebcf339deb5">Vous enveloppez le flux qui contient les octets compressés, ici un fichier, et vous lisez les octets décompressés depuis cette enveloppe :</p>
+<pre><code class="lang-csharp">using System.IO.Compression;   // GZipStream, CompressionMode
+
+using FileStream file = File.OpenRead(&quot;/mnt/members.gz&quot;);
+using GZipStream gzip = new(file, CompressionMode.Decompress);
+using StreamReader reader = new(gzip);
+string text = reader.ReadToEnd();
+</code></pre>
+<p data-audio="afb7907193a3c98d">Un fichier <code>.gz</code> peut contenir plusieurs parties compressées mises bout à bout, que gzip appelle des membres : <code>cat a.gz b.gz &gt; both.gz</code> en produit un. <code>GZipStream</code> lit ces membres l'un après l'autre, comme un seul flux.</p>
+<p data-audio="1cc0b95964d2fb9e">Lire des données qui ne sont pas du gzip, du zlib ou du DEFLATE valide, ou dont la somme de contrôle ne correspond pas, lève une <code>InvalidDataException</code>. Un fichier coupé avant la fin, comme le laisse un téléchargement interrompu, ne lève rien : la lecture s'arrête là où les données s'arrêtent, et aucune somme de contrôle n'est vérifiée.</p>
+<p data-audio="47349a8cebb9a317">Le Brotli est le format des fichiers <code>.br</code>, des pages web qu'un serveur envoie avec <code>Content-Encoding: br</code>, et des tables de police compressées d'une police web WOFF2. <code>BrotliStream</code> le lit comme <code>GZipStream</code> lit le gzip :</p>
+<pre><code class="lang-csharp">using System.IO.Compression;   // BrotliStream, CompressionMode
+
+using FileStream file = File.OpenRead(&quot;/mnt/prose.br&quot;);
+using BrotliStream brotli = new(file, CompressionMode.Decompress);
+using StreamReader reader = new(brotli);
+string text = reader.ReadToEnd();
+</code></pre>
+<p data-audio="40a2aeed5b615dae">Quand les octets compressés sont déjà en mémoire, <code>BrotliDecoder.TryDecompress</code> les décode en un seul appel dans un tampon que vous fournissez. Il renvoie <code>false</code> quand les données sont invalides ou coupées avant la fin, ou quand le tampon est trop petit pour toute la sortie.</p>
+<p data-audio="472c225e293d9ca6">Lire des données qui ne sont pas du Brotli valide lève une <code>InvalidOperationException</code>, et non l'<code>InvalidDataException</code> des flux gzip : c'est ce que lève <code>BrotliStream</code> sur toutes les plateformes, donc un <code>catch (InvalidDataException)</code> écrit pour le gzip la laisse passer. Un fichier Brotli coupé avant la fin se lit jusqu'à l'endroit où les données s'arrêtent, sans exception, comme un fichier gzip.</p>
+<p data-audio="5a564819f7e8f636">Seule la décompression est disponible. Cosmos remplace en effet les bibliothèques natives zlib et Brotli qu'appellent ces flux par des décodeurs managés, et n'embarque aucun encodeur. Si vous ouvrez un flux gzip, zlib ou DEFLATE pour compresser, avec <code>CompressionMode.Compress</code>, un <code>CompressionLevel</code> ou <code>ZLibCompressionOptions</code>, il lève une <code>IOException</code>. Son message indique que la routine de compression n'a pas pu être chargée, et son exception interne, une <code>PlatformNotSupportedException</code>, indique que Cosmos ne compresse pas.</p>
+<p data-audio="37d6e8b8c15a157c">Le Brotli refuse avec la <code>PlatformNotSupportedException</code> seule, car .NET enveloppe l'échec de l'initialisation de zlib dans une <code>IOException</code> et appelle l'encodeur Brotli sans enveloppe de ce genre. Ouvrir un <code>BrotliStream</code> pour compresser, avec <code>CompressionMode.Compress</code>, un <code>CompressionLevel</code> ou <code>BrotliCompressionOptions</code>, la lève dès la création du flux, tout comme <code>new BrotliEncoder(quality, window)</code> et <code>BrotliEncoder.TryCompress</code>.</p>
+<p><a id="summary"></a></p>
+<h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
+<table>
+<thead>
+<tr>
+<th>Tâche</th>
+<th>Appel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lire un fichier compressé</td>
+<td><code>GZipStream</code>, <code>ZLibStream</code>, <code>DeflateStream</code>, <code>BrotliStream</code> avec <code>CompressionMode.Decompress</code></td>
+</tr>
+<tr>
+<td>Décoder des octets Brotli déjà en mémoire</td>
+<td><code>BrotliDecoder.TryDecompress(source, destination, out bytesWritten)</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/fr/articles/user/filesystem-compression.md/#L1" class="edit-link">Modifier cette page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

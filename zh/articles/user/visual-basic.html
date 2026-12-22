@@ -196,7 +196,7 @@ ramDisk.ReadBlock(0, 1, sector)
 <tr>
 <td>你自己的磁盘，例如 RAM 磁盘</td>
 <td><code>IBlockDevice.ReadBlock</code> 和 <code>IBlockDevice.WriteBlock</code></td>
-<td><a href="filesystem.html#try-it-on-a-ram-disk">在 RAM 磁盘上尝试</a></td>
+<td><a href="filesystem-mount.html#try-it-on-a-ram-disk">在 RAM 磁盘上尝试</a></td>
 </tr>
 <tr>
 <td>在读取时即时计算的声音</td>
@@ -217,7 +217,7 @@ dotnet add MyKernel.Storage package Cosmos.Kernel.HAL --version &lt;version&gt;
 dotnet add MyKernel reference MyKernel.Storage
 </code></pre>
 <p><code>&lt;version&gt;</code> 是 <code>MyKernel.vbproj</code> 在 <code>Sdk=&quot;Cosmos.Sdk/...&quot;</code> 属性中写明的版本，这样类库和内核就是针对同一个 Cosmos 版本编译的。<code>Cosmos.Kernel.HAL</code> 是包含 <code>IBlockDevice</code> 的包；派生自 <code>AudioStream</code> 的类则需要改用 <code>Cosmos.Kernel.System</code>，而驱动程序库按<a href="drivers.html#a-driver-library">驱动程序库</a>所述搭建，其中包括项目用来确认实验性驱动工具包（<code>COSMOS0003</code>）的 <code>NoWarn</code> 行。内核旁边有了类库之后，请在同时包含两者的文件夹中运行 <code>cosmos update</code>：它会在那里找到每个项目的版本，并把两者一起更新。</p>
-<p>把模板创建的 <code>Class1.cs</code> 换成 <code>MemoryBlockDevice.cs</code>。它就是<a href="filesystem.html#try-it-on-a-ram-disk">在 RAM 磁盘上尝试</a>中的那个类，只是声明为 <code>public</code>，以便内核能看到它：</p>
+<p>把模板创建的 <code>Class1.cs</code> 换成 <code>MemoryBlockDevice.cs</code>。它就是<a href="filesystem-mount.html#try-it-on-a-ram-disk">在 RAM 磁盘上尝试</a>中的那个类，只是声明为 <code>public</code>，以便内核能看到它：</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.HAL.Devices.Storage;
 
 namespace MyKernel.Storage;

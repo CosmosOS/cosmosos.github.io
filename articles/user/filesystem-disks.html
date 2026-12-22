@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Disks | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Disks | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/articles/user/filesystem-disks.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="disks" data-audio="605c0ef98547f754">Disks</h1>
+
+<p data-audio="bc9b85cd88a96142">Before it can read a file, your kernel needs a disk. This page covers how the kernel finds its disks, the names it gives them, the order it lists them in, and the disks plugged in or pulled out while it runs.</p>
+<h2 id="enable-storage-in-your-kernel" data-audio="baaf72a5990950df">Enable storage in your kernel</h2>
+<p data-audio="01c806a7144795a8">You do not have to look for the disks yourself: Cosmos finds them during boot. By the time your <code>BeforeRun()</code> runs, <code>StorageManager</code> holds two lists. <code>StorageManager.Devices</code> lists the disks. <code>StorageManager.Partitions</code> lists their partitions, read from each disk's MBR or GPT partition table.</p>
+<p data-audio="be592106b6ae0bf8">Every disk has a name that tells its kind. It is the name the boot log prints and <code>IBlockDevice.Name</code> returns:</p>
+<table>
+<thead>
+<tr>
+<th>Disk</th>
+<th>Names</th>
+<th>Attach one in QEMU with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A SATA disk, behind an AHCI controller</td>
+<td><code>sata0</code>, <code>sata1</code>, ...</td>
+<td><code>cosmos run --disk disk.img</code></td>
+</tr>
+<tr>
+<td>An NVMe namespace</td>
+<td><code>nvme0n1</code>, ...</td>
+<td><code>cosmos run --disk disk.img,nvme</code></td>
+</tr>
+<tr>
+<td>A virtio-blk disk</td>
+<td><code>vblk0</code>, ...</td>
+<td><code>cosmos run --disk disk.img,virtio-blk</code> (or <code>virtio-blk-mmio</code> on arm64)</td>
+</tr>
+<tr>
+<td>A USB stick</td>
+<td><code>usb0</code>, <code>usb1</code>, ...</td>
+<td><code>cosmos run --disk disk.img,usb</code></td>
+</tr>
+<tr>
+<td>A CD-ROM drive, behind an AHCI controller</td>
+<td><code>cdrom0</code>, ...</td>
+<td>Nothing: on x64, <code>cosmos run</code> boots from one</td>
+</tr>
+</tbody>
+</table>
+<p data-audio="8b11f97faa305f2d">To give your kernel disks in QEMU, create an image per drive and pass each one to <code>cosmos run</code> with its kind from the table above (a bare image is a SATA disk):</p>
+<pre><code class="lang-console">$ qemu-img create disk.img 64M
+$ qemu-img create stick.img 64M
+$ cosmos run --disk disk.img --disk stick.img,usb
+</code></pre>
+<p data-audio="5617845596970626">An image fresh from <code>qemu-img create</code> is blank: it carries no partition table and no filesystem, so the kernel lists the disk but finds no partition on it. You can see it from your kernel. The snippet below takes the first disk, <code>StorageManager.PrimaryDevice</code>, and prints which partition table it carries:</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.HAL.Devices.Storage;   // IBlockDevice
+using Cosmos.Kernel.System.Storage;        // StorageManager, Gpt, Mbr
+
+IBlockDevice? disk = StorageManager.PrimaryDevice;
+if (disk is null)
+{
+    Console.WriteLine(&quot;No disk&quot;);
+    return;
+}
+
+if (Gpt.IsGpt(disk))
+{
+    Console.WriteLine(&quot;GPT, &quot; + Gpt.Parse(disk).Count + &quot; partition(s)&quot;);
+}
+else if (Mbr.IsMbr(disk))
+{
+    Console.WriteLine(&quot;MBR, &quot; + Mbr.Parse(disk).Count + &quot; partition(s)&quot;);
+}
+else
+{
+    Console.WriteLine(&quot;No partition table&quot;);
+}
+</code></pre>
+<!-- screenshot: console showing "No partition table", the answer for a blank disk -->
+<p><img src="images/filesystem-disks-scheme.png" alt="Partition Scheme"></p>
+<p data-audio="fbec411f14bd0ca9">Before you can mount the disk, lay a table down and format a partition from your kernel, as <a href="filesystem-partitions.html#partition-a-disk">Partition a disk</a> and <a href="filesystem-partitions.html#format-a-partition">Format a partition</a> show.</p>
+<h2 id="which-disk-comes-first" data-audio="73ab5b512c5d4485">Which disk comes first</h2>
+<p data-audio="c5cfb7a21f1182b1"><code>StorageManager.PrimaryDevice</code> is the first entry of <code>Devices</code>, and the manager keeps that list in a fixed order rather than in the order the disks came up, so the primary device does not depend on which driver finished first. Disks the drivers found come first, ordered by the bus and address of the device the <a href="drivers.html">driver kit</a> found them on, which puts a SATA or NVMe disk (<code>pci:</code>) before a USB stick (<code>usb:</code>) and a USB stick before a virtio-blk disk (<code>virtio:</code>). Disks your kernel registered itself with <code>StorageManager.RegisterDevice</code> follow, in the order it registered them. Read-only media such as a CD come last, so the primary device is a disk you can format whenever the machine has one.</p>
+<p data-audio="74a76669dc8f9434">The order has one consequence to plan for: a disk that arrives later takes its place in that order, not the end of the list. A USB stick plugged in while a virtio-blk disk is attached goes ahead of it, and every partition of the virtio-blk disk moves down in <code>StorageManager.Partitions</code>. That is why <a href="filesystem-mount.html">Mounting a Filesystem</a> mounts a <code>Partition</code> rather than an index into that list.</p>
+<h2 id="disks-that-come-and-go" data-audio="6834b79ac9d22cd4">Disks that come and go</h2>
+<p data-audio="1c8b55dbcf1d3f59">USB sticks, and virtio-blk disks behind a PCI Express hot-plug slot, can be plugged in and pulled out while the kernel runs. A disk plugged in is registered and scanned like one found at boot, under the lowest <code>usbN</code> or <code>vblkN</code> name that is free.</p>
+<p data-audio="e5a3aa1b370071af">When a disk is pulled out, Cosmos removes the mounts made on it from <code>VfsManager.Mounts</code>, then the disk leaves <code>Devices</code> and <code>Partitions</code>.</p>
+<p data-audio="3b11f857d06990b0">Nothing is flushed at that point, since the disk can take no more writes, so your last writes may be lost.</p>
+<div class="WARNING" data-audio="7549fb3d3a5149ba">
+<h5>Warning</h5>
+<p>Call <code>VfsManager.TryUnmount</code> before you pull out a disk you wrote to.</p>
+</div>
+<p data-audio="570b6b187a2764f8">Cosmos only finds the mounts made with the <code>Partition</code> overload of <code>TryMount</code>, the one <a href="filesystem-mount.html">Mounting a Filesystem</a> shows. A mount made from a source string names no disk, so it stays in <code>VfsManager.Mounts</code>.</p>
+<p data-audio="1986d868caf8fbd9">Either way, a file still open on the disk fails its next read or write. The call throws the driver's <code>IOException</code>, such as <code>&quot;USB device detached&quot;</code>, or an <code>InvalidOperationException</code> once the driver's memory has been freed, so catch both.</p>
+<p data-audio="7b0b7e16815356b2">When a disk comes or goes, a driver kit thread replaces both lists whole, so a list you hold never changes under you, but reading the property again may give a newer one. Read <code>Devices</code> or <code>Partitions</code> once and index that copy.</p>
+<h2 id="summary" data-audio="d3d604060513d7da">Summary</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List the disks</td>
+<td><code>StorageManager.Devices</code></td>
+</tr>
+<tr>
+<td>List the partitions</td>
+<td><code>StorageManager.Partitions</code></td>
+</tr>
+<tr>
+<td>Find the disk's partition scheme</td>
+<td><code>Gpt.IsGpt(disk)</code>, <code>Mbr.IsMbr(disk)</code></td>
+</tr>
+<tr>
+<td>Get the primary disk</td>
+<td><code>StorageManager.PrimaryDevice</code></td>
+</tr>
+<tr>
+<td>Unmount before pulling a disk out</td>
+<td><code>VfsManager.TryUnmount(mountPoint)</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/articles/user/filesystem-disks.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -196,7 +196,7 @@ ramDisk.ReadBlock(0, 1, sector)
 <tr>
 <td>Un disque à vous, un disque RAM par exemple</td>
 <td><code>IBlockDevice.ReadBlock</code> et <code>IBlockDevice.WriteBlock</code></td>
-<td><a href="filesystem.html#try-it-on-a-ram-disk">Essayer sur un disque RAM</a></td>
+<td><a href="filesystem-mount.html#try-it-on-a-ram-disk">Essayer sur un disque RAM</a></td>
 </tr>
 <tr>
 <td>Un son calculé au fur et à mesure de sa lecture</td>
@@ -217,7 +217,7 @@ dotnet add MyKernel.Storage package Cosmos.Kernel.HAL --version &lt;version&gt;
 dotnet add MyKernel reference MyKernel.Storage
 </code></pre>
 <p data-audio="2f852af278278024"><code>&lt;version&gt;</code> est la version que <code>MyKernel.vbproj</code> indique dans son attribut <code>Sdk=&quot;Cosmos.Sdk/...&quot;</code>, pour que la bibliothèque et le noyau soient compilés avec la même version de Cosmos. <code>Cosmos.Kernel.HAL</code> est le paquet qui contient <code>IBlockDevice</code> ; une classe dérivée de <code>AudioStream</code> a besoin de <code>Cosmos.Kernel.System</code> à la place, et une bibliothèque de pilotes se met en place comme le décrit <a href="drivers.html#a-driver-library">Une bibliothèque de pilotes</a>, avec la ligne <code>NoWarn</code> par laquelle le projet accepte le kit de pilotes expérimental (<code>COSMOS0003</code>). Une fois la bibliothèque posée à côté du noyau, lancez <code>cosmos update</code> depuis le dossier qui contient les deux : il y trouve la version de chaque projet et fait avancer les deux ensemble.</p>
-<p data-audio="3410d4ab9feeaaec">Remplacez le <code>Class1.cs</code> que le modèle a créé par <code>MemoryBlockDevice.cs</code>. C'est la classe de la section <a href="filesystem.html#try-it-on-a-ram-disk">Essayer sur un disque RAM</a>, déclarée <code>public</code> pour que le noyau la voie :</p>
+<p data-audio="3410d4ab9feeaaec">Remplacez le <code>Class1.cs</code> que le modèle a créé par <code>MemoryBlockDevice.cs</code>. C'est la classe de la section <a href="filesystem-mount.html#try-it-on-a-ram-disk">Essayer sur un disque RAM</a>, déclarée <code>public</code> pour que le noyau la voie :</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.HAL.Devices.Storage;
 
 namespace MyKernel.Storage;

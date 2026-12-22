@@ -190,7 +190,7 @@ ramDisk.ReadBlock(0, 1, sector)
 <tr>
 <td>A disk of your own, such as a RAM disk</td>
 <td><code>IBlockDevice.ReadBlock</code> and <code>IBlockDevice.WriteBlock</code></td>
-<td><a href="filesystem.html#try-it-on-a-ram-disk">Try it on a RAM disk</a></td>
+<td><a href="filesystem-mount.html#try-it-on-a-ram-disk">Try it on a RAM disk</a></td>
 </tr>
 <tr>
 <td>A sound computed as it is read</td>
@@ -211,7 +211,7 @@ dotnet add MyKernel.Storage package Cosmos.Kernel.HAL --version &lt;version&gt;
 dotnet add MyKernel reference MyKernel.Storage
 </code></pre>
 <p data-audio="d6e1502d5e7fc997"><code>&lt;version&gt;</code> is the version <code>MyKernel.vbproj</code> names in its <code>Sdk=&quot;Cosmos.Sdk/...&quot;</code> attribute, so that the library and the kernel are compiled against the same Cosmos release. <code>Cosmos.Kernel.HAL</code> is the package that holds <code>IBlockDevice</code>; a class deriving from <code>AudioStream</code> needs <code>Cosmos.Kernel.System</code> instead, and a driver library is set up as <a href="drivers.html#a-driver-library">A driver library</a> describes, with the <code>NoWarn</code> line that acknowledges the experimental driver kit (<code>COSMOS0003</code>). Once a library sits beside the kernel, run <code>cosmos update</code> from the folder that holds both, where it finds the version of each project and moves the two together.</p>
-<p data-audio="5034e4910af18f04">Replace the <code>Class1.cs</code> the template created with <code>MemoryBlockDevice.cs</code>. It is the class of <a href="filesystem.html#try-it-on-a-ram-disk">Try it on a RAM disk</a>, declared <code>public</code> so that the kernel sees it:</p>
+<p data-audio="5034e4910af18f04">Replace the <code>Class1.cs</code> the template created with <code>MemoryBlockDevice.cs</code>. It is the class of <a href="filesystem-mount.html#try-it-on-a-ram-disk">Try it on a RAM disk</a>, declared <code>public</code> so that the kernel sees it:</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.HAL.Devices.Storage;
 
 namespace MyKernel.Storage;

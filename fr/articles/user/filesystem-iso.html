@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+      <title>CD-ROM et images ISO | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="CD-ROM et images ISO | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/fr/articles/user/filesystem-iso.md/#L1">
+      <meta name="loc:inThisArticle" content="Dans cet article">
+      <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
+      <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
+      <meta name="loc:tocFilter" content="Filtrer par titre">
+      <meta name="loc:nextArticle" content="Suivant">
+      <meta name="loc:prevArticle" content="Pr&#233;c&#233;dent">
+      <meta name="loc:themeLight" content="Clair">
+      <meta name="loc:themeDark" content="Sombre">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Changer de th&#232;me">
+      <meta name="loc:copy" content="Copier">
+      <meta name="loc:downloadPdf" content="T&#233;l&#233;charger le PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Rechercher" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="cd-roms-and-iso-images"></a></p>
+<h1 id="cd-rom-et-images-iso" data-audio="54b9744fd9304d68">CD-ROM et images ISO</h1>
+<p data-audio="273b725b08c900e0">Les lecteurs de CD ont presque disparu de nos ordinateurs, mais leur système de fichiers leur a survécu : on télécharge toujours les systèmes d'exploitation sous forme d'images <code>.iso</code>, et c'est aussi sous cette forme que cosmos build` emballe votre propre noyau. ISO 9660 permet à votre noyau de lire un tel volume, qu'il se trouve sur un CD, sur une clé USB sur laquelle une image a été écrite, ou en mémoire.</p>
+<p><a id="read-a-cd-rom-or-an-iso-image"></a></p>
+<h2 id="lire-un-cd-rom-ou-une-image-iso" data-audio="57f4750ad57f3323">Lire un CD-ROM ou une image ISO</h2>
+<p data-audio="ec536fa6985d89c9">À lui seul, le standard ne connaît que des noms en majuscules terminés par un numéro de version, comme <code>HELLO.TXT;1</code>. C'est pourquoi les images faites sur les systèmes Unix portent en général l'extension <a href="https://fr.wikipedia.org/wiki/Rock_Ridge">Rock Ridge</a>, et celle que fait <code>cosmos build</code> la porte : Rock Ridge donne à chaque fichier son vrai nom, <code>hello.txt</code>, avec ses permissions Unix, ses horodatages et ses liens symboliques, et le pilote lit tout cela quand le volume l'a. Sur un volume sans Rock Ridge, un fichier apparaît sous son identifiant brut sans la version (<code>README</code>, <code>FILE.TXT</code>), et vous pouvez taper ce nom dans n'importe quelle casse, car le standard n'y autorise que les majuscules.</p>
+<div class="NOTE" data-audio="2003bfa8cbb9510e">
+<h5>Remarque</h5>
+<p>Le pilote ne lit pas <a href="https://fr.wikipedia.org/wiki/Joliet_%28syst%C3%A8me_de_fichiers%29">Joliet</a>, les noms longs qu'ajoutent les outils Windows, si bien qu'un volume qui n'a que Joliet présente lui aussi ses identifiants bruts.</p>
+</div>
+<p data-audio="dca8f3460d45d26b">Un volume ISO 9660 se monte comme un volume FAT : depuis une partition, ou depuis un périphérique que vous passez au constructeur du pilote.</p>
+<p data-audio="f23c9577a6f30917">Dans l'extrait ci-dessous, <code>cdrom</code> est l'<code>IBlockDevice</code> qui contient le volume. La façon de trouver le lecteur de CD parmi les disques vient juste après. L'extrait passe le périphérique au constructeur, monte le volume sur <code>/cd</code> et y lit quelques fichiers :</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.System.FileSystem.Iso9660;
+
+Iso9660FileSystemType iso = new(cdrom);
+
+if (!VfsManager.RegisterFileSystem(&quot;iso&quot;, iso)
+    || !VfsManager.TryMount(&quot;iso&quot;, &quot;&quot;, MountFlags.None, &quot;/cd&quot;, out VfsMount? cd))
+{
+    Console.WriteLine(&quot;No ISO 9660 volume there.&quot;);
+    return;
+}
+
+Console.WriteLine(cd.IsReadOnly);                       // True
+foreach (string path in Directory.GetFiles(&quot;/cd/docs&quot;))
+{
+    Console.WriteLine(path + &quot;: &quot; + new FileInfo(path).Length + &quot; bytes&quot;);
+}
+string text = File.ReadAllText(&quot;/cd/hello.txt&quot;);
+</code></pre>
+<!-- screenshot: console affichant "True", puis chaque fichier de /cd/docs avec sa taille -->
+<p><img src="images/filesystem-iso-read.png" alt="Volume ISO 9660"></p>
+<p data-audio="a5fc5d3a7da4399a">Le plus souvent, le volume est dans un lecteur de CD. Cosmos liste ce lecteur dans <code>StorageManager.Devices</code> sous le nom <code>cdrom0</code>, à deux conditions. Le lecteur doit être branché sur un contrôleur SATA en mode AHCI. Et un CD doit s'y trouver au démarrage : un lecteur vide au démarrage n'apparaît pas, même si vous insérez un CD ensuite.</p>
+<p data-audio="9851052a95af9268">Dans cette liste, ce qui distingue un lecteur de CD d'un disque est une interface de plus, que le lecteur implémente : <code>IRemovableMedia</code>, avec les propriétés <code>IsReadOnly</code>, <code>IsRemovable</code> et <code>HasMedia</code>.</p>
+<div class="NOTE" data-audio="b73425920349d85d">
+<h5>Remarque</h5>
+<p><code>IRemovableMedia</code> est encore expérimentale. Elle est marquée <code>[Experimental(&quot;COSMOS0003&quot;)]</code> : la compilation échoue avec cet identifiant tant que le <code>.csproj</code> de votre noyau ne l'accepte pas avec <code>&lt;NoWarn&gt;$(NoWarn);COSMOS0003&lt;/NoWarn&gt;</code>.</p>
+</div>
+<p data-audio="62e326a9c3054094">La boucle ci-dessous parcourt la liste et garde le premier lecteur de CD qu'elle trouve :</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.HAL.Devices.Storage;   // IBlockDevice, IRemovableMedia
+using Cosmos.Kernel.System.Storage;        // StorageManager
+
+IBlockDevice? cdrom = null;
+foreach (IBlockDevice device in StorageManager.Devices)
+{
+    if (device is IRemovableMedia { IsReadOnly: true })
+    {
+        cdrom = device;
+        break;
+    }
+}
+</code></pre>
+<p data-audio="20a8fb523a446a57">Cosmos ne cherche pas de table de partitions sur un CD. Un volume ISO 9660 occupe tout le CD : Cosmos liste donc le CD entier comme une seule partition dans <code>StorageManager.Partitions</code>.</p>
+<p data-audio="064584ccfb39a68d">Cette partition vient après celles de tous les disques inscriptibles, comme l'explique <a href="filesystem-disks.html#which-disk-comes-first">Quel disque vient en premier</a>. Sur x64, où <code>cosmos run</code> démarre depuis un CD, le CD de démarrage est donc la dernière entrée de <code>Partitions</code>. Quand aucun disque n'a de partition, c'est aussi la première.</p>
+<p data-audio="a07f2e7b6113fd2e">Le volume est en lecture seule, quels que soient les indicateurs avec lesquels vous le montez. <code>VfsMount.IsReadOnly</code> est vrai et <code>VfsMount.Flags</code> contient <code>MountFlags.ReadOnly</code>. <code>FileInfo.IsReadOnly</code> est vrai pour chaque fichier. Toute écriture échoue avec une <code>IOException</code> (« Read-only file system »), comme sous Linux.</p>
+<p data-audio="937276347fd4bdba">Le pilote ne lit pas tout ce qu'un CD peut contenir. Un fichier stocké en plusieurs morceaux n'est pas listé, et c'est ainsi qu'ISO 9660 stocke un fichier de plus de 4 Gio. Sur un CD multisession, seule la première session est lue. UDF, le format qui a succédé à ISO 9660 sur les DVD et les Blu-ray, n'est pas lu. Le catalogue de démarrage <a href="https://fr.wikipedia.org/wiki/El_Torito">El Torito</a>, qui rend un CD amorçable, n'est pas interprété : quand le CD le liste, il apparaît comme un fichier de plus.</p>
+<div class="WARNING" data-audio="bb2ce68cdc52a6fe">
+<h5>Avertissement</h5>
+<p>Le lecteur de CD lui-même doit être branché sur un contrôleur SATA en mode AHCI (<a href="drivers.html#the-storage-drivers">Les pilotes de stockage</a>). Un lecteur branché sur un contrôleur USB, virtio-scsi ou IDE n'est pas encore listé dans <code>StorageManager.Devices</code>.</p>
+</div>
+<p data-audio="14a1cf887968dd96">Dans QEMU, <code>cosmos run</code> attache le CD de démarrage à un contrôleur AHCI sur x64 : votre noyau peut donc lire son propre CD de démarrage. Sur arm64, il l'attache par virtio-scsi, et votre noyau ne peut pas le lire. Dans VMware, placez le lecteur de CD virtuel sur le contrôleur SATA plutôt que sur le contrôleur IDE.</p>
+<p data-audio="1898db1fb6382571">Quand le lecteur est hors de portée, votre noyau peut lire une image à la place : depuis la RAM, depuis une partition de disque dans laquelle l'image a été écrite, ou depuis une clé USB sur laquelle l'image a été écrite. Passez la clé entière au constructeur, sous la forme <code>new Iso9660FileSystemType(stick)</code>.</p>
+<p><a id="ship-files-on-the-boot-iso"></a></p>
+<h2 id="livrer-des-fichiers-sur-liso-de-démarrage" data-audio="34ca7f3dee23791c">Livrer des fichiers sur l'ISO de démarrage</h2>
+<p data-audio="b3d14e831e7e6f6c">Puisqu'un noyau peut lire son CD de démarrage, l'ISO est aussi un endroit pratique pour les fichiers dont il a besoin à l'exécution : un fichier de configuration, une police, une image. Il y a deux façons d'y mettre des fichiers, et vous pouvez utiliser les deux dans le même projet : un dossier dont tout le contenu est copié, et des éléments du <code>.csproj</code> qui ajoutent chacun un fichier.</p>
+<p data-audio="87cad740642a6257">La première façon est le dossier <code>isoFiles</code>, comme en Gen2. Créez-le à côté du <code>.csproj</code> de votre noyau : tout ce qu'il contient va à la racine de l'ISO, sous-dossiers compris. Ainsi, <code>isoFiles/data/config.txt</code> devient <code>/data/config.txt</code> sur l'ISO. La propriété <code>CosmosIsoFilesDirectory</code> permet de désigner un autre dossier. Ce que contient le dossier reste hors de la compilation : un fichier <code>.cs</code> qui s'y trouve est livré comme fichier au lieu d'être compilé dans le noyau.</p>
+<p data-audio="ea859cdf0a592610">La seconde façon est un élément <code>CosmosIsoFile</code> dans le <code>.csproj</code>, pour un fichier qui se trouve hors de ce dossier ou qui doit porter un autre nom sur l'ISO. Sa métadonnée <code>IsoPath</code> est le chemin du fichier sur l'ISO. Un <code>IsoPath</code> qui se termine par <code>/</code> désigne un dossier et garde le nom du fichier, et un fichier sans <code>IsoPath</code> va à la racine :</p>
+<pre><code class="lang-xml">&lt;ItemGroup&gt;
+  &lt;CosmosIsoFile Include=&quot;../assets/logo.bmp&quot; IsoPath=&quot;images/logo.bmp&quot; /&gt;
+  &lt;CosmosIsoFile Include=&quot;../assets/readme.txt&quot; IsoPath=&quot;docs/&quot; /&gt;
+&lt;/ItemGroup&gt;
+</code></pre>
+<p data-audio="8503ca165c043bf3">Le build s'arrête sur une erreur plutôt que d'écrire une ISO cassée. Il refuse un fichier qui atterrirait sous <code>/boot</code> ou <code>/EFI</code>, puisque ces dossiers contiennent le noyau et le chargeur d'amorçage qu'écrit le SDK. Il refuse un <code>IsoPath</code> qui contient un segment <code>.</code> ou <code>..</code>, puisque <code>..</code> pourrait sortir de la racine de l'ISO. Et il refuse deux fichiers au même chemin, comparés sans tenir compte de la casse, puisque sur un hôte Windows la seconde copie écraserait la première.</p>
+<div class="NOTE" data-audio="022885e4db70424e">
+<h5>Remarque</h5>
+<p>Le cache de build de l'ISO couvre les fichiers et leurs chemins, si bien qu'ajouter, modifier, renommer ou retirer l'un d'eux reconstruit l'ISO sans recompiler le noyau.</p>
+</div>
+<p data-audio="5121ddb22fdf3961">Sur le disque, les fichiers gardent leurs noms, casse et espaces compris, parce que Rock Ridge les porte. Le noyau les relit une fois qu'il a monté le CD de démarrage, trouvé comme dans la section précédente :</p>
+<pre><code class="lang-csharp">using Cosmos.Kernel.System.FileSystem;           // VfsManager, MountFlags
+using Cosmos.Kernel.System.FileSystem.Iso9660;   // Iso9660FileSystemType
+
+VfsManager.RegisterFileSystem(&quot;bootcd&quot;, new Iso9660FileSystemType(cdrom));
+VfsManager.TryMount(&quot;bootcd&quot;, &quot;&quot;, MountFlags.None, &quot;/cdrom&quot;, out _);
+string config = File.ReadAllText(&quot;/cdrom/data/config.txt&quot;);
+</code></pre>
+<p data-audio="b23f8388fcd504dd">Cette lecture suppose que le lecteur de démarrage soit un périphérique bloc, ce qu'il est derrière un contrôleur AHCI. Là où il ne l'est pas, comme sur une machine arm64 qui démarre depuis virtio-scsi, les fichiers sont sur le disque mais le noyau ne peut pas encore les atteindre.</p>
+<p><a id="summary"></a></p>
+<h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
+<table>
+<thead>
+<tr>
+<th>Tâche</th>
+<th>Appel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lire un volume ISO 9660</td>
+<td><code>new Iso9660FileSystemType(cdrom)</code>, monté avec <code>VfsManager.TryMount(name, &quot;&quot;, flags, mountPoint, out mount)</code></td>
+</tr>
+<tr>
+<td>Trouver le lecteur de CD</td>
+<td><code>device is IRemovableMedia { IsReadOnly: true }</code></td>
+</tr>
+<tr>
+<td>Livrer un fichier sur l'ISO de démarrage</td>
+<td>Un dossier <code>isoFiles</code>, ou un élément <code>CosmosIsoFile</code> dans le <code>.csproj</code></td>
+</tr>
+</tbody>
+</table>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/docs/fr/articles/user/filesystem-iso.md/#L1" class="edit-link">Modifier cette page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
