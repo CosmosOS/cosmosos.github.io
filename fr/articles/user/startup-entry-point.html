@@ -99,13 +99,13 @@ public static class CosmosEntryPoint
     public static void Main()
     {
         global::Cosmos.Kernel.System.Internal.DriverManifest.Register();
-        global::Cosmos.Kernel.System.Internal.KernelEntry.Start(new global::MyOS.Kernel());
+        global::Cosmos.Kernel.System.Internal.KernelEntry.Start(new global::MyKernel.Kernel());
     }
 }
 </code></pre>
 <p data-audio="86f69bda8e10e495"><code>CosmosKernelClass</code> vaut <code>&lt;RootNamespace&gt;.Kernel</code> par défaut : une classe nommée <code>Kernel</code> dans l'espace de noms racine de votre projet est donc prise en compte automatiquement. Pour utiliser un autre type, définissez la propriété explicitement :</p>
 <pre><code class="lang-xml">&lt;PropertyGroup&gt;
-  &lt;CosmosKernelClass&gt;MyOS.Boot.MyKernel&lt;/CosmosKernelClass&gt;
+  &lt;CosmosKernelClass&gt;MyKernel.Boot.BootKernel&lt;/CosmosKernelClass&gt;
 &lt;/PropertyGroup&gt;
 </code></pre>
 <p data-audio="dfbabfe49bbc4952"><code>KernelEntry.Start</code> enregistre ensuite cette instance comme <code>Kernel.Current</code> et appelle son <a href="startup-lifecycle.html"><code>Start()</code></a>. <code>KernelEntry</code> est une mécanique de démarrage réservée à ce code généré, publique parce que ce code est compilé dans l'assembly de votre noyau ; votre propre code ne l'appelle jamais.</p>

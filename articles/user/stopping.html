@@ -97,11 +97,6 @@ Power.Shutdown();  // power off; does not return
 <p data-audio="49cf65ce765aeffa"><code>Halt()</code> is the one that returns. It parks the CPU rather than spinning, so it is what an idle loop should call instead of <code>while (true) { }</code>, which burns a core and, on a single-CPU kernel, keeps the scheduler from making progress.</p>
 <p data-audio="24ea11759d95dfd0"><code>Reboot()</code> and <code>Shutdown()</code> do not return on success. Both route through the platform's power operations, and where the firmware offers none they fall back to parking the CPU forever rather than continuing, which is why the compiler treats them as never returning.</p>
 <p data-audio="801c63ef06e8475b">To end the main loop without ending the machine, call <code>Stop()</code> on your kernel. <code>Run()</code> stops being called, <code>AfterRun()</code> runs once, and the CPU halts.</p>
-<p data-audio="aa11d98f6357d51a">Static code that has no <code>this</code> to call it on reaches the running instance through <code>Kernel.Current</code>, which the <a href="startup-entry-point.html">generated entry point</a> sets before your kernel starts (it is <code>null</code> until then, in your kernel's constructor included):</p>
-<pre><code class="lang-csharp">using Cosmos.Kernel.System;
-
-Kernel.Current?.Stop();
-</code></pre>
 <h2 id="summary" data-audio="d3d604060513d7da">Summary</h2>
 <table>
 <thead>

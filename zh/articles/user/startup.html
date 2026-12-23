@@ -136,10 +136,43 @@
 </ul>
 <p><a id="a-minimal-kernel"></a></p>
 <h2 id="最小内核">最小内核</h2>
+<p>Cosmos 内核是一个 .NET 项目。你可以用 <code>dotnet</code> 命令创建它并构建成可启动 ISO，也可以用 Cosmos 的命令行程序 <code>cosmos</code>，它会替你运行同样的 <code>dotnet</code> 命令。两种方式都从<a href="install.html">安装</a>时装好的 Cosmos 模板开始，并在以内核命名的文件夹中创建内核：</p>
+<table>
+<thead>
+<tr>
+<th>使用 <code>dotnet</code></th>
+<th>使用 <code>cosmos</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dotnet new cosmos-kernel-csharp -n MyKernel</code></td>
+<td><code>cosmos new MyKernel</code></td>
+</tr>
+<tr>
+<td><code>cd MyKernel</code></td>
+<td><code>cd MyKernel</code></td>
+</tr>
+<tr>
+<td><code>dotnet publish -r linux-x64 -o output-x64</code></td>
+<td><code>cosmos build -a x64</code></td>
+</tr>
+<tr>
+<td><code>dotnet publish -r linux-arm64 -o output-arm64</code></td>
+<td><code>cosmos build -a arm64</code></td>
+</tr>
+</tbody>
+</table>
+<div class="NOTE">
+<h5>注意</h5>
+<p>如果想用 Visual Basic 编写内核，请参阅 <a href="visual-basic.html">Visual Basic 内核</a>。</p>
+</div>
+<p>x64 的 ISO 是 <code>output-x64/MyKernel.iso</code>，ARM64 的是 <code>output-arm64/MyKernel.iso</code>。<code>cosmos run</code> 会在 QEMU 中启动它，启动 ARM64 的 ISO 时加上 <code>-a arm64</code>。不加 <code>-a</code> 时，<code>cosmos build</code> 会为你这台机器的架构构建。</p>
+<p>内核类位于 <code>Kernel.cs</code> 中。模板生成的版本能响应几条命令，而最小的内核只会回显你输入的内容：</p>
 <pre><code class="lang-csharp">using System;
 using Sys = Cosmos.Kernel.System;
 
-namespace MyOS;
+namespace MyKernel;
 
 public class Kernel : Sys.Kernel
 {
@@ -233,16 +266,6 @@ public class Kernel : Sys.Kernel
 [Kernel] Calling Run()...
 </code></pre>
 <p>以 <code>[Drivers]</code> 开头的日志来自<a href="drivers.html">驱动工具包</a>，它是 Cosmos 中为机器的每个设备匹配驱动程序的部分。与某个设备有关的日志行以该设备的名称开头，例如 <code>pci:0000:00:03.0</code> 表示位于该地址的 PCI 设备，后面说明这个设备发生了什么：某个驱动程序绑定了它（<code>offer XhciDriver -&gt; bound</code>），或者某个驱动程序发布了它在设备上找到的东西，例如磁盘或显示设备。</p>
-<p>例如，只有在连接了磁盘时（<code>cosmos run --disk disk.img</code>），才会出现那两行 <code>sata0</code> 日志：AHCI 驱动程序找到并发布了该磁盘，存储管理器注册了它。如果把磁盘作为 U 盘连接（<code>cosmos run --disk disk.img,usb</code>），记录同样步骤的就是 USB 驱动程序：xHCI 驱动程序找到 U 盘，然后大容量存储驱动程序绑定它，并发布它的磁盘 <code>usb0</code>：</p>
-<pre><code>[Drivers] pci:0000:00:03.0 XhciDriver: usb 1-1: 46f4:0001 SuperSpeed, 1 interface(s)
-[Drivers] pci:0000:00:03.0 XhciDriver: version 0x100, 64 slots, 8 ports, 32-byte contexts, 0 scratchpad buffers, events via message interrupt, 1 device(s)
-[Drivers] pci:0000:00:03.0 offer XhciDriver -&gt; bound
-[Drivers] usb:1-1:0 UsbMassStorageDriver: usb0 (LUN 0): QEMU QEMU HARDDISK, 524288 blocks of 512 bytes
-[StorageManager] usb0 registered by UsbMassStorageDriver (primary)
-[Drivers] usb:1-1:0 UsbMassStorageDriver published block &quot;usb0&quot; (consumed)
-[Drivers] usb:1-1:0 UsbMassStorageDriver: 1 unit(s), max LUN 0
-[Drivers] usb:1-1:0 offer UsbMassStorageDriver -&gt; bound
-</code></pre>
 <p>如需在串口日志之外进行交互式调试，请参阅<a href="debugging.html">使用 VSCode 和 QEMU 调试</a>。</p>
 <p><a id="summary"></a></p>
 <h2 id="总结">总结</h2>

@@ -100,7 +100,10 @@
 <li data-audio="b15ae70c59213c8c"><strong>Cosmos.Kernel.System</strong> crée les gestionnaires avec lesquels votre noyau travaille : minuteurs, clavier, souris, réseau, affichage, audio et stockage. À part le gestionnaire des minuteurs, ils démarrent vides et se remplissent une fois les pilotes démarrés, à mesure que le clavier, l'écran ou les disques sont trouvés.</li>
 </ol>
 <p data-audio="a04e295cf725ad70">Les lignes <code>[KERNEL]</code> du journal de démarrage, présentées dans <a href="startup.html#watching-a-boot">Observer un démarrage</a>, suivent ces étapes.</p>
-<p data-audio="3a816d9e2b19f298">L'essentiel de ce que démarrent les étapes 3 à 5 peut être retiré de votre noyau. Chaque partie a un commutateur de fonctionnalité, activé par défaut : un noyau qui n'a pas besoin du réseau, par exemple, définit <code>CosmosEnableNetwork</code> à <code>false</code> dans son <code>.csproj</code>. L'étape est alors sautée, et son code n'est pas compilé dans le noyau. La page <a href="driver-concepts/trimming.html">Trimming et commutateurs de fonctionnalité</a> explique ce mécanisme.</p>
+<div class="NOTE" data-audio="981da4177a291288">
+<h5>Remarque</h5>
+<p>L'essentiel de ce que démarrent les étapes 3 à 5 peut être retiré de votre noyau. Chaque partie a un commutateur de fonctionnalité, activé par défaut : un noyau qui n'a pas besoin du réseau, par exemple, définit <code>CosmosEnableNetwork</code> à <code>false</code> dans son <code>.csproj</code>. L'étape est alors sautée, et son code n'est pas compilé dans le noyau. La page <a href="driver-concepts/trimming.html">Trimming et commutateurs de fonctionnalité</a> explique ce mécanisme.</p>
+</div>
 
 </article>
 

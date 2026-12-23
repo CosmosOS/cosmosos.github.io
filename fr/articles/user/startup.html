@@ -136,10 +136,43 @@
 </ul>
 <p><a id="a-minimal-kernel"></a></p>
 <h2 id="un-noyau-minimal" data-audio="c87d0840dd7e1c69">Un noyau minimal</h2>
+<p data-audio="8ef0478143e7afbd">Un noyau Cosmos est un projet .NET. Vous le créez et le compilez en une ISO amorçable soit avec les commandes <code>dotnet</code>, soit avec <code>cosmos</code>, le programme en ligne de commande de Cosmos, qui lance ces mêmes commandes <code>dotnet</code> pour vous. Les deux partent du modèle Cosmos mis en place par l'<a href="install.html">installation</a>, et créent le noyau dans un dossier qui porte son nom :</p>
+<table>
+<thead>
+<tr>
+<th>Avec <code>dotnet</code></th>
+<th>Avec <code>cosmos</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dotnet new cosmos-kernel-csharp -n MyKernel</code></td>
+<td><code>cosmos new MyKernel</code></td>
+</tr>
+<tr>
+<td><code>cd MyKernel</code></td>
+<td><code>cd MyKernel</code></td>
+</tr>
+<tr>
+<td><code>dotnet publish -r linux-x64 -o output-x64</code></td>
+<td><code>cosmos build -a x64</code></td>
+</tr>
+<tr>
+<td><code>dotnet publish -r linux-arm64 -o output-arm64</code></td>
+<td><code>cosmos build -a arm64</code></td>
+</tr>
+</tbody>
+</table>
+<div class="NOTE" data-audio="1671fc8de68f5d5b">
+<h5>Remarque</h5>
+<p>Pour l'écrire en Visual Basic, consultez <a href="visual-basic.html">Noyaux en Visual Basic</a>.</p>
+</div>
+<p data-audio="8be3bb92db62dd1a">L'ISO est <code>output-x64/MyKernel.iso</code> pour x64 et <code>output-arm64/MyKernel.iso</code> pour ARM64. <code>cosmos run</code> la démarre dans QEMU, avec <code>-a arm64</code> pour celle d'ARM64. Sans <code>-a</code>, <code>cosmos build</code> compile pour l'architecture de votre machine.</p>
+<p data-audio="80f59b90e530d948">La classe du noyau se trouve dans <code>Kernel.cs</code>. Celle du modèle répond à quelques commandes. Le plus petit noyau se contente de répéter ce que vous tapez :</p>
 <pre><code class="lang-csharp">using System;
 using Sys = Cosmos.Kernel.System;
 
-namespace MyOS;
+namespace MyKernel;
 
 public class Kernel : Sys.Kernel
 {
@@ -233,16 +266,6 @@ public class Kernel : Sys.Kernel
 [Kernel] Calling Run()...
 </code></pre>
 <p data-audio="efbeab8d78da26b7">Les lignes qui commencent par <code>[Drivers]</code> viennent du <a href="drivers.html">kit de pilotes</a>, la partie de Cosmos qui associe chaque périphérique de la machine à un pilote. Une ligne qui concerne un périphérique commence par son nom, par exemple <code>pci:0000:00:03.0</code> pour le périphérique PCI à cette adresse, puis indique ce qui lui est arrivé : un pilote l'a pris en charge (<code>offer XhciDriver -&gt; bound</code>), ou un pilote a publié ce qu'il y a trouvé, comme un disque ou un écran.</p>
-<p data-audio="1a31a5352441b98b">Par exemple, les deux lignes <code>sata0</code> n'apparaissent que si un disque est attaché (<code>cosmos run --disk disk.img</code>) : le pilote AHCI a trouvé le disque et l'a publié, et le gestionnaire de stockage l'a enregistré. Si le disque est attaché comme une clé USB (<code>cosmos run --disk disk.img,usb</code>), ce sont les pilotes USB qui journalisent les mêmes étapes : le pilote xHCI trouve la clé, puis le pilote de stockage de masse la prend en charge et publie son disque, <code>usb0</code> :</p>
-<pre><code>[Drivers] pci:0000:00:03.0 XhciDriver: usb 1-1: 46f4:0001 SuperSpeed, 1 interface(s)
-[Drivers] pci:0000:00:03.0 XhciDriver: version 0x100, 64 slots, 8 ports, 32-byte contexts, 0 scratchpad buffers, events via message interrupt, 1 device(s)
-[Drivers] pci:0000:00:03.0 offer XhciDriver -&gt; bound
-[Drivers] usb:1-1:0 UsbMassStorageDriver: usb0 (LUN 0): QEMU QEMU HARDDISK, 524288 blocks of 512 bytes
-[StorageManager] usb0 registered by UsbMassStorageDriver (primary)
-[Drivers] usb:1-1:0 UsbMassStorageDriver published block &quot;usb0&quot; (consumed)
-[Drivers] usb:1-1:0 UsbMassStorageDriver: 1 unit(s), max LUN 0
-[Drivers] usb:1-1:0 offer UsbMassStorageDriver -&gt; bound
-</code></pre>
 <p data-audio="3d0fe623bcead6c0">Pour un débogage interactif en plus du journal série, consultez <a href="debugging.html">Déboguer avec VSCode et QEMU</a>.</p>
 <p><a id="summary"></a></p>
 <h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>

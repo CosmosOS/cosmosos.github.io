@@ -99,11 +99,6 @@ Power.Shutdown();  // power off; does not return
 <p><code>Halt()</code> 是其中唯一会返回的成员。它让 CPU 停下等待，而不是空转，因此空闲循环应当调用它，而不是 <code>while (true) { }</code>；后者会占满一个核心，并且在单 CPU 内核上会让调度器无法推进。</p>
 <p><code>Reboot()</code> 和 <code>Shutdown()</code> 在成功时不会返回。两者都通过平台的电源操作完成，而在固件不提供任何电源操作时，它们会退而让 CPU 永远停下等待，而不是继续执行，这就是编译器将它们视为永不返回的原因。</p>
 <p>如果要结束主循环而不关闭机器，请在你的内核上调用 <code>Stop()</code>。此后 <code>Run()</code> 不再被调用，<code>AfterRun()</code> 运行一次，然后 CPU 停机。</p>
-<p>没有 <code>this</code> 可供调用的静态代码，可以通过 <code>Kernel.Current</code> 访问正在运行的实例；<a href="startup-entry-point.html">生成的入口点</a>会在你的内核启动之前设置它（在此之前它为 <code>null</code>，在你的内核构造函数中也是如此）：</p>
-<pre><code class="lang-csharp">using Cosmos.Kernel.System;
-
-Kernel.Current?.Stop();
-</code></pre>
 <p><a id="summary"></a></p>
 <h2 id="总结">总结</h2>
 <table>

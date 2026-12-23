@@ -89,8 +89,12 @@
 
 <p><a id="visual-basic-kernels"></a></p>
 <h1 id="visual-basic-内核">Visual Basic 内核</h1>
-<p>本文将介绍如何用 Visual Basic 编写 Cosmos Gen3 内核：创建项目、内核类、接受 span 的成员，以及需要用 C# 编写的类。</p>
-<p>Visual Basic 内核的构建方式与 C# 内核相同。它的 <code>.vbproj</code> 使用同一个 <code>Cosmos.Sdk</code>，支持同样的功能开关，<code>cosmos build</code> 把它构建成面向 x64 或 ARM64 的可启动 ISO，<code>cosmos run</code> 则在 QEMU 中启动这个 ISO。区别来自语言本身：Visual Basic 无法声明 <code>Span(Of T)</code> 或 <code>ReadOnlySpan(Of T)</code>。Visual Basic 内核仍然可以调用接受 span 的成员，但少数自身必须声明 span 的类需要用 C# 编写。</p>
+<p>本文将介绍如何用 Visual Basic 编写 Cosmos 内核：创建项目、内核类、接受 span 的成员，以及需要用 C# 编写的类。</p>
+<p>Visual Basic 内核的构建方式与 C# 内核相同。它的 <code>.vbproj</code> 使用同一个 <code>Cosmos.Sdk</code>，支持同样的功能开关，<code>cosmos build</code> 把它构建成面向 x64 或 ARM64 的可启动 ISO，<code>cosmos run</code> 则在 QEMU 中启动这个 ISO。</p>
+<div class="WARNING">
+<h5>警告</h5>
+<p>区别来自语言本身：Visual Basic 无法声明 <code>Span(Of T)</code> 或 <code>ReadOnlySpan(Of T)</code>。Visual Basic 内核仍然可以调用接受 span 的成员，但少数自身必须声明 span 的类需要用 C# 编写。</p>
+</div>
 <table>
 <thead>
 <tr>
@@ -128,7 +132,6 @@
 </tbody>
 </table>
 <p>如果你发现 bug 或任何异常，请在我们的仓库中<a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">提交 issue</a>。</p>
-<hr>
 <p><a id="creating-the-kernel"></a></p>
 <h2 id="创建内核">创建内核</h2>
 <p><code>cosmos new</code> 会在一个以项目名命名的文件夹中创建内核项目。它的 <code>-l</code> 选项用来选择语言：<code>csharp</code>（默认）或 <code>vb</code>，而构建和运行内核的命令在两种语言下完全相同：</p>
@@ -137,13 +140,6 @@ cd MyKernel
 cosmos build
 cosmos run
 </code></pre>
-<p>VS Code、Visual Studio 和 Rider 的 Cosmos 扩展（<a href="install-ide-extensions.html">IDE 扩展</a>）在创建内核时会询问使用哪种语言。</p>
-<p>这个文件夹里的内容与 C# 内核的文件夹相同，只是 <code>MyKernel.csproj</code> 和 <code>Kernel.cs</code> 换成了 <code>MyKernel.vbproj</code> 和 <code>Kernel.vb</code>。本指南其他文章要求写进 <code>.csproj</code> 的属性（例如功能开关），在这里写进 <code>.vbproj</code>，写法不变。下面这个属性会把网络栈排除在内核之外：</p>
-<pre><code class="lang-xml">&lt;PropertyGroup&gt;
-  &lt;CosmosEnableNetwork&gt;false&lt;/CosmosEnableNetwork&gt;
-&lt;/PropertyGroup&gt;
-</code></pre>
-<hr>
 <p><a id="the-kernel-class"></a></p>
 <h2 id="内核类">内核类</h2>
 <p><code>Kernel.vb</code> 中存放内核类。它派生自 <code>Cosmos.Kernel.System.Kernel</code>，并重写 <code>BeforeRun</code> 和 <code>Run</code>，与<a href="startup.html#a-minimal-kernel">内核启动</a>中的 C# 内核一样：</p>
@@ -164,13 +160,11 @@ Public Class Kernel
     End Sub
 End Class
 </code></pre>
-<p>这个类声明在所有 <code>Namespace</code> 块之外，SDK 正是因此才能找到它。SDK 按 <code>&lt;RootNamespace&gt;.Kernel</code> 这个名称查找内核类，而 Visual Basic 会把声明在所有块之外的类放进项目的根命名空间，也就是项目名：这里的类就是 <code>MyKernel.Kernel</code>。<code>Namespace</code> 块会嵌套在根命名空间之下，因此声明在 <code>Namespace Boot</code> 中的类是 <code>MyKernel.Boot.Kernel</code>，此时构建会停在 <code>BC30002: Type 'Global.MyKernel.Kernel' is not defined</code>，直到 <code>.vbproj</code> 指明这个类：</p>
-<pre><code class="lang-xml">&lt;PropertyGroup&gt;
-  &lt;CosmosKernelClass&gt;MyKernel.Boot.Kernel&lt;/CosmosKernelClass&gt;
-&lt;/PropertyGroup&gt;
-</code></pre>
-<p>SDK 还会打开 <code>Option Strict</code>。后期绑定调用是指在 <code>Object</code> 上发起、由 Visual Basic 等到内核运行时才查找成员的调用，它依赖反射，而预先编译的内核无法指望反射，因此编译器在构建时就拒绝它（<code>BC30574</code>）。</p>
-<hr>
+<p>这个类声明在所有 <code>Namespace</code> 块之外，SDK 正是因此才能找到它。SDK 按 <code>&lt;RootNamespace&gt;.Kernel</code> 这个名称查找内核类，而 Visual Basic 会把声明在所有块之外的类放进项目的根命名空间，也就是项目名：这里的类就是 <code>MyKernel.Kernel</code>。</p>
+<div class="WARNING">
+<h5>警告</h5>
+<p><code>Namespace</code> 块会嵌套在根命名空间之下，因此声明在 <code>Namespace Boot</code> 中的类是 <code>MyKernel.Boot.Kernel</code>，此时构建会停在 <code>BC30002: Type 'Global.MyKernel.Kernel' is not defined</code>。</p>
+</div>
 <p><a id="members-that-take-a-span"></a></p>
 <h2 id="接受-span-的成员">接受 span 的成员</h2>
 <p>Cosmos API 和 .NET 中都有一些成员接受 span：<code>VfsManager.TryMount</code> 的一个重载以 <code>ReadOnlySpan(Of Char)</code> 接收挂载源，<code>IBlockDevice.ReadBlock</code> 则填充一个 <code>Span(Of Byte)</code>。调用它们时传入 <code>String</code> 或数组即可，编译器会转换参数，就像本页末尾那个内核中的这两个调用，其中 <code>&quot;&quot;</code> 是挂载源，<code>sector</code> 是一个 <code>Byte</code> 数组：</p>
@@ -180,7 +174,6 @@ ramDisk.ReadBlock(0, 1, sector)
 <p>Visual Basic 做不到的是写出这个类型的名称。<code>Span(Of T)</code> 和 <code>ReadOnlySpan(Of T)</code> 是 ref struct，这类类型不受该语言支持，把参数、返回类型、字段或局部变量声明为其中之一都会导致构建错误：</p>
 <pre><code>error BC30668: 'Span(Of Byte)' is obsolete: 'Types with embedded references are not supported in this version of your compiler.'.
 </code></pre>
-<hr>
 <p><a id="classes-written-in-c"></a></p>
 <h2 id="用-c-编写的类">用 C# 编写的类</h2>
 <p>重写或实现一个成员就意味着要声明它的参数，因此，只要一个类必须重写或实现的成员接受或返回 span，这个类就无法用 Visual Basic 编写。在本指南让你编写的类当中，有三个属于这种情况：</p>
@@ -287,7 +280,6 @@ End Class
 <pre><code>Hello from Visual Basic
 Boot sector ends with 55 AA
 </code></pre>
-<hr>
 <p><a id="summary"></a></p>
 <h2 id="总结">总结</h2>
 <table>

@@ -98,7 +98,10 @@
 <li data-audio="78027ee531210838"><strong>Cosmos.Kernel.System</strong> creates the managers your kernel works with: timers, keyboard, mouse, network, display, audio and storage. Apart from the timer manager, they start empty and fill up once the drivers start, as the keyboard, the screen or the disks are found.</li>
 </ol>
 <p data-audio="2d5402063c73cb8a">The <code>[KERNEL]</code> lines of the boot log, shown in <a href="startup.html#watching-a-boot">Watching a boot</a>, follow these steps.</p>
-<p data-audio="262b3e7dd54e8f62">Most of what steps 3 to 5 start can be left out of your kernel. Each part has a feature switch, on by default: a kernel that needs no network, for example, sets <code>CosmosEnableNetwork</code> to <code>false</code> in its <code>.csproj</code>. The step is then skipped and its code is not compiled into the kernel. <a href="driver-concepts/trimming.html">Trimming and feature switches</a> explains how this works.</p>
+<div class="NOTE" data-audio="997988c62e6dee3f">
+<h5>Note</h5>
+<p>Most of what steps 3 to 5 start can be left out of your kernel. Each part has a feature switch, on by default: a kernel that needs no network, for example, sets <code>CosmosEnableNetwork</code> to <code>false</code> in its <code>.csproj</code>. The step is then skipped and its code is not compiled into the kernel. <a href="driver-concepts/trimming.html">Trimming and feature switches</a> explains how this works.</p>
+</div>
 
 </article>
 

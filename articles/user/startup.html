@@ -133,10 +133,43 @@
 <li data-audio="6048f41d726f798c"><a href="startup-lifecycle.html">Managed Kernel Lifecycle</a> follows what your kernel's <code>Start()</code> does, from enabling interrupts to calling your <code>BeforeRun()</code>, <code>Run()</code> and <code>AfterRun()</code>.</li>
 </ul>
 <h2 id="a-minimal-kernel" data-audio="a42ab222c0c393fd">A minimal kernel</h2>
+<p data-audio="b759ff4ee2e7cbd4">A Cosmos kernel is a .NET project. You create it and build it into a bootable ISO either with the <code>dotnet</code> commands or with <code>cosmos</code>, the Cosmos command-line program, which runs the same <code>dotnet</code> commands for you. Both start from the Cosmos template that the <a href="install.html">installation</a> set up, and create the kernel in a folder named after it:</p>
+<table>
+<thead>
+<tr>
+<th>With <code>dotnet</code></th>
+<th>With <code>cosmos</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dotnet new cosmos-kernel-csharp -n MyKernel</code></td>
+<td><code>cosmos new MyKernel</code></td>
+</tr>
+<tr>
+<td><code>cd MyKernel</code></td>
+<td><code>cd MyKernel</code></td>
+</tr>
+<tr>
+<td><code>dotnet publish -r linux-x64 -o output-x64</code></td>
+<td><code>cosmos build -a x64</code></td>
+</tr>
+<tr>
+<td><code>dotnet publish -r linux-arm64 -o output-arm64</code></td>
+<td><code>cosmos build -a arm64</code></td>
+</tr>
+</tbody>
+</table>
+<div class="NOTE" data-audio="f55b313703a97238">
+<h5>Note</h5>
+<p>To write it in Visual Basic, see <a href="visual-basic.html">Visual Basic kernels</a>.</p>
+</div>
+<p data-audio="02022070ff3d0f7b">The ISO is <code>output-x64/MyKernel.iso</code> for x64 and <code>output-arm64/MyKernel.iso</code> for ARM64. <code>cosmos run</code> boots it in QEMU, with <code>-a arm64</code> for the ARM64 one. Without <code>-a</code>, <code>cosmos build</code> builds for the architecture of your machine.</p>
+<p data-audio="4fcf2ab331e1e94f">The kernel class is in <code>Kernel.cs</code>. The template's version answers a few commands. The smallest kernel only echoes what you type:</p>
 <pre><code class="lang-csharp">using System;
 using Sys = Cosmos.Kernel.System;
 
-namespace MyOS;
+namespace MyKernel;
 
 public class Kernel : Sys.Kernel
 {
@@ -227,16 +260,6 @@ public class Kernel : Sys.Kernel
 [Kernel] Calling Run()...
 </code></pre>
 <p data-audio="1001e271cade0162">The lines that start with <code>[Drivers]</code> come from the <a href="drivers.html">driver kit</a>, the part of Cosmos that matches each device of the machine with a driver. A line about a device starts with the device's name, such as <code>pci:0000:00:03.0</code> for the PCI device at that address, then says what happened to it: a driver bound it (<code>offer XhciDriver -&gt; bound</code>), or a driver published what it found there, such as a disk or a display.</p>
-<p data-audio="46c50e31f17cd93e">For example, the two <code>sata0</code> lines appear only when a disk is attached (<code>cosmos run --disk disk.img</code>): the AHCI driver found the disk and published it, and the storage manager registered it. With the disk attached as a USB stick instead (<code>cosmos run --disk disk.img,usb</code>), the USB drivers log the same steps: the xHCI driver finds the stick, then the mass storage driver binds it and publishes its disk, <code>usb0</code>:</p>
-<pre><code>[Drivers] pci:0000:00:03.0 XhciDriver: usb 1-1: 46f4:0001 SuperSpeed, 1 interface(s)
-[Drivers] pci:0000:00:03.0 XhciDriver: version 0x100, 64 slots, 8 ports, 32-byte contexts, 0 scratchpad buffers, events via message interrupt, 1 device(s)
-[Drivers] pci:0000:00:03.0 offer XhciDriver -&gt; bound
-[Drivers] usb:1-1:0 UsbMassStorageDriver: usb0 (LUN 0): QEMU QEMU HARDDISK, 524288 blocks of 512 bytes
-[StorageManager] usb0 registered by UsbMassStorageDriver (primary)
-[Drivers] usb:1-1:0 UsbMassStorageDriver published block &quot;usb0&quot; (consumed)
-[Drivers] usb:1-1:0 UsbMassStorageDriver: 1 unit(s), max LUN 0
-[Drivers] usb:1-1:0 offer UsbMassStorageDriver -&gt; bound
-</code></pre>
 <p data-audio="aa978c4cdada13aa">For interactive debugging on top of the serial log, see <a href="debugging.html">Debugging with VSCode and QEMU</a>.</p>
 <h2 id="summary" data-audio="d3d604060513d7da">Summary</h2>
 <table>

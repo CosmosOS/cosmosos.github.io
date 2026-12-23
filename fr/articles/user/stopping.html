@@ -99,11 +99,6 @@ Power.Shutdown();  // power off; does not return
 <p data-audio="92d3a3b573325e21"><code>Halt()</code> est le seul qui rend la main. Il met le CPU en attente plutôt que de le faire tourner à vide : c'est donc ce qu'une boucle inactive doit appeler au lieu de <code>while (true) { }</code>, qui consume un cœur et, sur un noyau à un seul CPU, empêche l'ordonnanceur de progresser.</p>
 <p data-audio="acfb6b650ddd3d1b"><code>Reboot()</code> et <code>Shutdown()</code> ne rendent pas la main en cas de succès. Tous deux passent par les opérations d'alimentation de la plateforme et, lorsque le firmware n'en propose aucune, se rabattent sur la mise en attente définitive du CPU plutôt que de continuer, ce qui explique que le compilateur les considère comme ne retournant jamais.</p>
 <p data-audio="742be45a4c8a81bf">Pour terminer la boucle principale sans arrêter la machine, appelez <code>Stop()</code> sur votre noyau. <code>Run()</code> cesse d'être appelé, <code>AfterRun()</code> s'exécute une fois, et le CPU s'arrête.</p>
-<p data-audio="786994730e5ca38e">Le code statique, qui n'a pas de <code>this</code> sur lequel l'appeler, atteint l'instance en cours d'exécution par <code>Kernel.Current</code>, que le <a href="startup-entry-point.html">point d'entrée généré</a> définit avant le démarrage de votre noyau (il vaut <code>null</code> jusque-là, y compris dans le constructeur de votre noyau) :</p>
-<pre><code class="lang-csharp">using Cosmos.Kernel.System;
-
-Kernel.Current?.Stop();
-</code></pre>
 <p><a id="summary"></a></p>
 <h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
 <table>

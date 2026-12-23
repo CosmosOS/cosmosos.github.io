@@ -99,13 +99,13 @@ public static class CosmosEntryPoint
     public static void Main()
     {
         global::Cosmos.Kernel.System.Internal.DriverManifest.Register();
-        global::Cosmos.Kernel.System.Internal.KernelEntry.Start(new global::MyOS.Kernel());
+        global::Cosmos.Kernel.System.Internal.KernelEntry.Start(new global::MyKernel.Kernel());
     }
 }
 </code></pre>
 <p><code>CosmosKernelClass</code> 默认为 <code>&lt;RootNamespace&gt;.Kernel</code>，因此项目根命名空间中名为 <code>Kernel</code> 的类会被自动选用。如果要使用其他类型，请显式设置该属性：</p>
 <pre><code class="lang-xml">&lt;PropertyGroup&gt;
-  &lt;CosmosKernelClass&gt;MyOS.Boot.MyKernel&lt;/CosmosKernelClass&gt;
+  &lt;CosmosKernelClass&gt;MyKernel.Boot.BootKernel&lt;/CosmosKernelClass&gt;
 &lt;/PropertyGroup&gt;
 </code></pre>
 <p><code>KernelEntry.Start</code> 随后将该实例注册为 <code>Kernel.Current</code>，并调用它的 <a href="startup-lifecycle.html"><code>Start()</code></a>。<code>KernelEntry</code> 是仅供这段生成代码使用的启动衔接代码，之所以是公共的，是因为这段代码会被编译进你的内核程序集；你自己的代码永远不会调用它。</p>

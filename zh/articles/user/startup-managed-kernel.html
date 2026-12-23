@@ -100,7 +100,10 @@
 <li><strong>Cosmos.Kernel.System</strong> 创建你的内核要使用的各个管理器：定时器、键盘、鼠标、网络、显示、音频和存储。除了定时器管理器，它们一开始都是空的，要等驱动程序启动、陆续找到键盘、屏幕或磁盘之后才会被填充。</li>
 </ol>
 <p>启动日志中的 <code>[KERNEL]</code> 行（见<a href="startup.html#watching-a-boot">观察启动过程</a>）对应的就是这些步骤。</p>
+<div class="NOTE">
+<h5>注意</h5>
 <p>第 3 到第 5 步启动的大部分内容都可以从你的内核中去掉。每一部分都有一个功能开关，默认开启：例如，不需要网络的内核会在它的 <code>.csproj</code> 中将 <code>CosmosEnableNetwork</code> 设置为 <code>false</code>。这样这一步就会被跳过，相应的代码也不会被编译进内核。<a href="driver-concepts/trimming.html">裁剪与功能开关</a>介绍了这一机制。</p>
+</div>
 
 </article>
 
