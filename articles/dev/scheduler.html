@@ -315,7 +315,7 @@
 </tr>
 <tr>
 <td>ARM64</td>
-<td>Generic Timer, INTID 30, re-armed per interrupt, 10 ms</td>
+<td>Generic Timer, INTID 30 unless the device tree names another, re-armed per interrupt, 10 ms</td>
 <td>same interrupt, dispatched before the scheduler tick</td>
 </tr>
 </tbody>
@@ -378,7 +378,7 @@
 </tr>
 <tr>
 <td>ARM64</td>
-<td>SGI 8, through <code>ICC_SGI1R_EL1</code> on GICv3 or <code>GICD_SGIR</code> on GICv2</td>
+<td>SGI 7, through <code>ICC_SGI1R_EL1</code> on GICv3 or <code>GICD_SGIR</code> on GICv2</td>
 </tr>
 </tbody>
 </table>
