@@ -110,11 +110,11 @@
 </thead>
 <tbody>
 <tr>
-<td>Create a .NET 11 kernel</td>
-<td><code>cosmos new MyKernel</code> (or <code>dotnet new cosmos-kernel-csharp</code>), which targets <code>net11.0</code></td>
+<td>Create a kernel for the .NET version of your SDK</td>
+<td><code>cosmos new MyKernel</code> (or <code>dotnet new cosmos-kernel-csharp</code>)</td>
 </tr>
 <tr>
-<td>Create a .NET 10 kernel</td>
+<td>Create a .NET 10 kernel with the .NET 11 SDK</td>
 <td><code>cosmos new MyKernel -f net10.0</code> (or <code>dotnet new cosmos-kernel-csharp -f net10.0</code>)</td>
 </tr>
 <tr>
@@ -123,6 +123,7 @@
 </tr>
 </tbody>
 </table>
+<p data-audio="8608a61647d7d1ad">Without <code>-f</code>, a new kernel targets <code>net10.0</code> when you have the .NET 10 SDK, and <code>net11.0</code> when you have the .NET 11 SDK or both.</p>
 <p data-audio="267b1a98d9b2bd26">A kernel created before Cosmos supported .NET 11 targets <code>net10.0</code> and builds as it did. Any other target framework stops the build with an error that names the two.</p>
 <h2 id="quick-start" data-audio="26f8db0710808d73">Quick Start</h2>
 <p data-audio="05aacafaf1c9b01a">Once installed, see <a href="startup.html">Kernel Startup</a> to create your first kernel and learn the boot flow.</p>

@@ -114,11 +114,11 @@
 </thead>
 <tbody>
 <tr>
-<td>Créer un noyau .NET 11</td>
-<td><code>cosmos new MyKernel</code> (ou <code>dotnet new cosmos-kernel-csharp</code>), qui cible <code>net11.0</code></td>
+<td>Créer un noyau pour la version de .NET de votre SDK</td>
+<td><code>cosmos new MyKernel</code> (ou <code>dotnet new cosmos-kernel-csharp</code>)</td>
 </tr>
 <tr>
-<td>Créer un noyau .NET 10</td>
+<td>Créer un noyau .NET 10 avec le SDK .NET 11</td>
 <td><code>cosmos new MyKernel -f net10.0</code> (ou <code>dotnet new cosmos-kernel-csharp -f net10.0</code>)</td>
 </tr>
 <tr>
@@ -127,6 +127,7 @@
 </tr>
 </tbody>
 </table>
+<p data-audio="699901915c9158d5">Sans <code>-f</code>, un nouveau noyau cible <code>net10.0</code> si vous avez le SDK .NET 10, et <code>net11.0</code> si vous avez le SDK .NET 11 ou les deux.</p>
 <p data-audio="8e5c0ccbd4ef4c4a">Un noyau créé avant que Cosmos ne prenne en charge .NET 11 cible <code>net10.0</code> et se compile comme avant. Tout autre framework cible arrête la compilation sur une erreur qui nomme les deux.</p>
 <p><a id="quick-start"></a></p>
 <h2 id="démarrage-rapide" data-audio="fd5d4c4230ab6ca6">Démarrage rapide</h2>
