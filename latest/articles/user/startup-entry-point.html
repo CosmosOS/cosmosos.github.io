@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/startup-entry-point.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/articles/user/startup-entry-point.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -97,13 +97,13 @@ public static class CosmosEntryPoint
     public static void Main()
     {
         global::Cosmos.Kernel.System.Internal.DriverManifest.Register();
-        global::Cosmos.Kernel.System.Internal.KernelEntry.Start(new global::MyOS.Kernel());
+        global::Cosmos.Kernel.System.Internal.KernelEntry.Start(new global::MyKernel.Kernel());
     }
 }
 </code></pre>
 <p data-audio="62e644618f078b02"><code>CosmosKernelClass</code> defaults to <code>&lt;RootNamespace&gt;.Kernel</code>, so a class named <code>Kernel</code> in your project's root namespace is picked up automatically. To use a different type, set it explicitly:</p>
 <pre><code class="lang-xml">&lt;PropertyGroup&gt;
-  &lt;CosmosKernelClass&gt;MyOS.Boot.MyKernel&lt;/CosmosKernelClass&gt;
+  &lt;CosmosKernelClass&gt;MyKernel.Boot.BootKernel&lt;/CosmosKernelClass&gt;
 &lt;/PropertyGroup&gt;
 </code></pre>
 <p data-audio="f1d58f7882e68b3d"><code>KernelEntry.Start</code> then registers that instance as <code>Kernel.Current</code> and calls its <a href="startup-lifecycle.html"><code>Start()</code></a>. <code>KernelEntry</code> is boot plumbing for this generated code only, public because the code compiles into your kernel's assembly; your own code never calls it.</p>
@@ -112,7 +112,7 @@ public static class CosmosEntryPoint
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/user/startup-entry-point.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/articles/user/startup-entry-point.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/dev/scheduler.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/articles/dev/scheduler.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -315,7 +315,7 @@
 </tr>
 <tr>
 <td>ARM64</td>
-<td>Generic Timer, INTID 30, re-armed per interrupt, 10 ms</td>
+<td>Generic Timer, INTID 30 unless the device tree names another, re-armed per interrupt, 10 ms</td>
 <td>same interrupt, dispatched before the scheduler tick</td>
 </tr>
 </tbody>
@@ -378,7 +378,7 @@
 </tr>
 <tr>
 <td>ARM64</td>
-<td>SGI 8, through <code>ICC_SGI1R_EL1</code> on GICv3 or <code>GICD_SGIR</code> on GICv2</td>
+<td>SGI 7, through <code>ICC_SGI1R_EL1</code> on GICv3 or <code>GICD_SGIR</code> on GICv2</td>
 </tr>
 </tbody>
 </table>
@@ -742,7 +742,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/articles/dev/scheduler.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/articles/dev/scheduler.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/install.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/zh/articles/user/install.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -114,11 +114,11 @@
 </thead>
 <tbody>
 <tr>
-<td>创建 .NET 11 内核</td>
-<td><code>cosmos new MyKernel</code>（或 <code>dotnet new cosmos-kernel-csharp</code>），其目标为 <code>net11.0</code></td>
+<td>创建与 SDK 的 .NET 版本一致的内核</td>
+<td><code>cosmos new MyKernel</code>（或 <code>dotnet new cosmos-kernel-csharp</code>）</td>
 </tr>
 <tr>
-<td>创建 .NET 10 内核</td>
+<td>用 .NET 11 SDK 创建 .NET 10 内核</td>
 <td><code>cosmos new MyKernel -f net10.0</code>（或 <code>dotnet new cosmos-kernel-csharp -f net10.0</code>）</td>
 </tr>
 <tr>
@@ -127,19 +127,16 @@
 </tr>
 </tbody>
 </table>
+<p>不加 <code>-f</code> 时，如果安装的是 .NET 10 SDK，新内核以 <code>net10.0</code> 为目标；如果安装的是 .NET 11 SDK 或两者都有，则以 <code>net11.0</code> 为目标。</p>
 <p>在 Cosmos 支持 .NET 11 之前创建的内核以 <code>net10.0</code> 为目标，编译方式不变。其他任何目标框架都会使编译停止，并给出一条列出这两个版本的错误。</p>
 <p><a id="quick-start"></a></p>
 <h2 id="快速入门">快速入门</h2>
 <p>安装完成后，请参阅<a href="startup.html">内核启动</a>，创建你的第一个内核并了解启动流程。</p>
-<div class="NOTE">
-<h5>注意</h5>
-<p>如果想用 Visual Basic 编写内核，请参阅 <a href="visual-basic.html">Visual Basic 内核</a>。</p>
-</div>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/user/install.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/zh/articles/user/install.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

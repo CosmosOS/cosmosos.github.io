@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/dev/scheduler.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/zh/articles/dev/scheduler.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -326,7 +326,7 @@
 </tr>
 <tr>
 <td>ARM64</td>
-<td>Generic Timer，INTID 30，每次中断后重新设置，10 ms</td>
+<td>Generic Timer，INTID 30（设备树另行指定时除外），每次中断后重新设置，10 ms</td>
 <td>同一个中断，在调度器节拍之前分派</td>
 </tr>
 </tbody>
@@ -392,7 +392,7 @@
 </tr>
 <tr>
 <td>ARM64</td>
-<td>SGI 8，在 GICv3 上通过 <code>ICC_SGI1R_EL1</code>，在 GICv2 上通过 <code>GICD_SGIR</code></td>
+<td>SGI 7，在 GICv3 上通过 <code>ICC_SGI1R_EL1</code>，在 GICv2 上通过 <code>GICD_SGIR</code></td>
 </tr>
 </tbody>
 </table>
@@ -770,7 +770,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.105/docs/zh/articles/dev/scheduler.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/zh/articles/dev/scheduler.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
