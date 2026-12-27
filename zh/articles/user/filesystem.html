@@ -151,7 +151,7 @@
 <p><a id="current-limitations"></a></p>
 <h2 id="当前限制">当前限制</h2>
 <p>不能创建符号链接：<code>File.CreateSymbolicLink</code> 会以 &quot;Operation not permitted&quot; 被拒绝，.NET 将其作为 <code>UnauthorizedAccessException</code> 抛出。ext2 和 ISO 9660 驱动程序确实会跟随其卷上已有的符号链接，但无法读回链接的目标：<code>FileSystemInfo.LinkTarget</code> 为 null。</p>
-<p>时间戳也无法设置：<code>File.SetLastWriteTime</code> 及其同类方法会被接受，却不改变任何东西。读取时间戳则取决于卷：ext2 和 ISO 9660 驱动程序报告其卷上保存的时间戳，而 FAT 驱动程序既不存储也不读取时间戳，因此 FAT 卷上的每个文件报告的都是 Unix 纪元 1970-01-01。</p>
+<p>时间戳也无法设置：<code>File.SetLastWriteTime</code> 及其同类方法会被接受，却不改变任何东西。读取时间戳则取决于卷：ext2 和 ISO 9660 驱动程序报告其卷上保存的时间戳，<code>/tmp</code> 中的文件报告其最后一次写入的时间，而 FAT 驱动程序既不存储也不读取时间戳，因此 FAT 卷上的每个文件报告的都是 Unix 纪元 1970-01-01。</p>
 <p><a id="how-it-works"></a></p>
 <h2 id="工作原理">工作原理</h2>
 <p>像 <code>File.ReadAllText(&quot;/mnt/notes.txt&quot;)</code> 这样的调用，要经过四层才能到达磁盘。</p>

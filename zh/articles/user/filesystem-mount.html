@@ -133,7 +133,7 @@ else
 <p>从这里开始，<code>/mnt</code> 下的一切都由 FAT 驱动程序提供服务。</p>
 <div class="NOTE">
 <h5>注意</h5>
-<p>根目录 <code>/</code> 不是一个卷。即使什么都没有挂载，它也存在，枚举它会列出各个挂载点，但直接在其中创建文件会以 <code>IOException</code>（只读文件系统）失败，因为那里没有驱动程序来存储文件。请在 <code>/mnt</code> 这样的挂载点下创建文件。</p>
+<p>根目录 <code>/</code> 不是一个卷。即使什么都没有挂载，它也存在，枚举它会列出各个挂载点和 <code>/tmp</code>，但直接在其中创建文件会以 <code>IOException</code>（只读文件系统）失败，因为那里没有驱动程序来存储文件。请在 <code>/mnt</code> 这样的挂载点下创建文件，或者在 <code>/tmp</code> 中创建，Cosmos 把它保存在内存中，用于存放<a href="filesystem-files.html#temporary-files">临时文件</a>。</p>
 </div>
 <p><a id="try-it-on-a-ram-disk"></a></p>
 <h2 id="在-ram-磁盘上尝试">在 RAM 磁盘上尝试</h2>
