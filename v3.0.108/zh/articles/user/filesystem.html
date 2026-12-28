@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8">
+      <title>文件系统 | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="文件系统 | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/zh/articles/user/filesystem.md/#L1">
+      <meta name="loc:inThisArticle" content="本文内容">
+      <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
+      <meta name="loc:searchNoResults" content="没有“{query}”的结果">
+      <meta name="loc:tocFilter" content="按标题筛选">
+      <meta name="loc:nextArticle" content="下一篇">
+      <meta name="loc:prevArticle" content="上一篇">
+      <meta name="loc:themeLight" content="浅色">
+      <meta name="loc:themeDark" content="深色">
+      <meta name="loc:themeAuto" content="自动">
+      <meta name="loc:changeTheme" content="切换主题">
+      <meta name="loc:copy" content="复制">
+      <meta name="loc:downloadPdf" content="下载 PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="搜索" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="file-system"></a></p>
+<h1 id="文件系统">文件系统</h1>
+<p>本文将介绍 Cosmos 上的磁盘和文件：为内核提供磁盘、在磁盘上挂载文件系统、读取 CD-ROM 和 ISO 镜像、为磁盘分区并格式化，以及在卷挂载之后操作文件。</p>
+<p>读写文件不需要任何 Cosmos 专用的 API。Cosmos 原样运行标准的 .NET <code>System.IO</code>（<code>File</code>、<code>Directory</code>、<code>FileStream</code>、<code>StreamReader</code>、<code>FileInfo</code> 等等）。Cosmos 负责的是在此之前的那一步：你的内核注册一个文件系统驱动程序，并把一个卷挂载到 <code>/mnt</code> 这样的 Unix 风格路径上，此后 <code>/mnt</code> 下的每个路径都由该驱动程序提供服务。</p>
+<p>如果你是从 Gen2 过来的，主要区别如下：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Gen2</th>
+<th>Gen3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>路径</td>
+<td>DOS 驱动器号（<code>0:\file.txt</code>）</td>
+<td>Unix 路径（<code>/mnt/file.txt</code>）</td>
+</tr>
+<tr>
+<td>初始化</td>
+<td><code>CosmosVFS</code> + <code>VFSManager.RegisterVFS</code></td>
+<td><code>VfsManager.RegisterFileSystem</code> + <code>VfsManager.TryMount</code></td>
+</tr>
+<tr>
+<td>API 面</td>
+<td>经 plug 实现的 <code>System.IO</code> 子集</td>
+<td>完整的 <code>System.IO</code>（流、枚举模式、<code>FileInfo</code> 等）</td>
+</tr>
+<tr>
+<td><code>File.Move</code></td>
+<td>没有 plug（先复制再删除）</td>
+<td>可用，并且可以覆盖已有的目标</td>
+</tr>
+<tr>
+<td>文件系统</td>
+<td>FAT32（FAT12/16 部分支持）、ISO 9660</td>
+<td>FAT12/16/32、ext2、带 Rock Ridge 的 ISO 9660（只读）</td>
+</tr>
+<tr>
+<td>ISO 上的文件</td>
+<td>项目中的 <code>isoFiles</code> 文件夹</td>
+<td>同样的 <code>isoFiles</code> 文件夹，外加 <code>CosmosIsoFile</code> 项（<a href="filesystem-iso.html#ship-files-on-the-boot-iso">在启动 ISO 上随附文件</a>）</td>
+</tr>
+</tbody>
+</table>
+<p>从磁盘到你的文件，每一步都有自己的页面：</p>
+<ul>
+<li><a href="filesystem-disks.html">磁盘</a>为内核提供磁盘.</li>
+<li><a href="filesystem-mount.html">挂载文件系统</a> 用于注册文件系统驱动程序，并挂载分区或 RAM 磁盘。</li>
+<li><a href="filesystem-iso.html">CD-ROM 与 ISO 镜像</a>从光驱或镜像读取 ISO 9660 卷，并在内核的启动 ISO 上随附文件。</li>
+<li><a href="filesystem-partitions.html">分区与格式化</a>在磁盘上写入分区表并格式化分区。</li>
+<li><a href="filesystem-files.html">操作文件</a>通过 <code>System.IO</code> 列出、读取、写入、复制、移动和删除文件。</li>
+<li><a href="filesystem-compression.html">压缩文件</a>读取 gzip、zlib、DEFLATE 和 Brotli 数据。</li>
+</ul>
+<p><strong>请先在虚拟机中尝试</strong>。分区和格式化会直接写入磁盘，既不需要确认，也无法撤销，因此在真实硬件上，一个错误的扇区偏移就会毁掉磁盘上原有的一切。<code>cosmos run</code> 交给 QEMU 的是一个可以随手丢弃的磁盘镜像，VMware 或 VirtualBox 的虚拟磁盘也同样可以随时丢弃。</p>
+<div class="CAUTION">
+<h5>注意</h5>
+<p>请<strong>不要</strong>在真实硬件上尝试！这可能对你的数据造成<strong>无法挽回的损害</strong>。请使用虚拟机（通过 <code>cosmos run</code> 运行的 QEMU、VMware、VirtualBox 等）。</p>
+</div>
+<p>如果你发现 bug 或任何异常，请在我们的仓库中<a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">提交 issue</a>。</p>
+<p><a id="current-limitations"></a></p>
+<h2 id="当前限制">当前限制</h2>
+<p>不能创建符号链接：<code>File.CreateSymbolicLink</code> 会以 &quot;Operation not permitted&quot; 被拒绝，.NET 将其作为 <code>UnauthorizedAccessException</code> 抛出。ext2 和 ISO 9660 驱动程序确实会跟随其卷上已有的符号链接，但无法读回链接的目标：<code>FileSystemInfo.LinkTarget</code> 为 null。</p>
+<p>时间戳也无法设置：<code>File.SetLastWriteTime</code> 及其同类方法会被接受，却不改变任何东西。读取时间戳则取决于卷：ext2 和 ISO 9660 驱动程序报告其卷上保存的时间戳，<code>/tmp</code> 中的文件报告其最后一次写入的时间，而 FAT 驱动程序既不存储也不读取时间戳，因此 FAT 卷上的每个文件报告的都是 Unix 纪元 1970-01-01。</p>
+<p><a id="how-it-works"></a></p>
+<h2 id="工作原理">工作原理</h2>
+<p>像 <code>File.ReadAllText(&quot;/mnt/notes.txt&quot;)</code> 这样的调用，要经过四层才能到达磁盘。</p>
+<p>它从标准的 .NET 类出发：<code>File</code>、<code>Directory</code>、<code>FileStream</code>。这些就是 .NET 自带的类，没有任何改动。在底下，它们请求操作系统打开、读取和写入文件，发出的请求与 .NET 在 Linux 上发出的相同。Cosmos 用 <a href="../dev/plugs.html">plug</a> 应答这些请求，再由 plug 把它们转交给 <code>VfsManager</code>。</p>
+<p><code>VfsManager</code> 维护已挂载卷的列表。它找出路径所属的挂载，于是 <code>/mnt/notes.txt</code> 归挂载在 <code>/mnt</code> 的卷处理，然后把请求交给该卷的文件系统驱动程序。它知道哪些挂载是只读的，所以只读挂载下的写入在询问驱动程序之前就被拒绝了。</p>
+<p>文件系统驱动程序了解卷以 FAT、ext2 或 ISO 9660 格式存放文件和目录的方式。它把请求转换成对磁盘块的读写。</p>
+<div class="NOTE">
+<h5>注意</h5>
+<p>你自己编写的文件系统驱动程序要实现 <code>IVfsFileSystemType</code>，并像随附的驱动程序一样用 <code>VfsManager.RegisterFileSystem</code> 注册。</p>
+</div>
+<p>磁盘是一个 <code>IBlockDevice</code>：它读写带编号的块，并不知道文件是什么。它要么是存储驱动程序找到的磁盘，列在 <code>StorageManager.Devices</code> 中，要么是你的内核构建的设备，例如 <a href="filesystem-mount.html#try-it-on-a-ram-disk">RAM 磁盘</a>。</p>
+<p>从你的调用一直到磁盘，各层的堆叠方式如下：</p>
+<pre><code>File / Directory / FileStream     (standard .NET, unchanged)
+        │
+VfsManager                        (which mounted volume a path belongs to)
+        │
+IVfsFileSystemType                (a filesystem driver: FAT, ext2, ISO 9660, or your own)
+        │
+IBlockDevice                      (a disk a storage driver found, or a RAM disk)
+</code></pre>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/zh/articles/user/filesystem.md/#L1" class="edit-link">编辑此页</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
