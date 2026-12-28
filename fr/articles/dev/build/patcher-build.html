@@ -272,7 +272,7 @@
 <p><a id="detailed-workflow"></a></p>
 <h2 id="déroulement-détaillé">Déroulement détaillé</h2>
 <ol>
-<li><p><strong>SetupPatcher</strong> rassemble les assemblies de sortie et de référence, résout les références de plugs et les stocke dans <code>$(IntermediateOutputPath)/cosmos</code>.</p>
+<li><p><strong>SetupPatcher</strong> rassemble les assemblies de sortie et de référence, résout les références de plugs et les stocke dans <code>$(IntermediateOutputPath)/cosmos</code>. Dans un paquet, il prend l'assembly de <code>lib/</code> ou de <code>runtimes/</code>, celui qui contient le code. Un paquet peut aussi en fournir un sous <code>ref/</code>, que seul le compilateur C# lit.</p>
 </li>
 <li><p><strong>FindPluggedAssembliesTask</strong> utilise <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/PlugScanner.cs"><code>PlugScanner.FindPluggedAssemblies</code></a> pour croiser les cibles des plugs avec les assemblies candidats, et produit <code>AssembliesToPatch</code>.</p>
 </li>

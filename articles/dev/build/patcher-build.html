@@ -265,7 +265,7 @@
 <hr>
 <h2 id="detailed-workflow">Detailed workflow</h2>
 <ol>
-<li><p><strong>SetupPatcher</strong> gathers output and reference assemblies, resolves plug references, and stores them in <code>$(IntermediateOutputPath)/cosmos</code>.</p>
+<li><p><strong>SetupPatcher</strong> gathers output and reference assemblies, resolves plug references, and stores them in <code>$(IntermediateOutputPath)/cosmos</code>. From a package it takes the assembly of <code>lib/</code> or <code>runtimes/</code>, the one that holds the code. A package can also ship one under <code>ref/</code>, which only the C# compiler reads.</p>
 </li>
 <li><p><strong>FindPluggedAssembliesTask</strong> uses <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/PlugScanner.cs"><code>PlugScanner.FindPluggedAssemblies</code></a> to cross-reference plug targets against the candidate assemblies and produces <code>AssembliesToPatch</code>.</p>
 </li>

@@ -272,7 +272,7 @@
 <p><a id="detailed-workflow"></a></p>
 <h2 id="详细工作流程">详细工作流程</h2>
 <ol>
-<li><p><strong>SetupPatcher</strong> 收集输出程序集和引用程序集，解析 plug 引用，并将它们存放在 <code>$(IntermediateOutputPath)/cosmos</code> 中。</p>
+<li><p><strong>SetupPatcher</strong> 收集输出程序集和引用程序集，解析 plug 引用，并将它们存放在 <code>$(IntermediateOutputPath)/cosmos</code> 中。对于 NuGet 包，它取用 <code>lib/</code> 或 <code>runtimes/</code> 下包含实际代码的程序集。包还可能在 <code>ref/</code> 下附带另一个程序集，那个只供 C# 编译器读取。</p>
 </li>
 <li><p><strong>FindPluggedAssembliesTask</strong> 使用 <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/PlugScanner.cs"><code>PlugScanner.FindPluggedAssemblies</code></a> 将 plug 的目标与候选程序集交叉比对，并生成 <code>AssembliesToPatch</code>。</p>
 </li>
