@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/articles/dev/build/patcher-build.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/articles/dev/build/patcher-build.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -265,7 +265,7 @@
 <hr>
 <h2 id="detailed-workflow">Detailed workflow</h2>
 <ol>
-<li><p><strong>SetupPatcher</strong> gathers output and reference assemblies, resolves plug references, and stores them in <code>$(IntermediateOutputPath)/cosmos</code>.</p>
+<li><p><strong>SetupPatcher</strong> gathers output and reference assemblies, resolves plug references, and stores them in <code>$(IntermediateOutputPath)/cosmos</code>. From a package it takes the assembly of <code>lib/</code> or <code>runtimes/</code>, the one that holds the code. A package can also ship one under <code>ref/</code>, which only the C# compiler reads.</p>
 </li>
 <li><p><strong>FindPluggedAssembliesTask</strong> uses <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/PlugScanner.cs"><code>PlugScanner.FindPluggedAssemblies</code></a> to cross-reference plug targets against the candidate assemblies and produces <code>AssembliesToPatch</code>.</p>
 </li>
@@ -315,7 +315,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/articles/dev/build/patcher-build.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/articles/dev/build/patcher-build.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

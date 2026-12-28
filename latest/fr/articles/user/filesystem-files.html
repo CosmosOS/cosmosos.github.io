@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/fr/articles/user/filesystem-files.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/fr/articles/user/filesystem-files.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -202,6 +202,16 @@ Console.WriteLine(Path.GetFullPath(&quot;sub/../file.txt&quot;));        // /mnt
 
 Directory.SetCurrentDirectory(&quot;/&quot;);
 </code></pre>
+<p><a id="temporary-files"></a></p>
+<h2 id="fichiers-temporaires" data-audio="7c7c6bf7b0928433">Fichiers temporaires</h2>
+<p data-audio="de4360e38b5ea88b"><code>/tmp</code> accepte des fichiers même quand rien n'est monté. Cosmos le garde en RAM, car <code>Path.GetTempPath()</code> pointe là et .NET y met ses propres fichiers temporaires. En .NET 11, par exemple, <code>ExtractToDirectory</code> sur une <code>ZipArchive</code> avec <code>overwriteFiles: true</code> écrit d'abord dans <code>/tmp</code> chaque fichier qui en remplace un autre, puis le met à sa place.</p>
+<pre><code class="lang-csharp">string path = Path.GetTempFileName();         // an empty file, such as /tmp/tmpk3XbQ9.tmp
+File.WriteAllText(path, &quot;scratch data&quot;);
+Console.WriteLine(File.ReadAllText(path));    // scratch data
+File.Delete(path);
+</code></pre>
+<p data-audio="4a51864990945096">Ces fichiers disparaissent au démarrage suivant. Ensemble, ils peuvent occuper la moitié de la RAM. Au-delà, une écriture échoue avec <code>IOException</code> : supprimez donc ceux dont vous n'avez plus besoin.</p>
+<p data-audio="2b1c9cd475f05882"><code>/tmp</code> ne figure pas dans <code>VfsManager.Mounts</code> et ne se démonte pas. Un volume que vous montez sur <code>/tmp</code> prend sa place jusqu'à ce que vous le démontiez. Un volume monté sur <code>/</code> aussi : .NET utilise alors le répertoire <code>/tmp</code> de ce volume, que vous devez créer s'il n'existe pas.</p>
 <p><a id="error-handling"></a></p>
 <h2 id="gestion-des-erreurs" data-audio="71608b4bb2c4aa9b">Gestion des erreurs</h2>
 <p data-audio="b1fc87c79c2cfe64">Un échec lève l'exception que la documentation de <code>System.IO</code> prévoit pour lui, si bien que vous pouvez intercepter exactement le cas que vous attendez :</p>
@@ -218,7 +228,7 @@ Directory.SetCurrentDirectory(&quot;/&quot;);
 <td><code>FileNotFoundException</code></td>
 </tr>
 <tr>
-<td>Tout chemin sous un répertoire absent, ou sous un chemin où rien n'est monté</td>
+<td>Tout chemin sous un répertoire absent, ou sous un chemin où rien n'est monté, sauf <code>/tmp</code></td>
 <td><code>DirectoryNotFoundException</code></td>
 </tr>
 <tr>
@@ -230,6 +240,10 @@ Directory.SetCurrentDirectory(&quot;/&quot;);
 <td><code>IOException</code> (système de fichiers en lecture seule)</td>
 </tr>
 <tr>
+<td>Écrire dans <code>/tmp</code> quand ses fichiers occupent déjà la moitié de la RAM</td>
+<td><code>IOException</code> (plus de place sur le périphérique)</td>
+</tr>
+<tr>
 <td>Supprimer un répertoire non vide sans <code>recursive: true</code></td>
 <td><code>IOException</code></td>
 </tr>
@@ -239,7 +253,7 @@ Directory.SetCurrentDirectory(&quot;/&quot;);
 </tr>
 </tbody>
 </table>
-<p data-audio="800251ba8a8f81bd">Cela vaut même quand rien du tout n'est monté. <code>Directory.Exists(&quot;/&quot;)</code> vaut alors <code>true</code> et énumérer <code>/</code> donne une liste vide, et tout autre chemin échoue avec l'une des exceptions ci-dessus plutôt que de faire planter le noyau.</p>
+<p data-audio="0e3e8ca2dc9c8e74">Cela vaut même quand rien du tout n'est monté. <code>Directory.Exists(&quot;/&quot;)</code> vaut alors <code>true</code> et énumérer <code>/</code> donne seulement <code>/tmp</code>, et tout chemin hors de <code>/tmp</code> échoue avec l'une des exceptions ci-dessus plutôt que de faire planter le noyau.</p>
 <p><a id="summary"></a></p>
 <h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>
 <table>
@@ -278,13 +292,17 @@ Directory.SetCurrentDirectory(&quot;/&quot;);
 <td>Changer de répertoire courant</td>
 <td><code>Directory.SetCurrentDirectory(path)</code></td>
 </tr>
+<tr>
+<td>Créer un fichier temporaire</td>
+<td><code>Path.GetTempFileName()</code></td>
+</tr>
 </tbody>
 </table>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/fr/articles/user/filesystem-files.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/fr/articles/user/filesystem-files.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

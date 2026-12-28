@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/fr/articles/user/filesystem.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/fr/articles/user/filesystem.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -151,7 +151,7 @@
 <p><a id="current-limitations"></a></p>
 <h2 id="limitations-actuelles" data-audio="98140eeb5e75fcdf">Limitations actuelles</h2>
 <p data-audio="a230c3b3d13c30ab">Les liens symboliques ne peuvent pas être créés : <code>File.CreateSymbolicLink</code> est refusé avec « Operation not permitted », que .NET lève sous forme d'<code>UnauthorizedAccessException</code>. Les pilotes ext2 et ISO 9660 suivent bien les liens symboliques que portent déjà leurs volumes, mais la cible d'un lien ne peut pas être relue : <code>FileSystemInfo.LinkTarget</code> vaut null.</p>
-<p data-audio="91f5e746b86d2c2e">Les horodatages ne peuvent pas non plus être définis : <code>File.SetLastWriteTime</code> et ses semblables sont acceptés et ne changent rien. Leur lecture dépend du volume : les pilotes ext2 et ISO 9660 rapportent ceux que portent leurs volumes, alors que le pilote FAT ne les stocke ni ne les lit, si bien que chaque fichier d'un volume FAT rapporte l'époque Unix, le 1970-01-01.</p>
+<p data-audio="fb4f1754a50a2be1">Les horodatages ne peuvent pas non plus être définis : <code>File.SetLastWriteTime</code> et ses semblables sont acceptés et ne changent rien. Leur lecture dépend du volume : les pilotes ext2 et ISO 9660 rapportent ceux que portent leurs volumes, et un fichier de <code>/tmp</code> l'heure de sa dernière écriture, alors que le pilote FAT ne les stocke ni ne les lit, si bien que chaque fichier d'un volume FAT rapporte l'époque Unix, le 1970-01-01.</p>
 <p><a id="how-it-works"></a></p>
 <h2 id="fonctionnement" data-audio="50fbf56eec7cdfca">Fonctionnement</h2>
 <p data-audio="a41d7ef229cbc929">Un appel comme <code>File.ReadAllText(&quot;/mnt/notes.txt&quot;)</code> traverse quatre couches avant d'atteindre le disque.</p>
@@ -176,7 +176,7 @@ IBlockDevice                      (a disk a storage driver found, or a RAM disk)
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/fr/articles/user/filesystem.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/fr/articles/user/filesystem.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

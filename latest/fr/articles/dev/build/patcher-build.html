@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/fr/articles/dev/build/patcher-build.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/fr/articles/dev/build/patcher-build.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -272,7 +272,7 @@
 <p><a id="detailed-workflow"></a></p>
 <h2 id="déroulement-détaillé">Déroulement détaillé</h2>
 <ol>
-<li><p><strong>SetupPatcher</strong> rassemble les assemblies de sortie et de référence, résout les références de plugs et les stocke dans <code>$(IntermediateOutputPath)/cosmos</code>.</p>
+<li><p><strong>SetupPatcher</strong> rassemble les assemblies de sortie et de référence, résout les références de plugs et les stocke dans <code>$(IntermediateOutputPath)/cosmos</code>. Dans un paquet, il prend l'assembly de <code>lib/</code> ou de <code>runtimes/</code>, celui qui contient le code. Un paquet peut aussi en fournir un sous <code>ref/</code>, que seul le compilateur C# lit.</p>
 </li>
 <li><p><strong>FindPluggedAssembliesTask</strong> utilise <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Patcher/PlugScanner.cs"><code>PlugScanner.FindPluggedAssemblies</code></a> pour croiser les cibles des plugs avec les assemblies candidats, et produit <code>AssembliesToPatch</code>.</p>
 </li>
@@ -324,7 +324,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/fr/articles/dev/build/patcher-build.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/fr/articles/dev/build/patcher-build.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

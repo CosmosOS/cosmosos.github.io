@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/articles/user/filesystem.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/articles/user/filesystem.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -148,7 +148,7 @@
 <p data-audio="659020fab7b2cd2d">If you find bugs or something abnormal, please <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">submit an issue</a> on our repository.</p>
 <h2 id="current-limitations" data-audio="f94ab81ecee102b9">Current limitations</h2>
 <p data-audio="912ae1cad66e56f5">Symbolic links cannot be created: <code>File.CreateSymbolicLink</code> is refused as &quot;Operation not permitted&quot;, which .NET throws as <code>UnauthorizedAccessException</code>. The ext2 and ISO 9660 drivers do follow the symbolic links their volumes already hold, but a link's target cannot be read back: <code>FileSystemInfo.LinkTarget</code> is null.</p>
-<p data-audio="36ebc4c0146e8451">Time stamps cannot be set either: <code>File.SetLastWriteTime</code> and its siblings are accepted and change nothing. Reading them depends on the volume: the ext2 and ISO 9660 drivers report the ones their volumes hold, while the FAT driver neither stores nor reads them, so every file on a FAT volume reports the Unix epoch, 1970-01-01.</p>
+<p data-audio="fc9372ed8c7e4f31">Time stamps cannot be set either: <code>File.SetLastWriteTime</code> and its siblings are accepted and change nothing. Reading them depends on the volume: the ext2 and ISO 9660 drivers report the ones their volumes hold, and a file in <code>/tmp</code> the time it was last written, while the FAT driver neither stores nor reads them, so every file on a FAT volume reports the Unix epoch, 1970-01-01.</p>
 <h2 id="how-it-works" data-audio="5ce64cd3828985c4">How it works</h2>
 <p data-audio="8039d16bf9a047c2">A call such as <code>File.ReadAllText(&quot;/mnt/notes.txt&quot;)</code> crosses four layers on its way to the disk.</p>
 <p data-audio="71831213aa36451e">It starts in the standard .NET classes: <code>File</code>, <code>Directory</code>, <code>FileStream</code>. They are the ones .NET ships, unchanged. Underneath, they ask the operating system to open, read and write files, with the same requests .NET makes on Linux. Cosmos answers those requests with <a href="../dev/plugs.html">plugs</a>, which pass them on to <code>VfsManager</code>.</p>
@@ -172,7 +172,7 @@ IBlockDevice                      (a disk a storage driver found, or a RAM disk)
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/articles/user/filesystem.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/articles/user/filesystem.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/articles/user/filesystem-mount.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/articles/user/filesystem-mount.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -128,9 +128,9 @@ else
 <!-- screenshot: kernel console right after boot showing the "Mounted fat partition 0 at /mnt" line -->
 <p><img src="images/filesystem-mount.png" alt="Mount"></p>
 <p data-audio="d58b97ba8d5f2aa9">From this point on, everything under <code>/mnt</code> is served by the FAT driver.</p>
-<div class="NOTE" data-audio="9befb7a07cb1906a">
+<div class="NOTE" data-audio="59bc2d0d0a1eca6a">
 <h5>Note</h5>
-<p>The root, <code>/</code>, is not a volume. It exists with nothing mounted, and enumerating it lists the mount points, but creating a file directly in it fails with <code>IOException</code> (read-only file system), since no driver sits there to store the file. Create files under a mount point such as <code>/mnt</code>.</p>
+<p>The root, <code>/</code>, is not a volume. It exists with nothing mounted, and enumerating it lists the mount points and <code>/tmp</code>, but creating a file directly in it fails with <code>IOException</code> (read-only file system), since no driver sits there to store the file. Create files under a mount point such as <code>/mnt</code>, or in <code>/tmp</code>, which Cosmos keeps in RAM for <a href="filesystem-files.html#temporary-files">temporary files</a>.</p>
 </div>
 <h2 id="try-it-on-a-ram-disk" data-audio="1257066781ea4c7d">Try it on a RAM disk</h2>
 <p data-audio="4954fcc85fcf9ae8">For quick experiments you do not need a disk image at all. A block device is anything that implements <code>IBlockDevice</code>, and one backed by an array fits in a few lines:</p>
@@ -232,7 +232,7 @@ if (!VfsManager.RegisterFileSystem(&quot;ramfat&quot;, fat)
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/articles/user/filesystem-mount.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/articles/user/filesystem-mount.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

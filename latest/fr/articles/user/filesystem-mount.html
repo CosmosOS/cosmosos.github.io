@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/fr/articles/user/filesystem-mount.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/fr/articles/user/filesystem-mount.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -131,9 +131,9 @@ else
 <!-- screenshot: console du noyau juste après le démarrage, avec la ligne "Mounted fat partition 0 at /mnt" -->
 <p><img src="images/filesystem-mount.png" alt="Montage"></p>
 <p data-audio="0f4f2b8ba3d61b38">À partir de là, tout ce qui se trouve sous <code>/mnt</code> est servi par le pilote FAT.</p>
-<div class="NOTE" data-audio="07be041d0c3a1ee6">
+<div class="NOTE" data-audio="1d6c06accdf4f5c9">
 <h5>Remarque</h5>
-<p>La racine, <code>/</code>, n'est pas un volume. Elle existe même quand rien n'est monté, et l'énumérer liste les points de montage, mais y créer un fichier directement échoue avec <code>IOException</code> (système de fichiers en lecture seule), puisqu'aucun pilote ne s'y trouve pour stocker le fichier. Créez les fichiers sous un point de montage comme <code>/mnt</code>.</p>
+<p>La racine, <code>/</code>, n'est pas un volume. Elle existe même quand rien n'est monté, et l'énumérer liste les points de montage et <code>/tmp</code>, mais y créer un fichier directement échoue avec <code>IOException</code> (système de fichiers en lecture seule), puisqu'aucun pilote ne s'y trouve pour stocker le fichier. Créez les fichiers sous un point de montage comme <code>/mnt</code>, ou dans <code>/tmp</code>, que Cosmos garde en RAM pour les <a href="filesystem-files.html#temporary-files">fichiers temporaires</a>.</p>
 </div>
 <p><a id="try-it-on-a-ram-disk"></a></p>
 <h2 id="essayer-sur-un-disque-ram" data-audio="97fcf4bceb5b6a2b">Essayer sur un disque RAM</h2>
@@ -239,7 +239,7 @@ if (!VfsManager.RegisterFileSystem(&quot;ramfat&quot;, fat)
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.106/docs/fr/articles/user/filesystem-mount.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.107/docs/fr/articles/user/filesystem-mount.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
