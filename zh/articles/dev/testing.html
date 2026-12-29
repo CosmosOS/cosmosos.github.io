@@ -717,7 +717,7 @@ ALL TESTS PASSED
 </tr>
 <tr>
 <td><code>tcp-connect</code></td>
-<td>将引擎的 TCP 测试服务器连接到内核在端口 5558 上的 TCP 服务器，并执行 <code>TEST_FROM_HOST</code> 回显交换；Network 套件的 <code>TCP_ServerAccept</code> 在 <code>listener.Start()</code> 之后立即发送该请求，使 SYN 在监听器已启动时发出（端口 5558 是一个 <code>hostfwd</code>，slirp 在主机端立即接受连接，并按照自己的重传节奏交付给客户机，先隔 6 秒，再隔 12 秒：按时钟发起的连接会错过启动较晚的监听器，#3361）</td>
+<td>将引擎的 TCP 测试服务器连接到内核在端口 5558 上的 TCP 服务器，并执行 <code>TEST_FROM_HOST</code> 回显交换；Network 套件的 <code>TCP_ServerAccept</code> 在 <code>listener.Start()</code> 之后立即发送该请求，使 SYN 在监听器已启动时发出（端口 5558 是一个 <code>hostfwd</code>，无论客户机是否在监听，slirp 都会在主机端立即接受连接，而内核会拒绝发往无人监听端口的 SYN：按时钟发起的连接会错过启动较晚的监听器，#3361）</td>
 </tr>
 <tr>
 <td><code>tcp-halfclose</code></td>

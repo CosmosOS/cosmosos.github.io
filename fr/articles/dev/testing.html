@@ -717,7 +717,7 @@ ALL TESTS PASSED
 </tr>
 <tr>
 <td><code>tcp-connect</code></td>
-<td>Connecte le serveur de test TCP du moteur au serveur TCP du noyau sur le port 5558 et exécute l'échange d'écho <code>TEST_FROM_HOST</code> ; le <code>TCP_ServerAccept</code> de la suite Network l'envoie juste après <code>listener.Start()</code>, si bien que le SYN part pendant que l'écouteur est actif (le port 5558 est un <code>hostfwd</code>, que slirp accepte immédiatement côté hôte et livre à l'invité selon son propre calendrier de retransmission, à 6 puis 12 s d'intervalle : une connexion effectuée selon une horloge manquait un écouteur apparu tardivement, #3361)</td>
+<td>Connecte le serveur de test TCP du moteur au serveur TCP du noyau sur le port 5558 et exécute l'échange d'écho <code>TEST_FROM_HOST</code> ; le <code>TCP_ServerAccept</code> de la suite Network l'envoie juste après <code>listener.Start()</code>, si bien que le SYN part pendant que l'écouteur est actif (le port 5558 est un <code>hostfwd</code>, que slirp accepte immédiatement côté hôte, que l'invité écoute ou non, alors que le noyau refuse un SYN vers un port que personne n'écoute : une connexion lancée à heure fixe manque un écouteur qui démarre tard, #3361)</td>
 </tr>
 <tr>
 <td><code>tcp-halfclose</code></td>

@@ -687,7 +687,7 @@ ALL TESTS PASSED
 </tr>
 <tr>
 <td><code>tcp-connect</code></td>
-<td>Connects the engine's TCP test server to the kernel's TCP server on port 5558 and runs the <code>TEST_FROM_HOST</code> echo exchange; the Network suite's <code>TCP_ServerAccept</code> sends it right after <code>listener.Start()</code>, so the SYN leaves while the listener is up (port 5558 is a <code>hostfwd</code>, which slirp accepts on the host side at once and delivers to the guest on its own retransmit schedule, 6 then 12 s apart: a connect made on a clock missed a listener that came up late, #3361)</td>
+<td>Connects the engine's TCP test server to the kernel's TCP server on port 5558 and runs the <code>TEST_FROM_HOST</code> echo exchange; the Network suite's <code>TCP_ServerAccept</code> sends it right after <code>listener.Start()</code>, so the SYN leaves while the listener is up (port 5558 is a <code>hostfwd</code>, which slirp accepts on the host side at once, whether or not the guest listens, while the kernel refuses a SYN to a port nobody listens on: a connect made on a clock misses a listener that comes up late, #3361)</td>
 </tr>
 <tr>
 <td><code>tcp-halfclose</code></td>
