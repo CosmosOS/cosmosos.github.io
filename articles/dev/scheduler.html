@@ -144,7 +144,7 @@
 </tr>
 <tr>
 <td><code>_exceptionDispatchState</code></td>
-<td>The exception dispatcher's state for the thread, which throws, unwinds and catches on its own stack: the head of its ExInfo chain, its guard against a throw from inside a dispatch, and the funclets running on it. <code>ExceptionHelper.State</code> reads it by ref, and the boot code uses the dispatcher's own before it is a scheduler thread (valentinbreiz/nativeaot-patcher#440)</td>
+<td>The exception dispatcher's state for the thread, which throws, unwinds and catches on its own stack: the head of its ExInfo chain, which holds the throws in flight and the funclet running for each, and its guard against a throw from inside a dispatch. <code>ExceptionHelper.State</code> reads it by ref, and the boot code uses the dispatcher's own before it is a scheduler thread (valentinbreiz/nativeaot-patcher#440)</td>
 </tr>
 <tr>
 <td><code>SchedulerData</code></td>

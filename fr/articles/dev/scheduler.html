@@ -148,7 +148,7 @@
 </tr>
 <tr>
 <td><code>_exceptionDispatchState</code></td>
-<td>L'état du répartiteur d'exceptions pour ce thread, qui lance, déroule et intercepte ses exceptions sur sa propre pile : la tête de sa chaîne ExInfo, sa garde contre un lancement depuis l'intérieur d'une répartition, et les funclets qui s'exécutent dessus. <code>ExceptionHelper.State</code> le lit par référence, et le code de démarrage utilise l'état propre du répartiteur tant qu'il n'est pas encore un thread de l'ordonnanceur (valentinbreiz/nativeaot-patcher#440)</td>
+<td>L'état du répartiteur d'exceptions pour ce thread, qui lance, déroule et intercepte ses exceptions sur sa propre pile : la tête de sa chaîne ExInfo, qui contient les lancements en cours et le funclet qui s'exécute pour chacun, et sa garde contre un lancement depuis l'intérieur d'une répartition. <code>ExceptionHelper.State</code> le lit par référence, et le code de démarrage utilise l'état propre du répartiteur tant qu'il n'est pas encore un thread de l'ordonnanceur (valentinbreiz/nativeaot-patcher#440)</td>
 </tr>
 <tr>
 <td><code>SchedulerData</code></td>
