@@ -297,7 +297,7 @@
 <h2 id="outputs">Outputs</h2>
 <ul>
 <li>Patched app assembly: <code>$(IntermediateOutputPath)/cosmos/$(AssemblyName)_patched.dll</code>, the main project output after plug application.</li>
-<li>Reference assemblies for ILC: <code>$(IntermediateOutputPath)/cosmos/ref/*.dll</code>, patched where plugs apply; otherwise copied unmodified for resolution.</li>
+<li>Reference assemblies for ILC: <code>$(IntermediateOutputPath)/cosmos/ref/*.dll</code>, patched where plugs apply; otherwise copied unmodified for resolution. An assembly that has a PDB has it beside it here too: ILC writes no debug information for a method whose symbols it does not find.</li>
 <li>Cache keys: <code>$(IntermediateOutputPath)/cosmos/.patcher-hash</code>, one line per patched output, with the key of the inputs it was patched from.</li>
 <li>Intermediate directories are created on demand under <code>$(IntermediateOutputPath)/cosmos/</code>.</li>
 </ul>
