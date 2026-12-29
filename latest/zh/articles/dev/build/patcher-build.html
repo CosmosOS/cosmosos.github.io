@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/zh/articles/dev/build/patcher-build.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/zh/articles/dev/build/patcher-build.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -305,7 +305,7 @@
 <h2 id="输出">输出</h2>
 <ul>
 <li>修补后的应用程序集：<code>$(IntermediateOutputPath)/cosmos/$(AssemblyName)_patched.dll</code>，即应用 plug 之后的项目主输出。</li>
-<li>供 ILC 使用的引用程序集：<code>$(IntermediateOutputPath)/cosmos/ref/*.dll</code>，有 plug 适用时会被修补；否则原样复制，供解析使用。</li>
+<li>供 ILC 使用的引用程序集：<code>$(IntermediateOutputPath)/cosmos/ref/*.dll</code>，有 plug 适用时会被修补；否则原样复制，供解析使用。有 PDB 的程序集，其 PDB 在这里也放在它旁边：如果 ILC 找不到某个方法的符号，就不会为该方法写入调试信息。</li>
 <li>缓存键：<code>$(IntermediateOutputPath)/cosmos/.patcher-hash</code>，每个修补输出占一行，记录修补该输出时所用输入的键。</li>
 <li>中间目录会在 <code>$(IntermediateOutputPath)/cosmos/</code> 下按需创建。</li>
 </ul>
@@ -324,7 +324,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/zh/articles/dev/build/patcher-build.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/zh/articles/dev/build/patcher-build.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

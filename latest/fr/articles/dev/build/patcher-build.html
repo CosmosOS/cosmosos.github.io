@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/fr/articles/dev/build/patcher-build.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/fr/articles/dev/build/patcher-build.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -305,7 +305,7 @@
 <h2 id="sorties">Sorties</h2>
 <ul>
 <li>Assembly applicatif patché : <code>$(IntermediateOutputPath)/cosmos/$(AssemblyName)_patched.dll</code>, la sortie principale du projet après application des plugs.</li>
-<li>Assemblies de référence pour ILC : <code>$(IntermediateOutputPath)/cosmos/ref/*.dll</code>, patchés là où des plugs s'appliquent ; sinon copiés sans modification pour la résolution.</li>
+<li>Assemblies de référence pour ILC : <code>$(IntermediateOutputPath)/cosmos/ref/*.dll</code>, patchés là où des plugs s'appliquent ; sinon copiés sans modification pour la résolution. Un assembly qui a un PDB l'a aussi à côté de lui ici : ILC n'écrit aucune information de débogage pour une méthode dont il ne trouve pas les symboles.</li>
 <li>Clés de cache : <code>$(IntermediateOutputPath)/cosmos/.patcher-hash</code>, une ligne par sortie patchée, avec la clé des entrées à partir desquelles elle a été patchée.</li>
 <li>Les répertoires intermédiaires sont créés à la demande sous <code>$(IntermediateOutputPath)/cosmos/</code>.</li>
 </ul>
@@ -324,7 +324,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/fr/articles/dev/build/patcher-build.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/fr/articles/dev/build/patcher-build.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

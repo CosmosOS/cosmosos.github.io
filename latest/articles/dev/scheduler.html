@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/articles/dev/scheduler.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/articles/dev/scheduler.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -144,7 +144,7 @@
 </tr>
 <tr>
 <td><code>_exceptionDispatchState</code></td>
-<td>The exception dispatcher's state for the thread, which throws, unwinds and catches on its own stack: the head of its ExInfo chain, its guard against a throw from inside a dispatch, and the funclets running on it. <code>ExceptionHelper.State</code> reads it by ref, and the boot code uses the dispatcher's own before it is a scheduler thread (valentinbreiz/nativeaot-patcher#440)</td>
+<td>The exception dispatcher's state for the thread, which throws, unwinds and catches on its own stack: the head of its ExInfo chain, which holds the throws in flight and the funclet running for each, and its guard against a throw from inside a dispatch. <code>ExceptionHelper.State</code> reads it by ref, and the boot code uses the dispatcher's own before it is a scheduler thread (valentinbreiz/nativeaot-patcher#440)</td>
 </tr>
 <tr>
 <td><code>SchedulerData</code></td>
@@ -742,7 +742,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/articles/dev/scheduler.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/articles/dev/scheduler.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

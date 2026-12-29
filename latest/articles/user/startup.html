@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/articles/user/startup.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/articles/user/startup.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -165,7 +165,7 @@
 <p>To write it in Visual Basic, see <a href="visual-basic.html">Visual Basic kernels</a>.</p>
 </div>
 <p data-audio="02022070ff3d0f7b">The ISO is <code>output-x64/MyKernel.iso</code> for x64 and <code>output-arm64/MyKernel.iso</code> for ARM64. <code>cosmos run</code> boots it in QEMU, with <code>-a arm64</code> for the ARM64 one. Without <code>-a</code>, <code>cosmos build</code> builds for the architecture of your machine.</p>
-<p data-audio="4fcf2ab331e1e94f">The kernel class is in <code>Kernel.cs</code>. The template's version answers a few commands. The smallest kernel only echoes what you type:</p>
+<p data-audio="c12cda1d091314cf">The kernel class is in <code>Kernel.cs</code>. The template's version answers a few commands. To start from empty methods instead, create the kernel with <code>cosmos new MyKernel -t blank</code>, or add <code>--blank</code> to the <code>dotnet new</code> command. The smallest kernel only echoes what you type:</p>
 <pre><code class="lang-csharp">using System;
 using Sys = Cosmos.Kernel.System;
 
@@ -308,7 +308,7 @@ public class Kernel : Sys.Kernel
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/articles/user/startup.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/articles/user/startup.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

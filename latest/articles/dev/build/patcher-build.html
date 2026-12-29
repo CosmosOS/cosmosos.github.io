@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/articles/dev/build/patcher-build.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/articles/dev/build/patcher-build.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -297,7 +297,7 @@
 <h2 id="outputs">Outputs</h2>
 <ul>
 <li>Patched app assembly: <code>$(IntermediateOutputPath)/cosmos/$(AssemblyName)_patched.dll</code>, the main project output after plug application.</li>
-<li>Reference assemblies for ILC: <code>$(IntermediateOutputPath)/cosmos/ref/*.dll</code>, patched where plugs apply; otherwise copied unmodified for resolution.</li>
+<li>Reference assemblies for ILC: <code>$(IntermediateOutputPath)/cosmos/ref/*.dll</code>, patched where plugs apply; otherwise copied unmodified for resolution. An assembly that has a PDB has it beside it here too: ILC writes no debug information for a method whose symbols it does not find.</li>
 <li>Cache keys: <code>$(IntermediateOutputPath)/cosmos/.patcher-hash</code>, one line per patched output, with the key of the inputs it was patched from.</li>
 <li>Intermediate directories are created on demand under <code>$(IntermediateOutputPath)/cosmos/</code>.</li>
 </ul>
@@ -315,7 +315,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.108/docs/articles/dev/build/patcher-build.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/articles/dev/build/patcher-build.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>
