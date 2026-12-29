@@ -622,7 +622,7 @@ ALL TESTS PASSED
 <tr>
 <td><code>TestSuiteEnd</code></td>
 <td>105</td>
-<td><code>[Total: 2 LE][Passed: 2 LE][Failed: 2 LE]</code></td>
+<td><code>[Total: 2 LE][Passed: 2 LE][Failed: 2 LE][Skipped: 2 LE]</code></td>
 <td>Envoyée une fois, à la fin de la suite de tests</td>
 </tr>
 <tr>
@@ -661,13 +661,15 @@ ALL TESTS PASSED
 → TestPass        (testNumber=2, durationMs=12)
 → TestStart       (testNumber=3, testName=&quot;Test_IntegerComparison&quot;)
 → TestPass        (testNumber=3, durationMs=10)
-→ TestSuiteEnd    (total=3, passed=3, failed=0)
+→ TestSuiteEnd    (total=3, passed=3, failed=0, skipped=0)
 → [0xDE 0xAD 0xBE 0xEF 0xCA 0xFE 0xBA 0xBE]  ← termination marker
 </code></pre>
 <p><a id="parser"></a></p>
 <h3 id="analyseur">Analyseur</h3>
 <p><code>tests/Cosmos.TestRunner.Engine/Protocol/UartMessageParser.cs</code> lit le journal UART brut capturé par QEMU (<code>uart-output.log</code>), y recherche octet par octet la signature magique, valide l'octet de commande et la longueur, puis transmet le message à la fonction d'analyse appropriée.</p>
-<p>Détection de corruption : la charge utile de <code>TestSuiteEnd</code> est validée en vérifiant <code>total == passed + failed</code>. Si cet invariant n'est pas respecté (par exemple parce qu'une interruption de minuteur intercalée a corrompu des octets UART), le message de fin est ignoré et les résultats se rabattent sur les compteurs suivis individuellement.</p>
+<p>Détection de corruption : la charge utile de <code>TestSuiteEnd</code> est validée en vérifiant <code>total == passed + failed + skipped</code>. Si cet invariant n'est pas respecté (par exemple parce qu'une interruption de minuteur intercalée a corrompu des octets UART), le message de fin est ignoré et les résultats se rabattent sur les compteurs suivis individuellement.</p>
+<p>Le moteur lit des charges utiles de 1 024 octets au plus, sauf pour <code>CoverageData</code>, et écarte une trame plus longue comme du bruit. <code>TestRunner</code> coupe donc un message trop long, qu'il s'agisse d'un échec ou d'un test ignoré, et le termine par <code>... (cut)</code>.</p>
+<p>Un échec dont la trame s'est perdue fait quand même échouer l'exécution. Quand <code>TestSuiteEnd</code> compte plus de tests en échec que le journal n'en contient, le moteur met en échec tous les tests sans résultat, ou ajoute une entrée <code>Lost failure</code> s'ils en ont tous un.</p>
 <p><a id="host-requests"></a></p>
 <h3 id="requêtes-à-lhôte">Requêtes à l'hôte</h3>
 <p>Un test appelle <code>TR.RequestHost(request)</code> lorsqu'il a besoin que la machine soit modifiée sous lui, ou que l'hôte agisse, et le moteur exécute la requête dès que la trame apparaît sur l'UART, via le moniteur QMP de QEMU pour les requêtes qui portent sur la machine et via son propre serveur de test TCP pour <code>tcp-connect</code> et <code>tcp-halfclose</code> :</p>
