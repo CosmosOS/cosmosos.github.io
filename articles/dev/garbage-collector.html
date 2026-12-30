@@ -510,7 +510,7 @@
     S5 --&gt;|found| OK
     S5 --&gt;|none| FAIL
 </code></pre>
-<p><code>TlabSize</code> is 8 KiB. Step 3 is what keeps a partially live segment usable: after a sweep, surviving objects chop the free space into blocks smaller than 8 KiB, so a refill that insisted on a full-size TLAB would always fail there and grow the heap instead; taking the largest block whole as a smaller-than-usual TLAB recycles that space.</p>
+<p><code>TlabSize</code> is 8 KiB. Step 3 is what keeps a partially live segment usable: after a sweep, surviving objects chop the free space into blocks smaller than 8 KiB, so a refill that insisted on a full-size TLAB would always fail there and grow the heap instead; taking the largest block whole as a smaller-than-usual TLAB recycles that space. The search gives up after 16 blocks too small for the object (<code>MaxUnfitBlocks</code>), because the size class it starts from can hold thousands of small TLAB tails, and walking them all would make every refill slower than the last.</p>
 <p>Note the overall ordering: the heap grows before a collection is attempted. <code>Collect</code> only runs once the page allocator itself has nothing left to give, and if the refill retry after it also fails, allocation returns null.</p>
 <h3 id="free-lists">Free lists</h3>
 <p>In a non-moving collector the space the sweep reclaims stays where it is, scattered between the surviving objects, and bump allocation cannot reach it: the <code>Bump</code> cursor only advances into untouched space. The free lists are how that scattered space gets used again. Every hole the sweep finds, and every returned TLAB tail, is filed as a <a href="#freeblock">FreeBlock</a>, and TLAB refills draw from these lists before touching fresh segment space.</p>
@@ -777,7 +777,7 @@
 <p>Retiring the conservative path is the keystone: once every thread can be scanned precisely, relocation stops being impossible, and compaction or generations become design options rather than non-starters.</p>
 <hr>
 <h2 id="tests">Tests</h2>
-<p>The kernel test suite in <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> runs 100 tests (<code>make test KERNEL=GarbageCollector</code>). Highlights:</p>
+<p>The kernel test suite in <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> runs 101 tests (<code>make test KERNEL=GarbageCollector</code>). Highlights:</p>
 <ul>
 <li>exact collection accounting (<code>GC_CollectBasic</code>, <code>GC_UnreachableExactCount</code>),</li>
 <li>weak and dependent handle behavior (<code>GC_WeakReference</code>, <code>GC_DependentHandle</code>, <code>GC_DependentHandleCleanup</code>), and the handle store growing under two threads at once (<code>GC_HandleStore_ConcurrentSegmentGrowth</code>),</li>
@@ -788,7 +788,7 @@
 <li>objects of a type the type loader builds while the kernel runs (<code>GC_RuntimeBuiltType_*</code>, in <code>RuntimeBuiltTypeTests.cs</code>): marked and kept with what they reference, found behind an interior pointer, kept on the pinned heap, and stepped over by the sweep by their size,</li>
 <li>multithreaded allocation under repeated collections (<code>GC_MultithreadChurnUnderCollect</code>),</li>
 <li>a collection run by a worker thread while the main thread, on the bootloader stack, is switched out (<code>GC_CollectFromWorkerThread</code>),</li>
-<li>TLAB accounting and gap stamping (<code>GC_TLAB_*</code>),</li>
+<li>TLAB accounting, gap stamping and the cost of a refill beside small gaps (<code>GC_TLAB_*</code>),</li>
 <li>the memory info wiring (<code>GC_Info_*</code>),</li>
 <li>finalization on the collecting thread (<code>GC_Finalizer_*</code>, in <code>FinalizerTests.cs</code>): finalizers run once per registration and only for unreachable objects, resurrection, suppression and re-registration (the suppressed flag beside the thin lock, left stale in a recycled header word, and on an object a collection dropped), the order against weak and dependent handles, finalizers that allocate, collect or throw, allocations made with interrupts masked, and the pending count and <code>GC.MaxGeneration</code>,</li>
 <li>the finalizer thread (<code>GC_FinalizerThread_*</code>, in <code>FinalizerThreadTests.cs</code>, and <code>GC_FinalizerThread_OnByDefault</code> first of all, which checks <code>Kernel.Start</code> turned it on and turns it off for the cells that check the collecting thread): starting, stopping and restarting it, waiting for its passes, including one a stop cuts into, and the same finalizer behavior run from that thread.</li>

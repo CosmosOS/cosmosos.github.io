@@ -525,7 +525,7 @@
     S5 --&gt;|found| OK
     S5 --&gt;|none| FAIL
 </code></pre>
-<p><code>TlabSize</code> vaut 8 Kio. L'étape 3 est ce qui garde utilisable un segment partiellement vivant : après un balayage, les objets survivants découpent l'espace libre en blocs de moins de 8 Kio, si bien qu'une recharge qui exigerait un TLAB de taille normale échouerait toujours à cet endroit et agrandirait le tas à la place ; prendre le plus grand bloc entier comme TLAB plus petit que d'habitude recycle cet espace.</p>
+<p><code>TlabSize</code> vaut 8 Kio. L'étape 3 est ce qui garde utilisable un segment partiellement vivant : après un balayage, les objets survivants découpent l'espace libre en blocs de moins de 8 Kio, si bien qu'une recharge qui exigerait un TLAB de taille normale échouerait toujours à cet endroit et agrandirait le tas à la place ; prendre le plus grand bloc entier comme TLAB plus petit que d'habitude recycle cet espace. La recherche abandonne après 16 blocs trop petits pour l'objet (<code>MaxUnfitBlocks</code>) : la classe de taille par laquelle elle commence peut contenir des milliers de petites fins de TLAB, et les parcourir toutes rendrait chaque recharge plus lente que la précédente.</p>
 <p>Notez l'ordre général : le tas grandit avant toute tentative de collecte. <code>Collect</code> ne s'exécute qu'une fois que l'allocateur de pages lui-même n'a plus rien à donner, et si la nouvelle tentative de recharge qui la suit échoue aussi, l'allocation renvoie null.</p>
 <p><a id="free-lists"></a></p>
 <h3 id="listes-de-blocs-libres">Listes de blocs libres</h3>
@@ -804,7 +804,7 @@
 <p>Retirer le chemin conservateur est la clé de voûte : une fois que chaque thread pourra être parcouru précisément, le déplacement cessera d'être impossible, et le compactage ou les générations deviendront des options de conception plutôt que des impasses.</p>
 <hr>
 <h2 id="tests">Tests</h2>
-<p>La suite de tests du noyau dans <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> exécute 100 tests (<code>make test KERNEL=GarbageCollector</code>). Points saillants :</p>
+<p>La suite de tests du noyau dans <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> exécute 101 tests (<code>make test KERNEL=GarbageCollector</code>). Points saillants :</p>
 <ul>
 <li>comptabilité exacte des collectes (<code>GC_CollectBasic</code>, <code>GC_UnreachableExactCount</code>),</li>
 <li>comportement des handles faibles et dépendants (<code>GC_WeakReference</code>, <code>GC_DependentHandle</code>, <code>GC_DependentHandleCleanup</code>), et magasin de handles qui grandit sous deux threads à la fois (<code>GC_HandleStore_ConcurrentSegmentGrowth</code>),</li>
@@ -815,7 +815,7 @@
 <li>objets d'un type que le chargeur de types construit pendant que le noyau tourne (<code>GC_RuntimeBuiltType_*</code>, dans <code>RuntimeBuiltTypeTests.cs</code>) : marqués et conservés avec ce qu'ils référencent, retrouvés derrière un pointeur intérieur, conservés sur le tas épinglé, et enjambés par le balayage selon leur taille,</li>
 <li>allocation multithread sous des collectes répétées (<code>GC_MultithreadChurnUnderCollect</code>),</li>
 <li>une collecte lancée par un thread de travail pendant que le thread principal, sur la pile du chargeur d'amorçage, n'est pas en cours d'exécution (<code>GC_CollectFromWorkerThread</code>),</li>
-<li>comptabilité des TLAB et estampillage des trous (<code>GC_TLAB_*</code>),</li>
+<li>comptabilité des TLAB, estampillage des trous et coût d'une recharge à côté de petits trous (<code>GC_TLAB_*</code>),</li>
 <li>câblage des informations mémoire (<code>GC_Info_*</code>),</li>
 <li>finalisation sur le thread qui collecte (<code>GC_Finalizer_*</code>, dans <code>FinalizerTests.cs</code>) : finaliseurs exécutés une fois par inscription et seulement pour les objets inatteignables, résurrection, annulation et réinscription (l'indicateur d'annulation à côté du verrou léger, laissé périmé dans un mot d'en-tête recyclé, et sur un objet qu'une collecte a retiré), l'ordre par rapport aux handles faibles et dépendants, les finaliseurs qui allouent, lancent une collecte ou lèvent une exception, les allocations effectuées avec les interruptions masquées, ainsi que le nombre d'objets en attente et <code>GC.MaxGeneration</code>,</li>
 <li>le thread de finalisation (<code>GC_FinalizerThread_*</code>, dans <code>FinalizerThreadTests.cs</code>, et avant tout <code>GC_FinalizerThread_OnByDefault</code>, qui vérifie que <code>Kernel.Start</code> l'a activé et le désactive pour les cellules qui testent le thread qui collecte) : son démarrage, son arrêt et son redémarrage, l'attente de ses passes, y compris une passe interrompue par un arrêt, et le même comportement des finaliseurs exécuté depuis ce thread.</li>
