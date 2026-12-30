@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/zh/articles/dev/testing.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/zh/articles/dev/testing.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -622,7 +622,7 @@ ALL TESTS PASSED
 <tr>
 <td><code>TestSuiteEnd</code></td>
 <td>105</td>
-<td><code>[Total: 2 LE][Passed: 2 LE][Failed: 2 LE]</code></td>
+<td><code>[Total: 2 LE][Passed: 2 LE][Failed: 2 LE][Skipped: 2 LE]</code></td>
 <td>测试套件结束时发送一次</td>
 </tr>
 <tr>
@@ -661,13 +661,15 @@ ALL TESTS PASSED
 → TestPass        (testNumber=2, durationMs=12)
 → TestStart       (testNumber=3, testName=&quot;Test_IntegerComparison&quot;)
 → TestPass        (testNumber=3, durationMs=10)
-→ TestSuiteEnd    (total=3, passed=3, failed=0)
+→ TestSuiteEnd    (total=3, passed=3, failed=0, skipped=0)
 → [0xDE 0xAD 0xBE 0xEF 0xCA 0xFE 0xBA 0xBE]  ← termination marker
 </code></pre>
 <p><a id="parser"></a></p>
 <h3 id="解析器">解析器</h3>
 <p><code>tests/Cosmos.TestRunner.Engine/Protocol/UartMessageParser.cs</code> 读取 QEMU 捕获的原始 UART 日志（<code>uart-output.log</code>），逐字节扫描魔数签名，验证命令字节和长度，然后分派给相应的解析辅助函数。</p>
-<p>损坏检测：通过检查 <code>total == passed + failed</code> 来验证 <code>TestSuiteEnd</code> 的负载。如果该不变式不成立（例如定时器中断穿插导致 UART 字节损坏），则忽略结束消息，结果回退为逐个跟踪的计数器。</p>
+<p>损坏检测：通过检查 <code>total == passed + failed + skipped</code> 来验证 <code>TestSuiteEnd</code> 的负载。如果该不变式不成立（例如定时器中断穿插导致 UART 字节损坏），则忽略结束消息，结果回退为逐个跟踪的计数器。</p>
+<p>除 <code>CoverageData</code> 外，引擎最多读取 1,024 字节的负载，更长的帧会被当作噪声丢弃。因此 <code>TestRunner</code> 会截断过长的失败消息或跳过原因，截断后的文本以 <code>... (cut)</code> 结尾。</p>
+<p>即使失败消息的帧丢失，本次运行仍会判为失败。当 <code>TestSuiteEnd</code> 统计的失败测试数多于日志中的失败数时，引擎会把所有没有结果的测试标记为失败；如果每个测试都有结果，则添加一个 <code>Lost failure</code> 条目。</p>
 <p><a id="host-requests"></a></p>
 <h3 id="主机请求">主机请求</h3>
 <p>当测试需要在其运行期间更改机器，或需要主机执行某个操作时，会调用 <code>TR.RequestHost(request)</code>；帧一出现在 UART 上，引擎就会执行该请求：针对机器的请求通过 QEMU 的 QMP 监视器执行，<code>tcp-connect</code> 和 <code>tcp-halfclose</code> 则通过引擎自己的 TCP 测试服务器执行：</p>
@@ -717,7 +719,7 @@ ALL TESTS PASSED
 </tr>
 <tr>
 <td><code>tcp-connect</code></td>
-<td>将引擎的 TCP 测试服务器连接到内核在端口 5558 上的 TCP 服务器，并执行 <code>TEST_FROM_HOST</code> 回显交换；Network 套件的 <code>TCP_ServerAccept</code> 在 <code>listener.Start()</code> 之后立即发送该请求，使 SYN 在监听器已启动时发出（端口 5558 是一个 <code>hostfwd</code>，slirp 在主机端立即接受连接，并按照自己的重传节奏交付给客户机，先隔 6 秒，再隔 12 秒：按时钟发起的连接会错过启动较晚的监听器，#3361）</td>
+<td>将引擎的 TCP 测试服务器连接到内核在端口 5558 上的 TCP 服务器，并执行 <code>TEST_FROM_HOST</code> 回显交换；Network 套件的 <code>TCP_ServerAccept</code> 在 <code>listener.Start()</code> 之后立即发送该请求，使 SYN 在监听器已启动时发出（端口 5558 是一个 <code>hostfwd</code>，无论客户机是否在监听，slirp 都会在主机端立即接受连接，而内核会拒绝发往无人监听端口的 SYN：按时钟发起的连接会错过启动较晚的监听器，#3361）</td>
 </tr>
 <tr>
 <td><code>tcp-halfclose</code></td>
@@ -1003,7 +1005,7 @@ Assert.Fail(&quot;Custom error message&quot;);
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/zh/articles/dev/testing.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/zh/articles/dev/testing.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

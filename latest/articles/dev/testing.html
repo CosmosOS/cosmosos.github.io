@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/articles/dev/testing.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/articles/dev/testing.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -595,7 +595,7 @@ ALL TESTS PASSED
 <tr>
 <td><code>TestSuiteEnd</code></td>
 <td>105</td>
-<td><code>[Total: 2 LE][Passed: 2 LE][Failed: 2 LE]</code></td>
+<td><code>[Total: 2 LE][Passed: 2 LE][Failed: 2 LE][Skipped: 2 LE]</code></td>
 <td>Sent once when the test suite ends</td>
 </tr>
 <tr>
@@ -633,12 +633,14 @@ ALL TESTS PASSED
 → TestPass        (testNumber=2, durationMs=12)
 → TestStart       (testNumber=3, testName=&quot;Test_IntegerComparison&quot;)
 → TestPass        (testNumber=3, durationMs=10)
-→ TestSuiteEnd    (total=3, passed=3, failed=0)
+→ TestSuiteEnd    (total=3, passed=3, failed=0, skipped=0)
 → [0xDE 0xAD 0xBE 0xEF 0xCA 0xFE 0xBA 0xBE]  ← termination marker
 </code></pre>
 <h3 id="parser">Parser</h3>
 <p><code>tests/Cosmos.TestRunner.Engine/Protocol/UartMessageParser.cs</code> reads the raw UART log captured by QEMU (<code>uart-output.log</code>), scans byte-by-byte for the magic signature, validates the command byte and length, then dispatches to the appropriate parse helper.</p>
-<p>Corruption detection: the <code>TestSuiteEnd</code> payload is validated by checking <code>total == passed + failed</code>. If this invariant does not hold (e.g. due to a timer-interrupt interleave corrupting UART bytes), the end message is ignored and results fall back to the individually tracked counters.</p>
+<p>Corruption detection: the <code>TestSuiteEnd</code> payload is validated by checking <code>total == passed + failed + skipped</code>. If this invariant does not hold (e.g. due to a timer-interrupt interleave corrupting UART bytes), the end message is ignored and results fall back to the individually tracked counters.</p>
+<p>The engine reads payloads of up to 1,024 bytes, <code>CoverageData</code> excepted, and drops a longer frame as noise. <code>TestRunner</code> therefore cuts a longer failure message or skip reason, which then ends in <code>... (cut)</code>.</p>
+<p>A failure whose frame is lost still fails the run. When <code>TestSuiteEnd</code> counts more failed tests than the log holds, the engine fails every test that has no result, or adds a <code>Lost failure</code> entry when they all have one.</p>
 <h3 id="host-requests">Host Requests</h3>
 <p>A test calls <code>TR.RequestHost(request)</code> when it needs the machine changed under it, or the host to act, and the engine carries the request out as soon as the frame shows up on the UART, through QEMU's QMP monitor for the machine requests and through its own TCP test server for <code>tcp-connect</code> and <code>tcp-halfclose</code>:</p>
 <table>
@@ -687,7 +689,7 @@ ALL TESTS PASSED
 </tr>
 <tr>
 <td><code>tcp-connect</code></td>
-<td>Connects the engine's TCP test server to the kernel's TCP server on port 5558 and runs the <code>TEST_FROM_HOST</code> echo exchange; the Network suite's <code>TCP_ServerAccept</code> sends it right after <code>listener.Start()</code>, so the SYN leaves while the listener is up (port 5558 is a <code>hostfwd</code>, which slirp accepts on the host side at once and delivers to the guest on its own retransmit schedule, 6 then 12 s apart: a connect made on a clock missed a listener that came up late, #3361)</td>
+<td>Connects the engine's TCP test server to the kernel's TCP server on port 5558 and runs the <code>TEST_FROM_HOST</code> echo exchange; the Network suite's <code>TCP_ServerAccept</code> sends it right after <code>listener.Start()</code>, so the SYN leaves while the listener is up (port 5558 is a <code>hostfwd</code>, which slirp accepts on the host side at once, whether or not the guest listens, while the kernel refuses a SYN to a port nobody listens on: a connect made on a clock misses a listener that comes up late, #3361)</td>
 </tr>
 <tr>
 <td><code>tcp-halfclose</code></td>
@@ -957,7 +959,7 @@ Only the first failure per test is recorded; subsequent assertions in the same <
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/articles/dev/testing.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/articles/dev/testing.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

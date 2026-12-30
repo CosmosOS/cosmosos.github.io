@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/zh/articles/dev/plugs.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/zh/articles/dev/plugs.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -124,39 +124,38 @@
 <h3 id="plug-1"><code>[Plug]</code></h3>
 <p>指定目标类型：当该类型可公开访问时，写成 <code>typeof(...)</code>；对于内部类型，则写成完全限定名字符串（<code>[Plug(&quot;Internal.Runtime.CompilerHelpers.StartupCodeHelpers&quot;)]</code>）。<code>IsOptional = true</code> 会在编译中不存在目标类型时静默跳过该 plug；非可选 plug 的 <code>TargetName</code> 拼写错误会导致构建失败。参见 <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.API/Attributes/PlugAttribute.cs">PlugAttribute.cs</a>。</p>
 <h3 id="plugmember"><code>[PlugMember]</code></h3>
-<p>替换名称和签名都与 plug 成员相匹配的目标成员。字符串参数会覆盖按名称进行的匹配，构造函数和属性访问器就是这样指定的：<code>[PlugMember(&quot;.ctor&quot;)]</code>、<code>[PlugMember(&quot;get_Address&quot;)]</code>。签名必须与目标成员完全一致，只有实例成员多出一处，见下文；签名不匹配意味着 patcher 无法接入该成员。参见 <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.API/Attributes/PlugMemberAttribute.cs">PlugMemberAttribute.cs</a>。</p>
+<p>替换名称和签名都与 plug 成员相匹配的目标成员。字符串参数会覆盖按名称进行的匹配，构造函数和属性访问器就是这样指定的：<code>[PlugMember(&quot;.ctor&quot;)]</code>、<code>[PlugMember(&quot;get_Client&quot;)]</code>。签名必须与目标成员完全一致，只有实例成员多出一处，见下文；签名不匹配意味着 patcher 无法接入该成员。参见 <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.API/Attributes/PlugMemberAttribute.cs">PlugMemberAttribute.cs</a>。</p>
 <h3 id="platformspecific"><code>[PlatformSpecific]</code></h3>
 <p>在打补丁时将 plug 类或成员限定于特定架构：<code>[PlatformSpecific(PlatformArchitecture.X64)]</code>。参见 <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.API/Attributes/PlatformSpecificAttribute.cs">PlatformSpecificAttribute.cs</a>。</p>
 <hr>
 <p><a id="the-athis-convention"></a></p>
 <h2 id="athis-约定"><code>aThis</code> 约定</h2>
 <p>Plug 类是静态类，因此实例成员由一个静态方法替换，该方法的第一个参数是目标实例，按约定命名为 <code>aThis</code>。patcher 会把对 <code>this</code> 的引用重新指向这个参数：</p>
-<pre><code class="lang-csharp">using System.Net;
+<pre><code class="lang-csharp">using System.Net.Sockets;
 using Cosmos.Build.API.Attributes;
 
-namespace Cosmos.Kernel.Plugs.System.Net;
+namespace Cosmos.Kernel.Plugs.System.Net.Sockets;
 
-[Plug(typeof(IPEndPoint))]
-public static class IPEndPointPlug
+[Plug(typeof(TcpClient))]
+public static class TcpClientPlug
 {
     [PlugMember(&quot;.ctor&quot;)]
-    public static void Ctor(IPEndPoint aThis, IPAddress address, int port)
+    public static void Ctor(TcpClient aThis, string hostname, int port)
     {
         // runs in place of the target constructor
     }
 
-    [PlugMember(&quot;get_Address&quot;)]
-    public static IPAddress? get_Address(IPEndPoint aThis)
+    [PlugMember(&quot;get_Client&quot;)]
+    public static Socket? get_Client(TcpClient aThis)
     {
         // runs in place of the property getter
         return null;
     }
 
     [PlugMember]
-    public static long Seek(IPEndPoint aThis, long offset)
+    public static void Connect(TcpClient aThis, string hostname, int port)
     {
         // instance method: name and remaining signature match the target
-        return 0;
     }
 
     [PlugMember]
@@ -172,7 +171,7 @@ public static class IPEndPointPlug
 <h2 id="访问私有和内部状态">访问私有和内部状态</h2>
 <p>Gen2 的 <code>[Expose]</code>（向目标类型注入新的私有成员）和 <code>[FieldAccess]</code>（将 plug 方法的参数绑定到目标的私有字段）在 gen3 patcher 中尚未实现；移植工作在 <a href="https://github.com/valentinbreiz/nativeaot-patcher/issues/458">#458</a> 中跟踪。在此之前，plug 有两种选择：</p>
 <ul>
-<li><strong>旁路存储。</strong> 把每个实例的状态保存在 plug 类自身中，以实例为键（<a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.Plugs/System/Net/IPEndPointPlug.cs">IPEndPointPlug.cs</a> 就是用字典这样做的）。这种做法完全取代目标的状态，而不是读取它，因此每个涉及该状态的成员都必须用 plug 替换。</li>
+<li><strong>旁路存储。</strong> 把每个实例的状态保存在 plug 类自身中，以实例为键（<a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.Plugs/System/Net/Sockets/TcpClientPlug.cs">TcpClientPlug.cs</a> 就是这样做的，每个值用一个 <code>PlugTable</code>）。这种做法完全取代目标的状态，而不是读取它，因此每个涉及该状态的成员都必须用 plug 替换。遗漏的成员会读取 .NET 声明的字段，而 plug 的构造函数从不设置这些字段。为某个类型编写 plug 之前，请先确认它在没有 plug 的情况下是否已经能正常工作，<code>IPAddress</code> 和 <code>IPEndPoint</code> 就是如此。</li>
 <li><strong><code>[UnsafeAccessor]</code> / <code>[UnsafeAccessorType]</code>。</strong> 运行时的访问器机制可以直接访问私有和内部成员。它是<a href="public-api.html">公共 API 策略</a>中不受支持的应急手段；它能做什么、不能做什么，参见<a href="accessing-internals.html">访问内部成员</a>（特别是：它无法按引用返回一个类型本身不可访问的字段）。</li>
 </ul>
 <hr>
@@ -187,7 +186,7 @@ public static class IPEndPointPlug
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.109/docs/zh/articles/dev/plugs.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/zh/articles/dev/plugs.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

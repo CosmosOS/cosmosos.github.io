@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+      <title>Syst&#232;me de fichiers | Cosmos Gen 3 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Syst&#232;me de fichiers | Cosmos Gen 3 ">
+      
+      
+      <link rel="icon" href="../../images/favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/fr/articles/user/filesystem.md/#L1">
+      <meta name="loc:inThisArticle" content="Dans cet article">
+      <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
+      <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
+      <meta name="loc:tocFilter" content="Filtrer par titre">
+      <meta name="loc:nextArticle" content="Suivant">
+      <meta name="loc:prevArticle" content="Pr&#233;c&#233;dent">
+      <meta name="loc:themeLight" content="Clair">
+      <meta name="loc:themeDark" content="Sombre">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Changer de th&#232;me">
+      <meta name="loc:copy" content="Copier">
+      <meta name="loc:downloadPdf" content="T&#233;l&#233;charger le PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../images/logo.png" alt="Cosmos">
+            Cosmos
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Rechercher" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+
+
+<p><a id="file-system"></a></p>
+<h1 id="système-de-fichiers" data-audio="6560e16d25420fa8">Système de fichiers</h1>
+<p data-audio="6208136c5275c19f">Dans cet article, nous verrons les disques et les fichiers sur Cosmos : donner un disque à votre noyau, y monter un système de fichiers, lire des CD-ROM et des images ISO, partitionner et formater un disque, et manipuler des fichiers une fois un volume monté.</p>
+<p data-audio="8f3857399f006c00">Lire et écrire des fichiers ne demande aucune API propre à Cosmos. Cosmos exécute sans modification le <code>System.IO</code> standard de .NET (<code>File</code>, <code>Directory</code>, <code>FileStream</code>, <code>StreamReader</code>, <code>FileInfo</code> et le reste). La part de Cosmos est l'étape d'avant : votre noyau enregistre un pilote de système de fichiers et monte un volume sur un chemin de style Unix comme <code>/mnt</code>, et dès lors chaque chemin sous <code>/mnt</code> est servi par ce pilote.</p>
+<p data-audio="38aa8c927f8c97d5">Les principales différences si vous venez de Gen2 :</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Gen2</th>
+<th>Gen3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chemins</td>
+<td>Lettres de lecteur DOS (<code>0:\file.txt</code>)</td>
+<td>Chemins Unix (<code>/mnt/file.txt</code>)</td>
+</tr>
+<tr>
+<td>Mise en place</td>
+<td><code>CosmosVFS</code> + <code>VFSManager.RegisterVFS</code></td>
+<td><code>VfsManager.RegisterFileSystem</code> + <code>VfsManager.TryMount</code></td>
+</tr>
+<tr>
+<td>Surface d'API</td>
+<td>Sous-ensemble de <code>System.IO</code> remplacé par des plugs</td>
+<td><code>System.IO</code> complet (flux, motifs d'énumération, <code>FileInfo</code>, ...)</td>
+</tr>
+<tr>
+<td><code>File.Move</code></td>
+<td>Sans plug (copie + suppression)</td>
+<td>Fonctionne, et peut écraser une destination existante</td>
+</tr>
+<tr>
+<td>Systèmes de fichiers</td>
+<td>FAT32 (FAT12/16 en partie), ISO 9660</td>
+<td>FAT12/16/32, ext2, ISO 9660 avec Rock Ridge (lecture seule)</td>
+</tr>
+<tr>
+<td>Fichiers sur l'ISO</td>
+<td>Un dossier <code>isoFiles</code> dans le projet</td>
+<td>Le même dossier <code>isoFiles</code>, plus des éléments <code>CosmosIsoFile</code> (<a href="filesystem-iso.html#ship-files-on-the-boot-iso">Livrer des fichiers sur l'ISO de démarrage</a>)</td>
+</tr>
+</tbody>
+</table>
+<p data-audio="ff230405dea2e79d">Chaque étape, du disque jusqu'à vos fichiers, a sa propre page :</p>
+<ul>
+<li data-audio="56ede4232167a3e4"><a href="filesystem-disks.html">Disques</a> donne ses disques à votre noyau.</li>
+<li data-audio="0637bd085cac8e7c"><a href="filesystem-mount.html">Monter un système de fichiers</a> enregistre un pilote de système de fichiers et monte une partition, ou un disque RAM.</li>
+<li data-audio="8599fff64f27e684"><a href="filesystem-iso.html">CD-ROM et images ISO</a> lit un volume ISO 9660, depuis un lecteur de CD ou depuis une image, et livre des fichiers sur l'ISO de démarrage de votre noyau.</li>
+<li data-audio="76f6c5136fd708c8"><a href="filesystem-partitions.html">Partitionner et formater</a> écrit une table de partitions sur un disque et formate une partition.</li>
+<li data-audio="cdc937ab689366c6"><a href="filesystem-files.html">Manipuler des fichiers</a> liste, lit, écrit, copie, déplace et supprime des fichiers avec <code>System.IO</code>.</li>
+<li data-audio="90597d294778c7e9"><a href="filesystem-compression.html">Fichiers compressés</a> lit des données gzip, zlib, DEFLATE et Brotli.</li>
+</ul>
+<p data-audio="3b88ec4711f76b3c"><strong>Essayez d'abord dans une machine virtuelle.</strong> Partitionner et formater écrivent directement sur le disque, sans rien à confirmer ni rien à annuler, si bien que sur du vrai matériel un décalage en secteurs erroné détruit tout ce que contenait le disque. <code>cosmos run</code> donne à QEMU une image disque que vous pouvez jeter, et un disque virtuel VMware ou VirtualBox est tout aussi jetable.</p>
+<div class="CAUTION" data-audio="44f0143e15af08a1">
+<h5>Attention</h5>
+<p>N'essayez <strong>pas</strong> ceci sur du vrai matériel ! Cela peut causer des <strong>DOMMAGES IRRÉPARABLES</strong> à vos données. Utilisez une machine virtuelle (QEMU via <code>cosmos run</code>, VMware, VirtualBox, …).</p>
+</div>
+<p data-audio="981c6d699058da83">Si vous trouvez des bugs ou quelque chose d'anormal, merci de <a href="https://github.com/CosmosOS/Cosmos/issues/new/choose">soumettre une issue</a> sur notre dépôt.</p>
+<p><a id="current-limitations"></a></p>
+<h2 id="limitations-actuelles" data-audio="98140eeb5e75fcdf">Limitations actuelles</h2>
+<p data-audio="a230c3b3d13c30ab">Les liens symboliques ne peuvent pas être créés : <code>File.CreateSymbolicLink</code> est refusé avec « Operation not permitted », que .NET lève sous forme d'<code>UnauthorizedAccessException</code>. Les pilotes ext2 et ISO 9660 suivent bien les liens symboliques que portent déjà leurs volumes, mais la cible d'un lien ne peut pas être relue : <code>FileSystemInfo.LinkTarget</code> vaut null.</p>
+<p data-audio="fb4f1754a50a2be1">Les horodatages ne peuvent pas non plus être définis : <code>File.SetLastWriteTime</code> et ses semblables sont acceptés et ne changent rien. Leur lecture dépend du volume : les pilotes ext2 et ISO 9660 rapportent ceux que portent leurs volumes, et un fichier de <code>/tmp</code> l'heure de sa dernière écriture, alors que le pilote FAT ne les stocke ni ne les lit, si bien que chaque fichier d'un volume FAT rapporte l'époque Unix, le 1970-01-01.</p>
+<p><a id="how-it-works"></a></p>
+<h2 id="fonctionnement" data-audio="50fbf56eec7cdfca">Fonctionnement</h2>
+<p data-audio="a41d7ef229cbc929">Un appel comme <code>File.ReadAllText(&quot;/mnt/notes.txt&quot;)</code> traverse quatre couches avant d'atteindre le disque.</p>
+<p data-audio="f281d5c6195b54b6">Il part des classes .NET standard : <code>File</code>, <code>Directory</code>, <code>FileStream</code>. Ce sont celles que .NET fournit, sans modification. En dessous, elles demandent au système d'exploitation d'ouvrir, de lire et d'écrire des fichiers, avec les mêmes requêtes que .NET fait sous Linux. Cosmos y répond par des <a href="../dev/plugs.html">plugs</a>, qui les transmettent à <code>VfsManager</code>.</p>
+<p data-audio="de2ede66d5b17ce8"><code>VfsManager</code> tient la liste des volumes montés. Il cherche le montage dont dépend le chemin, si bien que <code>/mnt/notes.txt</code> va au volume monté sur <code>/mnt</code>, puis confie la requête au pilote de système de fichiers de ce volume. Comme il sait quels montages sont en lecture seule, une écriture sous l'un d'eux est refusée avant que le pilote soit sollicité.</p>
+<p data-audio="6a22b077dcd4d30f">Le pilote de système de fichiers sait comment le volume range ses fichiers et ses répertoires, au format FAT, ext2 ou ISO 9660. Il traduit la requête en lectures et en écritures de blocs du disque.</p>
+<div class="NOTE" data-audio="33d6770d2abd1e64">
+<h5>Remarque</h5>
+<p>Pour écrire le vôtre, implémentez <code>IVfsFileSystemType</code> et enregistrez-le avec <code>VfsManager.RegisterFileSystem</code>, comme les pilotes fournis.</p>
+</div>
+<p data-audio="335fd01a75af6c64">Le disque est un <code>IBlockDevice</code> : il lit et écrit des blocs numérotés et ignore ce qu'est un fichier. C'est soit un disque trouvé par un pilote de stockage, listé dans <code>StorageManager.Devices</code>, soit un périphérique que votre noyau a construit, comme le <a href="filesystem-mount.html#try-it-on-a-ram-disk">disque RAM</a>.</p>
+<p data-audio="9f217f9698645c40">De votre appel jusqu'au disque, les couches s'empilent ainsi :</p>
+<pre><code>File / Directory / FileStream     (standard .NET, unchanged)
+        │
+VfsManager                        (which mounted volume a path belongs to)
+        │
+IVfsFileSystemType                (a filesystem driver: FAT, ext2, ISO 9660, or your own)
+        │
+IBlockDevice                      (a disk a storage driver found, or a RAM disk)
+</code></pre>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/fr/articles/user/filesystem.md/#L1" class="edit-link">Modifier cette page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
