@@ -123,7 +123,7 @@
 <tr>
 <td>Pilotes de carte réseau</td>
 <td>RTL8168, E1000, PCNET</td>
-<td>Intel E1000E via le kit de pilotes (toute machine dotée d'un nœud hôte PCI ; la carte réseau q35 par défaut de QEMU sur x64), qui lie aussi la carte e1000 8254x de QEMU et VirtualBox (82540EM) et de VMware (82545EM), virtio-net via le kit de pilotes (PCI sur les deux architectures, MMIO sur ARM64)</td>
+<td>Intel E1000E via le kit de pilotes (toute machine dotée d'un nœud hôte PCI ; la carte réseau q35 par défaut de QEMU sur x64), qui lie aussi la carte e1000 8254x de QEMU et VirtualBox (82540EM) et de VMware (82545EM), Realtek RTL8168 et RTL8169 via le kit de pilotes (dont les puces gigabit vendues sous les noms RTL8111, RTL8110 et RTL8411), virtio-net via le kit de pilotes (PCI sur les deux architectures, MMIO sur ARM64)</td>
 </tr>
 </tbody>
 </table>
@@ -135,7 +135,7 @@
   &lt;CosmosEnableNetwork&gt;true&lt;/CosmosEnableNetwork&gt;
 &lt;/PropertyGroup&gt;
 </code></pre>
-<p data-audio="5fa9d07c36f3eca1">Au démarrage, une carte réseau parvient à <code>NetworkManager</code> par le kit de pilotes, quelle qu'elle soit ; les deux pilotes sont livrés dans <code>Cosmos.Kernel.Drivers</code>, que tout noyau embarque. Une <strong>Intel E1000E</strong> est liée par <code>E1000EDriver</code> : le pilote hôte PCI publie la fonction, le pilote l'initialise et publie une interface nommée <code>e1000e</code>, puis le consommateur du gestionnaire l'enregistre (<a href="drivers.html#pci-devices">Écrire un pilote</a>). Un périphérique <strong>virtio-net</strong> est lié par <code>VirtioNetDriver</code> sur l'un ou l'autre transport : le pilote de transport virtio PCI publie un nœud virtio sous la fonction, le pilote de transport virtio MMIO en publie un sous l'emplacement de la machine virt, et le même pilote feuille lie les deux et publie une interface nommée <code>virtio-net</code> (<a href="drivers.html#virtio-devices">Périphériques virtio</a>). La première interface publiée par un pilote du kit est l'interface principale, dans l'ordre où l'étape des pilotes les lie. Sur x64, <code>cosmos run</code> n'a besoin d'aucune option supplémentaire : la carte réseau q35 par défaut de QEMU est une e1000e. Sur ARM64, attachez explicitement une carte réseau virtio :</p>
+<p data-audio="80070784387eace2">Au démarrage, une carte réseau parvient à <code>NetworkManager</code> par le kit de pilotes, quelle qu'elle soit ; les trois pilotes sont livrés dans <code>Cosmos.Kernel.Drivers</code>, que tout noyau embarque. Une <strong>Intel E1000E</strong> est liée par <code>E1000EDriver</code> : le pilote hôte PCI publie la fonction, le pilote l'initialise et publie une interface nommée <code>e1000e</code>, puis le consommateur du gestionnaire l'enregistre (<a href="drivers.html#pci-devices">Écrire un pilote</a>). Une <strong>Realtek RTL8168 ou RTL8169</strong>, le contrôleur gigabit de nombreuses cartes mères et de nombreux portables, est liée de la même façon par <code>Rtl8168Driver</code>, sous la forme d'une interface nommée <code>rtl8168</code> ; QEMU ne l'émule pas, vous ne la rencontrerez donc que sur une vraie machine. Un périphérique <strong>virtio-net</strong> est lié par <code>VirtioNetDriver</code> sur l'un ou l'autre transport : le pilote de transport virtio PCI publie un nœud virtio sous la fonction, le pilote de transport virtio MMIO en publie un sous l'emplacement de la machine virt, et le même pilote feuille lie les deux et publie une interface nommée <code>virtio-net</code> (<a href="drivers.html#virtio-devices">Périphériques virtio</a>). La première interface publiée par un pilote du kit est l'interface principale, dans l'ordre où l'étape des pilotes les lie. Sur x64, <code>cosmos run</code> n'a besoin d'aucune option supplémentaire : la carte réseau q35 par défaut de QEMU est une e1000e. Sur ARM64, attachez explicitement une carte réseau virtio :</p>
 <pre><code class="lang-console">$ cosmos run                          # x64: default e1000e NIC, user-mode networking
 $ cosmos run --nic virtio-net-pci     # x64 or arm64: virtio NIC over PCI
 $ cosmos run --nic virtio-net-device  # arm64: virtio NIC over MMIO
@@ -607,7 +607,7 @@ Cosmos TCP state machine / UDP                          (Cosmos.Kernel.System.Ne
         │                                    DhcpClient / DnsClient ride UDP directly
 IPv4 / ARP and IPv6 / Neighbor Discovery / Ethernet
         │
-Network device                                          (e1000e or virtio-net, over the driver kit)
+Network device                                          (e1000e, rtl8168 or virtio-net, over the driver kit)
 </code></pre>
 <p><a id="summary"></a></p>
 <h2 id="résumé" data-audio="d066423d6ce5ba9c">Résumé</h2>

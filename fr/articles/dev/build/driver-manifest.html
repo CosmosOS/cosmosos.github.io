@@ -161,7 +161,7 @@ internal static class DriverManifest
 </table>
 <p>Les pilotes propres au noyau viennent en premier, puis ceux des assemblies référencés. Un assembly qui ne référence pas <code>Cosmos.Kernel.HAL</code> n'est pas parcouru, puisqu'il ne peut pas porter l'attribut.</p>
 <p>Pour être enregistrée, une classe doit être concrète (ni abstraite, ni statique) et non générique, dériver de <code>Cosmos.Kernel.HAL.DriverKit.Driver</code> et avoir un constructeur sans paramètre que l'assembly du noyau peut appeler. Une classe marquée qui ne remplit pas l'une de ces conditions est signalée (<code>COSMOSGEN001</code>) et écartée.</p>
-<p>Les pilotes livrés avec Cosmos suivent le second chemin. Ils se trouvent dans <code>Cosmos.Kernel.Drivers</code>, que porte l'agrégateur <code>Cosmos.Kernel</code> référencé par chaque noyau : les vingt-cinq figurent donc dans le manifeste de chaque noyau, après ses propres pilotes, sans que le noyau référence lui-même le package. Ils sont triés par nom de type complet, et le nom complet d'un pilote livré contient son type de bus, sa catégorie et son dossier de pilote (<code>Cosmos.Kernel.Drivers.Pci.Storage.Nvme.NvmeDriver</code>), si bien que cet ordre les regroupe par type de bus (<code>Pci</code>, <code>Platform</code>, <code>Ps2</code>, <code>Usb</code>, <code>Virtio</code>) puis, au sein d'un même type, par catégorie. Vingt-deux d'entre eux sont enregistrés sous une garde de fonctionnalité, et trois sans aucune :</p>
+<p>Les pilotes livrés avec Cosmos suivent le second chemin. Ils se trouvent dans <code>Cosmos.Kernel.Drivers</code>, que porte l'agrégateur <code>Cosmos.Kernel</code> référencé par chaque noyau : les vingt-six figurent donc dans le manifeste de chaque noyau, après ses propres pilotes, sans que le noyau référence lui-même le package. Ils sont triés par nom de type complet, et le nom complet d'un pilote livré contient son type de bus, sa catégorie et son dossier de pilote (<code>Cosmos.Kernel.Drivers.Pci.Storage.Nvme.NvmeDriver</code>), si bien que cet ordre les regroupe par type de bus (<code>Pci</code>, <code>Platform</code>, <code>Ps2</code>, <code>Usb</code>, <code>Virtio</code>) puis, au sein d'un même type, par catégorie. Vingt-deux d'entre eux sont enregistrés sous une garde de fonctionnalité, et trois sans aucune :</p>
 <table>
 <thead>
 <tr>
@@ -176,7 +176,7 @@ internal static class DriverManifest
 </tr>
 <tr>
 <td><code>Network</code></td>
-<td><code>E1000EDriver</code>, <code>VirtioNetDriver</code></td>
+<td><code>E1000EDriver</code>, <code>Rtl8168Driver</code>, <code>VirtioNetDriver</code></td>
 </tr>
 <tr>
 <td><code>Graphics</code></td>

@@ -161,7 +161,7 @@ internal static class DriverManifest
 </table>
 <p>内核自己的驱动程序排在前面，然后是被引用程序集中的驱动程序。不引用 <code>Cosmos.Kernel.HAL</code> 的程序集不会被搜索，因为它不可能带有该特性。</p>
 <p>要被注册，一个类必须是具体的（既不是抽象类，也不是静态类）且非泛型，派生自 <code>Cosmos.Kernel.HAL.DriverKit.Driver</code>，并且具有内核程序集可以调用的无参构造函数。不满足其中任何一条的标记类会被报告（<code>COSMOSGEN001</code>）并被排除。</p>
-<p>Cosmos 自带的驱动程序走的是第二条路径。它们位于 <code>Cosmos.Kernel.Drivers</code> 中，每个内核都引用的聚合包 <code>Cosmos.Kernel</code> 带有这个程序集，因此全部二十五个驱动程序都会出现在每个内核的清单中，排在内核自己的驱动程序之后，而内核本身无需引用该包。它们按完整类型名称排序，而自带驱动程序的完整名称包含其总线种类、类别和驱动程序文件夹（<code>Cosmos.Kernel.Drivers.Pci.Storage.Nvme.NvmeDriver</code>），因此这个顺序会按总线种类（<code>Pci</code>、<code>Platform</code>、<code>Ps2</code>、<code>Usb</code>、<code>Virtio</code>）对它们分组，同一总线种类内再按类别分组。其中二十二个在功能守卫下注册，三个没有任何守卫：</p>
+<p>Cosmos 自带的驱动程序走的是第二条路径。它们位于 <code>Cosmos.Kernel.Drivers</code> 中，每个内核都引用的聚合包 <code>Cosmos.Kernel</code> 带有这个程序集，因此全部二十六个驱动程序都会出现在每个内核的清单中，排在内核自己的驱动程序之后，而内核本身无需引用该包。它们按完整类型名称排序，而自带驱动程序的完整名称包含其总线种类、类别和驱动程序文件夹（<code>Cosmos.Kernel.Drivers.Pci.Storage.Nvme.NvmeDriver</code>），因此这个顺序会按总线种类（<code>Pci</code>、<code>Platform</code>、<code>Ps2</code>、<code>Usb</code>、<code>Virtio</code>）对它们分组，同一总线种类内再按类别分组。其中二十二个在功能守卫下注册，三个没有任何守卫：</p>
 <table>
 <thead>
 <tr>
@@ -176,7 +176,7 @@ internal static class DriverManifest
 </tr>
 <tr>
 <td><code>Network</code></td>
-<td><code>E1000EDriver</code>, <code>VirtioNetDriver</code></td>
+<td><code>E1000EDriver</code>, <code>Rtl8168Driver</code>, <code>VirtioNetDriver</code></td>
 </tr>
 <tr>
 <td><code>Graphics</code></td>
