@@ -276,7 +276,7 @@
 <div style="overflow-x:auto">
 <img src="images/diagrams/gc-segment-chains.svg" alt="两条段链，画法相同。常规堆：Segments 指向 Seg 0（FULL），Next 链接经过 Seg 1（SEMIFULL）和省略的其他段到达 Seg N（FREE），然后是 null；TailSegment 指向 Seg N；s_lastSegment 和 s_currentSegment 指向 Seg 1。固定堆：形状相同，从 Pin 0（FULL）、Pin 1（SEMIFULL）一直到 Pin N（FREE），再到 null；TailSegment 指向 Pin N，s_currentPinnedSegment 指向 Pin 1。" style="width:100%;min-width:620px;max-width:760px">
 </div>
-<p><code>s_lastSegment</code> 是下一次指针碰撞尝试开始的段；<code>s_currentSegment</code> 与它保持一致（每个更新点都给两者赋同一个段）。带 <code>GC_ALLOC_PINNED_OBJECT_HEAP</code> 标志分配的对象则进入固定链。</p>
+<p><code>s_lastSegment</code> 是下一次指针碰撞尝试开始的段；<code>s_currentSegment</code> 与它保持一致（每个更新点都给两者赋同一个段）。<code>s_lastLargeSegment</code> 对大于一个 TLAB 的请求起同样的作用，这类请求有自己的位置（见 <a href="#tlab-refill">TLAB 重新填充</a>）。带 <code>GC_ALLOC_PINNED_OBJECT_HEAP</code> 标志分配的对象则进入固定链。</p>
 <p>每次垃圾回收之后，两条链中的段都按 FULL、SEMIFULL、FREE 的顺序重新分组，跨越多于一页的空段会归还给页分配器（参见<a href="#segment-reordering">段重排</a>）。</p>
 <p>为了快速排除任意值，GC 缓存了覆盖常规段的一个边界框（<code>s_gcHeapMin</code> / <code>s_gcHeapMax</code>）。<code>IsInGCHeap</code> 先检查边界框，再遍历段列表；落在边界框之外，或在边界框之内但处于段与段之间的值，会通过一次简单的线性遍历与固定链进行比对（<code>IsInPinnedHeap</code>）。每当段的变化设置了 <code>s_heapRangeDirty</code>，边界框就会被惰性地重新计算。</p>
 <p><a id="handle-store"></a></p>
@@ -511,9 +511,9 @@
     (AllocLargestFromFreeListRaw)&quot;}
     S3 --&gt;|&quot;found: taken whole as a
     smaller-than-usual TLAB&quot;| OK
-    S3 --&gt;|none| S4{&quot;4. Walk all segments from
-    s_lastSegment (wrapping once),
-    else a new segment
+    S3 --&gt;|none| S4{&quot;4. Walk the segments on from
+    s_lastSegment, or s_lastLargeSegment
+    above TlabSize, else a new segment
     (AllocateObjectSlowRaw)&quot;}
     S4 --&gt;|space found| OK
     S4 --&gt;|none| Q{&quot;5. Request smaller
@@ -528,6 +528,7 @@
     S5 --&gt;|none| FAIL
 </code></pre>
 <p><code>TlabSize</code> 为 8 KiB。第 3 步让部分存活的段保持可用：清除之后，幸存的对象把空闲空间切成小于 8 KiB 的块，坚持要求完整大小 TLAB 的重新填充在那里总会失败，转而扩展堆；把最大的块整块取作一个比平常小的 TLAB，就能回收利用这部分空间。查找在遇到 16 个对该对象来说太小的块之后就会放弃（<code>MaxUnfitBlocks</code>）：它起始的大小类别可能存有成千上万个 TLAB 剩余的小尾部，全部遍历会让每次重新填充都比上一次更慢。</p>
+<p>在两次回收之间，第 4 步只向前移动，因此填满堆所需的时间与堆的大小成正比。大于 <code>TlabSize</code> 的请求移动的是它自己的位置 <code>s_lastLargeSegment</code>：1 MB 的缓冲区放不进任何半满的段，如果它让 <code>s_lastSegment</code> 越过这些段，之后的重新填充就会取用新的段，那些空间要到下一次清除才能再用。</p>
 <p>注意整体的顺序：堆会在尝试垃圾回收之前先扩展。只有当页分配器本身已无内存可给时，<code>Collect</code> 才会运行；如果其后的重新填充重试也失败，分配就返回 null。</p>
 <p><a id="free-lists"></a></p>
 <h3 id="空闲链表">空闲链表</h3>
@@ -765,7 +766,7 @@
 <p>固定堆用同样的遍历方式清除，只是没有空闲块分支；它的空闲区间同样进入共享的空闲链表。如果清除遇到不可能的大小（零，或超出段末尾），就在本次垃圾回收中放弃该段，而不是走进已损坏的数据。</p>
 <p><a id="segment-reordering"></a></p>
 <h3 id="段重排">段重排</h3>
-<p>清除之后，每条链都在一轮中重新分组：先是 FULL 段，然后是 SEMIFULL 段，最后是 FREE 段。大于一页的空段归还给页分配器；单页的空段则保留，作为现成的容量。<code>s_lastSegment</code>（对固定链而言是 <code>s_currentPinnedSegment</code>）指向第一个半满段，没有则指向第一个空闲段，使下一次分配落在可用空间中。两次重排都会把堆范围标记为已失效，<code>Collect</code> 在最后重新计算边界框。</p>
+<p>清除之后，每条链都在一轮中重新分组：先是 FULL 段，然后是 SEMIFULL 段，最后是 FREE 段。大于一页的空段归还给页分配器；单页的空段则保留，作为现成的容量。<code>s_lastSegment</code>（对固定链而言是 <code>s_currentPinnedSegment</code>）指向第一个半满段，没有则指向第一个空闲段，<code>s_lastLargeSegment</code> 也随之指向同一个段，使下一次分配落在可用空间中。两次重排都会把堆范围标记为已失效，<code>Collect</code> 在最后重新计算边界框。</p>
 <hr>
 <p><a id="finalization"></a></p>
 <h2 id="终结">终结</h2>
@@ -807,7 +808,7 @@
 <hr>
 <p><a id="tests"></a></p>
 <h2 id="测试">测试</h2>
-<p><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> 中的内核测试套件运行 101 个测试（<code>make test KERNEL=GarbageCollector</code>）。重点包括：</p>
+<p><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> 中的内核测试套件运行 102 个测试（<code>make test KERNEL=GarbageCollector</code>）。重点包括：</p>
 <ul>
 <li>精确的回收统计（<code>GC_CollectBasic</code>、<code>GC_UnreachableExactCount</code>），</li>
 <li>弱句柄和依赖句柄的行为（<code>GC_WeakReference</code>、<code>GC_DependentHandle</code>、<code>GC_DependentHandleCleanup</code>），以及两个线程同时扩展句柄存储区（<code>GC_HandleStore_ConcurrentSegmentGrowth</code>），</li>
@@ -818,7 +819,7 @@
 <li>类型由类型加载器在内核运行期间构建的对象（<code>GC_RuntimeBuiltType_*</code>，位于 <code>RuntimeBuiltTypeTests.cs</code>）：被标记并与其引用的对象一同保留、能通过内部指针找到、在固定堆上保留，并被清除阶段按其大小跨过，</li>
 <li>反复垃圾回收下的多线程分配（<code>GC_MultithreadChurnUnderCollect</code>），</li>
 <li>当位于引导加载程序栈上的主线程被切换出去时，由工作线程执行的一次垃圾回收（<code>GC_CollectFromWorkerThread</code>），</li>
-<li>TLAB 统计、空隙标记，以及存在小空隙时重新填充的开销（<code>GC_TLAB_*</code>），</li>
+<li>TLAB 统计、空隙标记，存在小空隙时重新填充的开销，以及大请求之后重新填充仍会使用的空间（<code>GC_TLAB_*</code>），</li>
 <li>内存信息的接线（<code>GC_Info_*</code>），</li>
 <li>在执行垃圾回收的线程上进行的终结（<code>GC_Finalizer_*</code>，位于 <code>FinalizerTests.cs</code>）：终结器每次注册只运行一次且只针对不可达对象，复活、抑制与重新注册（瘦锁旁边的抑制标志、残留在回收再利用的对象头字中的过时标志，以及在已被垃圾回收删除的对象上的情形），与弱句柄和依赖句柄之间的顺序，会分配、触发垃圾回收或抛出异常的终结器，在中断屏蔽时进行的分配，以及待终结数和 <code>GC.MaxGeneration</code>，</li>
 <li>终结器线程（<code>GC_FinalizerThread_*</code>，位于 <code>FinalizerThreadTests.cs</code>，首先是 <code>GC_FinalizerThread_OnByDefault</code>，它检查 <code>Kernel.Start</code> 已打开该线程，并为检查执行垃圾回收线程的那些单元格将其关闭）：启动、停止和重启该线程，等待它的各轮运行，包括被一次停止打断的一轮，以及在该线程上运行的同样的终结器行为。</li>
