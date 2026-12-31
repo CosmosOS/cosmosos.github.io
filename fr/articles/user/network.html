@@ -309,6 +309,7 @@ udpClient.Close();
 </code></pre>
 <!-- screenshot: la console affiche l'écho UDP renvoyé par l'hôte -->
 <p><img src="images/network-udp.png" alt="UDP"></p>
+<p data-audio="fedeea7e38c62272">Le constructeur, <code>Connect</code> et <code>Send</code> acceptent aussi un nom d'hôte, comme dans <code>udpClient.Send(message, message.Length, &quot;example.com&quot;, 4242)</code>. Les datagrammes partent vers la première adresse du nom.</p>
 <p><a id="tcp-client"></a></p>
 <h2 id="client-tcp" data-audio="836454c87e7506b5">Client TCP</h2>
 <p data-audio="044f215d7bb1a5d2">TCP passe lui aussi par les classes .NET standard : <code>TcpClient</code>, <code>TcpListener</code> et <code>NetworkStream</code>.</p>
@@ -337,6 +338,7 @@ tcpClient.Close();
 <p data-audio="40eb44727b30d691">Les octets envoyés par le serveur attendent dans le tampon de réception de la connexion que <code>Read</code> les prenne. Ce tampon contient 32 Kio, la taille que renvoie <code>ReceiveBufferSize</code>, et la connexion indique au serveur la place qui y reste : une connexion ne garde donc jamais plus de 32 Kio d'octets non lus, quelle que soit la vitesse du serveur. Une fois le tampon plein, le serveur attend, puis reprend l'envoi dès que <code>Read</code> a libéré la place d'un segment complet, environ 1,4 Kio. Rien n'est perdu pendant cette attente.</p>
 <p data-audio="d9db14f50d25b0c0"><code>Write</code> rend la main dès que les octets sont dans le tampon d'envoi de la connexion, et non quand le serveur les a reçus. Ce tampon contient 32 Kio : la connexion y puise aussi vite que le serveur dit pouvoir accepter les octets, et renvoie tout ce que le réseau perd. Quand le tampon est plein, <code>Write</code> attend que le serveur fasse de la place. Un serveur qui cesse de lire le garde plein aussi longtemps qu'il le veut sans que la connexion échoue : définissez donc <code>WriteTimeout</code> (le <code>SendTimeout</code> du socket) pour borner l'appel entier, au-delà duquel <code>Write</code> lève une <code>IOException</code>. Les octets déjà mis en file partent quand même. <code>Close</code> garde lui aussi ce que le tampon contient encore : les octets partent avant la fin de la connexion, et <code>Close</code> attend jusqu'à 5 secondes que le serveur en accuse réception, puis laisse le reste à la pile.</p>
 <p data-audio="bd4267312634c3f4"><code>Connect</code> lève une <code>SocketException</code> quand le serveur refuse la connexion (<code>SocketError.ConnectionRefused</code>) ou ne répond pas dans les 5 secondes (<code>SocketError.TimedOut</code>). Un serveur qui envoie sa réponse et ferme aussitôt, comme le fait un serveur HTTP qui répond à <code>Connection: close</code>, se lit de la même façon : <code>Read</code> renvoie ce qu'il a envoyé, puis 0. Fermez ensuite le client, car la connexion ne prend fin que lorsque votre côté ferme aussi.</p>
+<p data-audio="89ef29976f52758e"><code>Connect</code> et le constructeur acceptent aussi un nom d'hôte, comme dans <code>new TcpClient(&quot;example.com&quot;, 80)</code>. Le nom est résolu comme avec <code>Dns.GetHostAddresses</code> (<a href="#dns">DNS</a> ci-dessous) : le noyau a donc besoin d'un serveur de noms. Un nom peut avoir plusieurs adresses : elles sont essayées l'une après l'autre jusqu'à ce qu'une connexion aboutisse et, si aucune n'aboutit, vous recevez l'exception de la dernière. Un nom qui n'existe pas lève lui aussi une <code>SocketException</code> (<code>SocketError.HostNotFound</code>).</p>
 <p data-audio="9bf5c4e691a1c367">Une fois connectée, la connexion échoue quand le serveur la réinitialise, ou cesse d'accuser réception des octets que vous avez écrits pendant une centaine de secondes sur un réseau local (davantage sur un lien lent). Dès lors <code>Write</code> lève une <code>IOException</code>, et <code>Read</code> renvoie ce qui était déjà arrivé, puis en lève une aussi. Une connexion qui n'a rien à envoyer ne remarque pas qu'un serveur a disparu : définissez <code>ReadTimeout</code> pour borner un <code>Read</code> qui l'attend. Une boucle sur <code>DataAvailable</code> comme celle ci-dessus ne se termine jamais sur une connexion qui a échoué, puisque plus rien n'arrive : appelez <code>Read</code> pour apprendre l'échec.</p>
 <!-- screenshot: la console affiche l'écho TCP renvoyé par l'hôte -->
 <p><img src="images/network-tcp-client.png" alt="Client TCP"></p>
@@ -658,6 +660,10 @@ Network device                                          (e1000e, rtl8168 or virt
 <tr>
 <td>Se connecter à un serveur TCP</td>
 <td><code>TcpClient.Connect(address, port)</code>, <code>TcpClient.GetStream()</code></td>
+</tr>
+<tr>
+<td>Se connecter à un serveur TCP par son nom</td>
+<td><code>TcpClient.Connect(hostname, port)</code></td>
 </tr>
 <tr>
 <td>Accepter des connexions TCP</td>
