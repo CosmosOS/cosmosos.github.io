@@ -121,7 +121,9 @@
       <dd><p>Obtains an IPv4 configuration for one network adapter from a DHCP server:
 the primary adapter by default, or the one handed to the constructor. The
 exchange leaves through that adapter alone and only that adapter's
-configuration is touched; every other adapter keeps its own.</p>
+configuration is touched; every other adapter keeps its own. The client
+holds the DHCP client port for the time of an exchange only, so a kernel
+may keep one client per adapter and run their exchanges in turn.</p>
 </dd>
     </dl>
     <dl class="jumplist">

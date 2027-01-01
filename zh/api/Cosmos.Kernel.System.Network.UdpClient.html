@@ -247,7 +247,7 @@ Class UdpClient
   <h4 class="section">参数</h4>
   <dl class="parameters">
     <dt><code>localPort</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
-    <dd><p>Local port.</p>
+    <dd><p>Local port, or 0 to bind the client to none.</p>
 </dd>
   </dl>
 
@@ -259,6 +259,12 @@ Class UdpClient
 
 
 
+  <h4 class="section">异常</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.net.sockets.socketexception">SocketException</a></dt>
+    <dd><p>Another client holds the port (<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.net.sockets.socketerror#system-net-sockets-socketerror-addressalreadyinuse">AddressAlreadyInUse</a>).</p>
+</dd>
+  </dl>
 
 
 

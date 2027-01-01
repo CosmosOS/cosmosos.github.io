@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class DhcpClient | Cosmos Gen 3 ">
       
-      <meta name="description" content="Obtains an IPv4 configuration for one network adapter from a DHCP server: the primary adapter by default, or the one handed to the constructor. The exchange leaves through that adapter alone and only that adapter&#39;s configuration is touched; every other adapter keeps its own.">
+      <meta name="description" content="Obtains an IPv4 configuration for one network adapter from a DHCP server: the primary adapter by default, or the one handed to the constructor. The exchange leaves through that adapter alone and only that adapter&#39;s configuration is touched; every other adapter keeps its own. The client holds the DHCP client port for the time of an exchange only, so a kernel may keep one client per adapter and run their exchanges in turn.">
       <link rel="icon" href="../images/favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -100,7 +100,9 @@ Class DhcpClient
   <div class="markdown summary"><p>Obtains an IPv4 configuration for one network adapter from a DHCP server:
 the primary adapter by default, or the one handed to the constructor. The
 exchange leaves through that adapter alone and only that adapter's
-configuration is touched; every other adapter keeps its own.</p>
+configuration is touched; every other adapter keeps its own. The client
+holds the DHCP client port for the time of an exchange only, so a kernel
+may keep one client per adapter and run their exchanges in turn.</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -293,6 +295,14 @@ no reply arrived in time, or the server declined with a NAK.</p>
     <dd><p>The adapter names no
 registered device, or the server answered with an offer or an ACK that
 carries no client address.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.net.sockets.socketexception">SocketException</a></dt>
+    <dd><p>Another client holds the DHCP client
+port (<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.net.sockets.socketerror#system-net-sockets-socketerror-addressalreadyinuse">AddressAlreadyInUse</a>): one whose
+exchange runs on another thread, or a UDP client bound to it.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></dt>
+    <dd><p>The client has been disposed.</p>
 </dd>
   </dl>
 
