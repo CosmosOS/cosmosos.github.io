@@ -805,13 +805,14 @@
 <p>Retirer le chemin conservateur est la clé de voûte : une fois que chaque thread pourra être parcouru précisément, le déplacement cessera d'être impossible, et le compactage ou les générations deviendront des options de conception plutôt que des impasses.</p>
 <hr>
 <h2 id="tests">Tests</h2>
-<p>La suite de tests du noyau dans <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> exécute 102 tests (<code>make test KERNEL=GarbageCollector</code>). Points saillants :</p>
+<p>La suite de tests du noyau dans <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> exécute 106 tests (<code>make test KERNEL=GarbageCollector</code>). Points saillants :</p>
 <ul>
 <li>comptabilité exacte des collectes (<code>GC_CollectBasic</code>, <code>GC_UnreachableExactCount</code>),</li>
 <li>comportement des handles faibles et dépendants (<code>GC_WeakReference</code>, <code>GC_DependentHandle</code>, <code>GC_DependentHandleCleanup</code>), et magasin de handles qui grandit sous deux threads à la fois (<code>GC_HandleStore_ConcurrentSegmentGrowth</code>),</li>
 <li>racines par pointeur intérieur (<code>GC_InteriorPointerRoot</code>, le test d'acceptation de #384, ainsi que <code>GC_InteriorPointerRootMidTlab</code>, <code>GC_InteriorPointerRootPinnedHeap</code>, <code>GC_InteriorPointerRootFixed</code>),</li>
 <li>atteignabilité des statiques via l'épine dorsale de handles (<code>GC_StaticOnlyReachability</code>),</li>
 <li>parcours précis de la pile et cadres de funclet (<code>GC_PreciseStackScan</code>, <code>GC_FuncletNoFalseRoot</code>, <code>GC_FuncletNoCrashOnAllocInCatch</code>, <code>GC_StackScanPaddingStress</code>),</li>
+<li>racines situées loin dans la pile du thread qui collecte, à un millier d'appels ou soixante catch imbriqués de la collecte, et dans un registre d'un cadre que le parcours précis ne sait pas décrire (<code>GC_DeepStack_*</code>, dans <code>DeepStackTests.cs</code>),</li>
 <li>tas malloc laissés intacts (<code>GC_MallocHeapNotSwept</code>),</li>
 <li>objets d'un type que le chargeur de types construit pendant que le noyau tourne (<code>GC_RuntimeBuiltType_*</code>, dans <code>RuntimeBuiltTypeTests.cs</code>) : marqués et conservés avec ce qu'ils référencent, retrouvés derrière un pointeur intérieur, conservés sur le tas épinglé, et enjambés par le balayage selon leur taille,</li>
 <li>allocation multithread sous des collectes répétées (<code>GC_MultithreadChurnUnderCollect</code>),</li>

@@ -778,13 +778,14 @@
 <p>Retiring the conservative path is the keystone: once every thread can be scanned precisely, relocation stops being impossible, and compaction or generations become design options rather than non-starters.</p>
 <hr>
 <h2 id="tests">Tests</h2>
-<p>The kernel test suite in <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> runs 102 tests (<code>make test KERNEL=GarbageCollector</code>). Highlights:</p>
+<p>The kernel test suite in <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector/Kernel.cs"><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></a> runs 106 tests (<code>make test KERNEL=GarbageCollector</code>). Highlights:</p>
 <ul>
 <li>exact collection accounting (<code>GC_CollectBasic</code>, <code>GC_UnreachableExactCount</code>),</li>
 <li>weak and dependent handle behavior (<code>GC_WeakReference</code>, <code>GC_DependentHandle</code>, <code>GC_DependentHandleCleanup</code>), and the handle store growing under two threads at once (<code>GC_HandleStore_ConcurrentSegmentGrowth</code>),</li>
 <li>interior pointer roots (<code>GC_InteriorPointerRoot</code>, the acceptance test for #384, and <code>GC_InteriorPointerRootMidTlab</code>, <code>GC_InteriorPointerRootPinnedHeap</code>, <code>GC_InteriorPointerRootFixed</code>),</li>
 <li>statics reachability through the handle spine (<code>GC_StaticOnlyReachability</code>),</li>
 <li>precise stack scanning and funclet frames (<code>GC_PreciseStackScan</code>, <code>GC_FuncletNoFalseRoot</code>, <code>GC_FuncletNoCrashOnAllocInCatch</code>, <code>GC_StackScanPaddingStress</code>),</li>
+<li>roots far up the collecting thread's stack, a thousand calls or sixty nested catches away from the collection, and in a register of a frame the precise scan cannot describe (<code>GC_DeepStack_*</code>, in <code>DeepStackTests.cs</code>),</li>
 <li>the malloc heaps staying untouched (<code>GC_MallocHeapNotSwept</code>),</li>
 <li>objects of a type the type loader builds while the kernel runs (<code>GC_RuntimeBuiltType_*</code>, in <code>RuntimeBuiltTypeTests.cs</code>): marked and kept with what they reference, found behind an interior pointer, kept on the pinned heap, and stepped over by the sweep by their size,</li>
 <li>multithreaded allocation under repeated collections (<code>GC_MultithreadChurnUnderCollect</code>),</li>

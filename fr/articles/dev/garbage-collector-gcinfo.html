@@ -249,7 +249,7 @@
 <p><a id="how-the-precise-scan-walks-a-thread"></a></p>
 <h2 id="comment-le-parcours-précis-remonte-un-thread">Comment le parcours précis remonte un thread</h2>
 <p>Le parcours remonte le thread déclencheur du GC un cadre à la fois. Pour chaque cadre, il dispose de deux entrées : l'IP (une adresse de retour qui pointe dans le code de cette méthode) et un <code>REGDISPLAY</code>, une structure qui contient l'état des registres de ce cadre. Les deux proviennent d'une mécanique construite pour le traitement des exceptions : le dérouleur CFI de <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.Core/Runtime/ExceptionHandling/ExceptionHelper.cs"><code>ExceptionHelper.cs</code></a> reconstruit l'état des registres de l'appelant cadre par cadre, et un petit stub natif (<code>_native_capture_regdisplay</code>) initialise le <code>REGDISPLAY</code> de départ pour le propre cadre du parcours.</p>
-<p>La fonction qui mène le parcours est <code>PreciseScanCurrentThread</code> dans <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.Core/Memory/GarbageCollector/GarbageCollector.PreciseStack.cs"><code>GarbageCollector.PreciseStack.cs</code></a>, appelée depuis <code>ScanStackRoots</code> pour le seul thread déclencheur du GC. La remontée est plafonnée à 256 étapes de déroulement au-delà du premier cadre.</p>
+<p>La fonction qui mène le parcours est <code>PreciseScanCurrentThread</code> dans <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.Core/Memory/GarbageCollector/GarbageCollector.PreciseStack.cs"><code>GarbageCollector.PreciseStack.cs</code></a>, appelée depuis <code>ScanStackRoots</code> pour le seul thread déclencheur du GC. La remontée n'a pas de limite en nombre de cadres : chaque cadre plus ancien a un pointeur de pile plus élevé, donc le sommet de la pile la borne, et une limite laisserait sans marque les racines des cadres situés au-delà. Une remontée qui atteint ce sommet, comme elle le fait depuis le point d'entrée d'un thread, a signalé toutes les racines et s'arrête là.</p>
 <pre><code class="lang-mermaid">flowchart TD
     START[&quot;Frame: REGDISPLAY + IP&quot;] --&gt; LOOKUP{&quot;IP has GCInfo?
     (MethodGcInfoLookup)&quot;}
@@ -257,8 +257,8 @@
     (asm trampoline)&quot;| STEP[&quot;Report nothing,
     step through&quot;]
     LOOKUP --&gt;|&quot;no CFI at all
-    (IRQ entry, bootloader)&quot;| FALLBACK[&quot;Conservative-scan the rest
-    of this stack, then stop&quot;]
+    (IRQ entry, bootloader)&quot;| FALLBACK[&quot;Conservative-scan this frame's registers
+    and the rest of this stack, then stop&quot;]
     LOOKUP --&gt;|yes| DECODE[&quot;GcInfoDecoder.EnumerateLiveSlots
     (REGDISPLAY, codeOffset)&quot;]
     DECODE --&gt; RESOLVE[&quot;Resolve each live slot to an address:
@@ -270,14 +270,17 @@
     STEP --&gt; UNWIND
     MARK --&gt; UNWIND[&quot;UnwindOneFrameWithCFI():
     caller's REGDISPLAY + IP&quot;]
-    UNWIND --&gt; START
+    UNWIND --&gt;|&quot;a caller further up the stack&quot;| START
+    UNWIND --&gt;|&quot;the top of the stack&quot;| DONE[&quot;Every frame was scanned&quot;]
+    UNWIND --&gt;|&quot;anything else&quot;| FALLBACK
 </code></pre>
 <p>Pour chaque emplacement signalé, le callback (<code>PreciseRootTrampoline</code>) fait l'une des deux choses suivantes :</p>
 <ul>
 <li>Une référence ordinaire est passée directement à <code>TryMarkRoot</code> ; les vérifications habituelles de plage du tas et de <code>MethodTable</code> sont, sur une racine signalée précisément, une double précaution sans danger.</li>
 <li>Un emplacement marqué <code>GC_CALL_INTERIOR</code> contient un pointeur au milieu d'un objet (un byref, la référence d'un span). Le callback le résout en l'objet qui le contient avec <code>GetParentObject</code>, qui trouve le segment contenant l'adresse dans l'une ou l'autre chaîne et le parcourt depuis son premier objet ; le mécanisme pas à pas se trouve dans <a href="garbage-collector.html#interior-pointers">Ramasse-miettes : Pointeurs intérieurs</a>. Le drapeau <code>GC_CALL_PINNED</code> de l'emplacement ne joue aucun rôle : il indique que l'emplacement est une variable locale épinglée (celle d'une instruction <code>fixed</code>), et non sur quel tas se trouve l'objet. Une adresse qui ne se trouve dans aucun objet ne marque rien. C'est la correction pour les objets atteignables uniquement par un byref (issue <a href="https://github.com/valentinbreiz/nativeaot-patcher/issues/384">#384</a>).</li>
 </ul>
-<p>Les cadres sans GCInfo sont de deux sortes. Un trampoline asm écrit à la main qui porte encore des directives <code>.cfi</code> (<code>RhpCallCatchFunclet</code>, <code>RhpCallFilterFunclet</code>, <code>RhpCallFinallyFunclet</code>, <code>RhpThrowEx</code>) est traversé sans rien signaler : les cadres managés situés de part et d'autre couvrent ses emplacements de sauvegarde de registres, et l'objet d'exception en cours de propagation reste signalé, car des cadres managés plus profonds dans la pile (la variable locale d'exception du corps du funclet, le dispatcher managé <code>RhThrowEx</code> qu'appelle le stub) le détiennent dans des emplacements que décrit leur propre GCInfo. Un cadre sans aucune CFI (les stubs d'entrée d'interruption, le chargeur d'amorçage) termine la remontée : le parcours examine de façon conservatrice le reste de la plage de pile et s'arrête plutôt que de planter. La même fin conservatrice s'exécute si le dérouleur échoue en cours de remontée ou si la table des emplacements d'une méthode dépasse le tampon de taille fixe du décodeur. Deux sorties sont plus brutales : un cadre déroulé qui échoue aux vérifications de cohérence (une IP nulle, un pointeur de pile qui n'augmente pas ou qui sort de la pile) ou une remontée qui épuise son plafond de 256 cadres arrête le parcours sans fin conservatrice, et les cadres plus anciens ne sont pas parcourus pour cette collecte.</p>
+<p>Les cadres sans GCInfo sont de deux sortes. Un trampoline asm écrit à la main qui porte encore des directives <code>.cfi</code> (<code>RhpCallCatchFunclet</code>, <code>RhpCallFilterFunclet</code>, <code>RhpCallFinallyFunclet</code>, <code>RhpThrowEx</code>) est traversé sans rien signaler : les cadres managés situés de part et d'autre couvrent ses emplacements de sauvegarde de registres, et l'objet d'exception en cours de propagation reste signalé, car des cadres managés plus profonds dans la pile (la variable locale d'exception du corps du funclet, le dispatcher managé <code>RhThrowEx</code> qu'appelle le stub) le détiennent dans des emplacements que décrit leur propre GCInfo. Un cadre sans aucune CFI (les stubs d'entrée d'interruption, le chargeur d'amorçage) termine la remontée : le parcours examine de façon conservatrice ce qui reste de la pile et s'arrête plutôt que de planter. Il fait de même quand le dérouleur échoue en cours de remontée, quand la table des emplacements d'une méthode dépasse le tampon de taille fixe du décodeur, et quand un cadre déroulé échoue aux vérifications de cohérence (une IP nulle, un pointeur de pile qui n'augmente pas ou qui sort de la pile).</p>
+<p>Cette fin conservatrice (<code>ScanFromFrameConservatively</code>) couvre les registres du dernier cadre atteint, en plus de la pile au-dessus de son pointeur de pile. Ce que ce cadre, ou un plus ancien, garde dans un registre sauvegardé par l'appelé ne se trouve pas toujours dans cette partie de la pile : un cadre plus récent qui avait besoin du registre l'a sauvegardé dans son propre cadre, sous le point où cette fin commence. Le dérouleur a restauré ces registres dans le <code>REGDISPLAY</code>, et c'est là qu'ils sont lus.</p>
 <p>Les cadres de <a href="gc-concepts/funclet.html">funclet</a> (corps catch, filter et finally) ne portent pas de GCInfo propre. Leur en-tête LSDA redirige vers l'enregistrement de la méthode principale, et l'offset de code est résolu par rapport au début de la méthode principale : le funclet est donc parcouru avec la table des emplacements du parent, sur le cadre où il s'exécute réellement. Les funclets de filtre s'exécutent en plein lancement d'exception, si bien que les emplacements non suivis du parent peuvent y être périmés et ne sont pas signalés (<code>NoReportUntracked</code>) ; les funclets catch et finally les signalent normalement, et le marquage est idempotent, si bien qu'un double signalement avec le cadre parent est sans danger.</p>
 <hr>
 <p><a id="the-safepoint-constraint"></a></p>
@@ -340,7 +343,7 @@
 <tr>
 <td>Tests</td>
 <td><code>tests/Kernels/Cosmos.Kernel.Tests.GarbageCollector</code></td>
-<td><code>GC_GcInfoDecoder</code>, <code>GC_PreciseStackScan</code>, <code>GC_FuncletNoFalseRoot</code>, <code>GC_FuncletNoCrashOnAllocInCatch</code>, <code>GC_StackScanPaddingStress</code>, <code>GC_InteriorPointerRoot</code>, <code>GC_InteriorPointerRootMidTlab</code>, <code>GC_InteriorPointerRootPinnedHeap</code>, <code>GC_InteriorPointerRootFixed</code></td>
+<td><code>GC_GcInfoDecoder</code>, <code>GC_PreciseStackScan</code>, <code>GC_FuncletNoFalseRoot</code>, <code>GC_FuncletNoCrashOnAllocInCatch</code>, <code>GC_StackScanPaddingStress</code>, <code>GC_DeepStack_*</code> (dans <code>DeepStackTests.cs</code>), <code>GC_InteriorPointerRoot</code>, <code>GC_InteriorPointerRootMidTlab</code>, <code>GC_InteriorPointerRootPinnedHeap</code>, <code>GC_InteriorPointerRootFixed</code></td>
 </tr>
 <tr>
 <td>Stub de détournement</td>
