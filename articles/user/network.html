@@ -477,6 +477,7 @@ if (address != null)
 
 dnsClient.Close();
 </code></pre>
+<p data-audio="bf41c5bf6dc8f335">Several lookups can run at the same time, from several threads or with several <code>DnsClient</code> instances: each client asks from a UDP port of its own. One client follows one lookup at a time: after a second <code>SendQuery</code>, it reads the answer to that query only.</p>
 <p data-audio="8b0d244a2d9948ba">DNS is one protocol at both IP versions, so <code>DnsClient</code> serves both. Two things vary independently: the server address passed to <code>Connect</code> decides which version carries the query, and the record type passed to <code>SendQuery</code> decides which address family the answer holds. An IPv4 query can ask for an IPv6 address, and the reverse:</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.System.Network.Protocols.Dns;   // DnsRecordType, part of the packet seam (COSMOS0002)
 

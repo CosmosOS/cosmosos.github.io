@@ -491,6 +491,7 @@ if (address != null)
 
 dnsClient.Close();
 </code></pre>
+<p data-audio="5ad846a1f89d2295">Plusieurs recherches peuvent se dérouler en même temps, depuis plusieurs threads ou avec plusieurs instances de <code>DnsClient</code> : chaque client envoie ses requêtes depuis un port UDP qui lui est propre. Un client ne suit qu'une recherche à la fois : après un second <code>SendQuery</code>, il ne lit plus que la réponse à cette requête.</p>
 <p data-audio="ae292c93e12f0ccf">DNS est un seul et même protocole pour les deux versions d'IP, <code>DnsClient</code> sert donc les deux. Deux choses varient indépendamment : l'adresse du serveur passée à <code>Connect</code> décide de la version qui transporte la requête, et le type d'enregistrement passé à <code>SendQuery</code> décide de la famille d'adresses que contient la réponse. Une requête IPv4 peut demander une adresse IPv6, et inversement :</p>
 <pre><code class="lang-csharp">using Cosmos.Kernel.System.Network.Protocols.Dns;   // DnsRecordType, part of the packet seam (COSMOS0002)
 
