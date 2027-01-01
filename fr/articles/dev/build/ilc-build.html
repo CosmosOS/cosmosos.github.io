@@ -130,6 +130,11 @@
 <td>Assemblies dont les méthodes sont exportées via <code>--generateunmanagedentrypoints</code>.</td>
 <td><code>Cosmos.Kernel.Runtime</code></td>
 </tr>
+<tr>
+<td><code>CosmosOptimize</code></td>
+<td>Indique si ILC optimise le noyau. <code>false</code> passe <code>--scan</code> à la place de <code>-O</code> : l'analyse seule, que <code>-O</code> implique, écarte toujours le code qu'aucun chemin du noyau n'atteint, avec lequel l'édition de liens échouerait. Voir <a href="../../user/debugging.html#turning-the-optimizations-off">Désactiver les optimisations</a>.</td>
+<td><code>true</code></td>
+</tr>
 </tbody>
 </table>
 <hr>

@@ -640,7 +640,7 @@
 </tr>
 </tbody>
 </table>
-<p>切换的原生一侧是 <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.Core/Bridge/Import/ContextSwitchNative.cs"><code>ContextSwitchNative</code></a>：五个很小的 <code>[SuppressGCTransition]</code> 导入，在两种架构上完全相同。暂存函数对（<code>_native_set_context_switch_sp</code>、<code>_native_set_context_switch_new_thread</code>）和已暂存指针的读取函数（读到非零值时同时充当“切换已暂存”的检查）驱动退出路径；<code>_native_get_sp</code> 读取当前栈指针，供 GC 扫描正在运行的线程；<code>_native_capture_regdisplay</code> 则为 GC 的精确栈遍历提供起点。</p>
+<p>切换的原生一侧是 <a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Kernel.Core/Bridge/Import/ContextSwitchNative.cs"><code>ContextSwitchNative</code></a>：五个很小的导入，在两种架构上完全相同。暂存函数对（<code>_native_set_context_switch_sp</code>、<code>_native_set_context_switch_new_thread</code>）和已暂存指针的读取函数（读到非零值时同时充当“切换已暂存”的检查）驱动退出路径；<code>_native_get_sp</code> 读取当前栈指针，供 GC 扫描正在运行的线程；<code>_native_capture_regdisplay</code> 则为 GC 的精确栈遍历提供起点。前四个是带有 <code>[SuppressGCTransition]</code> 标记的 P/Invoke。最后一个是 <code>[RuntimeImport]</code>，编译器总是直接调用它：在不经优化构建的内核中，P/Invoke 会经过一个桩代码，遍历就会从该桩代码的栈帧开始。</p>
 <hr>
 <p><a id="feature-switch"></a></p>
 <h2 id="功能开关">功能开关</h2>

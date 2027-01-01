@@ -135,6 +135,18 @@
 <li>按 F5。预启动任务会构建内核，以 <code>-s -S</code> 启动 QEMU（GDB 服务器，启动时冻结执行），然后调试器附加上去。执行会在你的断点处停下。</li>
 </ol>
 <hr>
+<p><a id="turning-the-optimizations-off"></a></p>
+<h2 id="关闭优化">关闭优化</h2>
+<p>即使在 Debug 配置下，编译器也会优化内核。它会把较短的方法直接复制到调用它的代码中，这样的方法在内核里就不再有自己的代码：在其中设置的断点会落到别的行，单步执行也会跳过对它的调用。</p>
+<p>要按照你写的代码来调试，请在内核的 <code>.csproj</code> 中把 <code>CosmosOptimize</code> 设为 <code>false</code>，并且只对 Debug 配置生效：</p>
+<pre><code class="lang-xml">&lt;PropertyGroup Condition=&quot;'$(Configuration)' == 'Debug'&quot;&gt;
+  &lt;CosmosOptimize&gt;false&lt;/CosmosOptimize&gt;
+&lt;/PropertyGroup&gt;
+</code></pre>
+<p><code>cosmos build</code> 和 VS Code 中的 F5 构建的就是这个配置，因此下一次构建就会采用该设置。Release 构建仍然是优化过的。</p>
+<p>该设置作用于整个内核，包括 .NET 和 Cosmos 的库，而且有代价。在一个小型基准测试中，内核的运行速度慢了 2 到 9 倍，ELF 从 6.7 MB 增大到 10.7 MB。找到 bug 之后，请移除该设置。</p>
+<p>对象在内存中停留的时间也会更长：一个方法读取过的对象会一直保留到该方法返回。因此，终结器的运行时间可能比在优化后的内核中更晚。</p>
+<hr>
 <p><a id="serial-log"></a></p>
 <h2 id="串口日志">串口日志</h2>
 <p>内核的每个启动阶段都会把日志写到串口（x64 上为 COM1，ARM64 上为 PL011），<code>cosmos run</code> 会把串口连接到你的终端。当内核无法启动，或者在调试器派上用场之前就崩溃时，首先应该阅读的就是串口日志；逐阶段的讲解以及如何将崩溃地址符号化，参见<a href="startup.html">内核启动</a>。</p>

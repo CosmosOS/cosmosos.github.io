@@ -135,6 +135,18 @@
 <li data-audio="d0d3bdd3a2c79ea3">Appuyez sur F5. La tâche préalable au lancement compile le noyau, démarre QEMU avec <code>-s -S</code> (serveur GDB, exécution figée au démarrage), puis le débogueur s'y attache. L'exécution s'arrête sur vos points d'arrêt.</li>
 </ol>
 <hr>
+<p><a id="turning-the-optimizations-off"></a></p>
+<h2 id="désactiver-les-optimisations" data-audio="9e10216d7509b485">Désactiver les optimisations</h2>
+<p data-audio="0c0c0d607e4f4b6d">Le compilateur optimise aussi le noyau dans la configuration Debug. Il recopie une méthode courte dans le code qui l'appelle, et cette méthode n'a alors plus de code à elle dans le noyau : un point d'arrêt placé dedans tombe sur une autre ligne, et le pas à pas saute son appel.</p>
+<p data-audio="853747b4e5dad28b">Pour déboguer votre code tel que vous l'avez écrit, mettez <code>CosmosOptimize</code> à <code>false</code> dans le <code>.csproj</code> de votre noyau, pour la configuration Debug seulement :</p>
+<pre><code class="lang-xml">&lt;PropertyGroup Condition=&quot;'$(Configuration)' == 'Debug'&quot;&gt;
+  &lt;CosmosOptimize&gt;false&lt;/CosmosOptimize&gt;
+&lt;/PropertyGroup&gt;
+</code></pre>
+<p data-audio="6f10415cf6d45bf0"><code>cosmos build</code> et F5 dans VS Code compilent cette configuration : le prochain build prend donc le réglage en compte. Un build Release reste optimisé.</p>
+<p data-audio="1964b894917fa73c">Le réglage s'applique à tout le noyau, bibliothèques de .NET et de Cosmos comprises, et il a un coût. Sur un petit banc d'essai, le noyau tournait deux à neuf fois plus lentement, et son ELF passait de 6,7 à 10,7 Mo. Retirez le réglage une fois le bug trouvé.</p>
+<p data-audio="9ec970b33e3def0d">Les objets restent aussi plus longtemps en mémoire : ce qu'une méthode a lu est conservé jusqu'à ce qu'elle se termine. Un finaliseur peut donc s'exécuter plus tard que dans le noyau optimisé.</p>
+<hr>
 <p><a id="serial-log"></a></p>
 <h2 id="journal-série" data-audio="d3e5f92a2b1410e0">Journal série</h2>
 <p data-audio="42c5edcc63cbcc54">Chaque phase de démarrage du noyau écrit dans le port série (COM1 sur x64, PL011 sur ARM64), que <code>cosmos run</code> relie à votre terminal. Quand un noyau ne démarre pas, ou plante avant que le débogueur ne soit utile, le journal série est la première chose à lire ; voir <a href="startup.html">Démarrage du noyau</a> pour un parcours phase par phase et pour savoir comment résoudre les adresses de plantage en symboles.</p>

@@ -131,6 +131,17 @@
 <li data-audio="582bc712b9f43435">Press F5. The pre-launch task builds the kernel, starts QEMU with <code>-s -S</code> (GDB server, frozen at startup), and the debugger attaches. Execution stops at your breakpoints.</li>
 </ol>
 <hr>
+<h2 id="turning-the-optimizations-off" data-audio="3048fd707053c8a2">Turning the optimizations off</h2>
+<p data-audio="dc3aee4e7230f236">The compiler optimizes a kernel in the Debug configuration too. It copies a short method into the code that calls it, so that method has no code of its own in the kernel: a breakpoint set in it lands on another line, and a step goes over its call.</p>
+<p data-audio="655bacbb4c31089d">To debug your code as you wrote it, set <code>CosmosOptimize</code> to <code>false</code> in your kernel's <code>.csproj</code>, for the Debug configuration only:</p>
+<pre><code class="lang-xml">&lt;PropertyGroup Condition=&quot;'$(Configuration)' == 'Debug'&quot;&gt;
+  &lt;CosmosOptimize&gt;false&lt;/CosmosOptimize&gt;
+&lt;/PropertyGroup&gt;
+</code></pre>
+<p data-audio="5201fb6df5d0558e"><code>cosmos build</code> and F5 in VS Code build that configuration, so the next build takes the setting. A Release build stays optimized.</p>
+<p data-audio="e33e61e513690aa7">The setting covers the whole kernel, the .NET and Cosmos libraries included, and it has a cost. On a small benchmark the kernel ran two to nine times slower, and its ELF went from 6.7 to 10.7 MB. Remove the setting once the bug is found.</p>
+<p data-audio="3c3b27338f63cff2">An object also stays in memory for longer: what a method has read is kept until that method returns. A finalizer can run later than it does in the optimized kernel.</p>
+<hr>
 <h2 id="serial-log" data-audio="750fe775ed713be5">Serial log</h2>
 <p data-audio="d7e0458bb670a9b3">Every kernel boot phase logs to the serial port (COM1 on x64, PL011 on ARM64), which <code>cosmos run</code> connects to your terminal. When a kernel does not come up, or crashes before the debugger is useful, the serial log is the first thing to read; see <a href="startup.html">Kernel Startup</a> for a phase-by-phase walkthrough and how to symbolicate crash addresses.</p>
 <hr>

@@ -130,6 +130,11 @@
 <td>其方法通过 <code>--generateunmanagedentrypoints</code> 导出的程序集。</td>
 <td><code>Cosmos.Kernel.Runtime</code></td>
 </tr>
+<tr>
+<td><code>CosmosOptimize</code></td>
+<td>ILC 是否优化内核。设为 <code>false</code> 时传入 <code>--scan</code> 而不是 <code>-O</code>：单独的扫描（<code>-O</code> 本身就包含它）仍会排除内核任何路径都到达不了的代码，带上这些代码内核将无法链接。参见<a href="../../user/debugging.html#turning-the-optimizations-off">关闭优化</a>。</td>
+<td><code>true</code></td>
+</tr>
 </tbody>
 </table>
 <hr>

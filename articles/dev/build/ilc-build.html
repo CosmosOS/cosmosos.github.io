@@ -126,6 +126,11 @@
 <td>Assemblies whose methods are exported via <code>--generateunmanagedentrypoints</code>.</td>
 <td><code>Cosmos.Kernel.Runtime</code></td>
 </tr>
+<tr>
+<td><code>CosmosOptimize</code></td>
+<td>Whether ILC optimizes the kernel. <code>false</code> passes <code>--scan</code> in place of <code>-O</code>: the scan alone, which <code>-O</code> implies, still leaves out the code no path of the kernel reaches, and the kernel would not link with it. See <a href="../../user/debugging.html#turning-the-optimizations-off">Turning the optimizations off</a>.</td>
+<td><code>true</code></td>
+</tr>
 </tbody>
 </table>
 <hr>
