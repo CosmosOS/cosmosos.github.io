@@ -563,10 +563,8 @@ nothing on the scheduler seam reports one.</p>
   </h3>
 
   <div class="markdown level1 summary"><p>Requests termination of a thread by ID. A thread waiting in a run
-queue is terminated immediately. A currently running thread is only
-marked dead: it stops being scheduled, but nothing reaps it, so it
-holds its registry slot and its stack for the life of the kernel.
-See <a class="xref" href="Cosmos.Kernel.System.Diagnostics.ThreadKillResult.html#Cosmos_Kernel_System_Diagnostics_ThreadKillResult_MarkedForExit">MarkedForExit</a>.
+queue is terminated immediately. A running thread is marked for exit
+and relinquishes its stack after its final context switch.
 Idle threads are refused, and so are blocked or sleeping ones: they
 have already handed their share back to the policy, so they must be
 woken before they can be killed.</p>

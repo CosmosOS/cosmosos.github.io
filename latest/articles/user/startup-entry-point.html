@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/articles/user/startup-entry-point.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.111/docs/articles/user/startup-entry-point.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -107,12 +107,12 @@ public static class CosmosEntryPoint
 &lt;/PropertyGroup&gt;
 </code></pre>
 <p data-audio="f1d58f7882e68b3d"><code>KernelEntry.Start</code> then registers that instance as <code>Kernel.Current</code> and calls its <a href="startup-lifecycle.html"><code>Start()</code></a>. <code>KernelEntry</code> is boot plumbing for this generated code only, public because the code compiles into your kernel's assembly; your own code never calls it.</p>
-<p data-audio="46e4973d2e7da897"><code>DriverManifest</code> is the second generated file: the list of driver classes the kernel carries, registered before the kernel starts so the driver stage in <code>Start()</code> can offer them devices. A kernel with no drivers of its own still carries the twenty-five Cosmos ships in <code>Cosmos.Kernel.Drivers</code>.</p>
+<p data-audio="b0d44c1bec930227"><code>DriverManifest</code> is the second generated file: the list of driver classes the kernel carries, registered before the kernel starts so the driver stage in <code>Start()</code> can offer them devices. A kernel with no drivers of its own still carries the twenty-six Cosmos ships in <code>Cosmos.Kernel.Drivers</code>.</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/articles/user/startup-entry-point.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.111/docs/articles/user/startup-entry-point.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

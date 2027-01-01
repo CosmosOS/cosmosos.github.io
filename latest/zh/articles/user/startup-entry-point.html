@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/zh/articles/user/startup-entry-point.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.111/docs/zh/articles/user/startup-entry-point.md/#L1">
       <meta name="loc:inThisArticle" content="本文内容">
       <meta name="loc:searchResultsCount" content="“{query}”共有 {count} 个结果">
       <meta name="loc:searchNoResults" content="没有“{query}”的结果">
@@ -109,12 +109,12 @@ public static class CosmosEntryPoint
 &lt;/PropertyGroup&gt;
 </code></pre>
 <p><code>KernelEntry.Start</code> 随后将该实例注册为 <code>Kernel.Current</code>，并调用它的 <a href="startup-lifecycle.html"><code>Start()</code></a>。<code>KernelEntry</code> 是仅供这段生成代码使用的启动衔接代码，之所以是公共的，是因为这段代码会被编译进你的内核程序集；你自己的代码永远不会调用它。</p>
-<p><code>DriverManifest</code> 是第二个生成的文件：它是内核携带的驱动程序类列表，在内核启动之前注册，以便 <code>Start()</code> 中的驱动阶段能够向这些驱动程序提供设备。即使内核没有自己的驱动程序，也仍然携带 Cosmos 在 <code>Cosmos.Kernel.Drivers</code> 中提供的二十五个驱动程序。</p>
+<p><code>DriverManifest</code> 是第二个生成的文件：它是内核携带的驱动程序类列表，在内核启动之前注册，以便 <code>Start()</code> 中的驱动阶段能够向这些驱动程序提供设备。即使内核没有自己的驱动程序，也仍然携带 Cosmos 在 <code>Cosmos.Kernel.Drivers</code> 中提供的二十六个驱动程序。</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/zh/articles/user/startup-entry-point.md/#L1" class="edit-link">编辑此页</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.111/docs/zh/articles/user/startup-entry-point.md/#L1" class="edit-link">编辑此页</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

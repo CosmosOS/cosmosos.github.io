@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/articles/user/network.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.111/docs/articles/user/network.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -121,7 +121,7 @@
 <tr>
 <td>NIC drivers</td>
 <td>RTL8168, E1000, PCNET</td>
-<td>Intel E1000E over the driver kit (any machine with a PCI host node; QEMU's default q35 NIC on x64), which also binds the 8254x e1000 of QEMU and VirtualBox (82540EM) and VMware (82545EM), virtio-net over the driver kit (PCI on both architectures, MMIO on ARM64)</td>
+<td>Intel E1000E over the driver kit (any machine with a PCI host node; QEMU's default q35 NIC on x64), which also binds the 8254x e1000 of QEMU and VirtualBox (82540EM) and VMware (82545EM), Realtek RTL8168 and RTL8169 over the driver kit (the gigabit chips sold as RTL8111, RTL8110 and RTL8411 too), virtio-net over the driver kit (PCI on both architectures, MMIO on ARM64)</td>
 </tr>
 </tbody>
 </table>
@@ -132,7 +132,7 @@
   &lt;CosmosEnableNetwork&gt;true&lt;/CosmosEnableNetwork&gt;
 &lt;/PropertyGroup&gt;
 </code></pre>
-<p data-audio="578e9dbf2beef9c4">At boot a NIC reaches <code>NetworkManager</code> through the driver kit, whichever it is; both drivers ship in <code>Cosmos.Kernel.Drivers</code>, which every kernel carries. An <strong>Intel E1000E</strong> is bound by <code>E1000EDriver</code>: the PCI host driver publishes the function, the driver brings it up and publishes an interface named <code>e1000e</code>, and the manager's consumer registers it (<a href="drivers.html#pci-devices">Writing a Driver</a>). A <strong>virtio-net</strong> device is bound by <code>VirtioNetDriver</code> over either transport: the virtio PCI transport driver publishes a virtio node beneath the function, the virtio MMIO transport driver one beneath the virt machine's slot, and the same leaf driver binds both and publishes an interface named <code>virtio-net</code> (<a href="drivers.html#virtio-devices">Virtio devices</a>). The first interface a kit driver publishes is the primary, in the order the driver stage binds them. On x64 <code>cosmos run</code> needs no extra flags: QEMU's q35 default NIC is an e1000e. On ARM64 attach a virtio NIC explicitly:</p>
+<p data-audio="116c4939b6a2d27c">At boot a NIC reaches <code>NetworkManager</code> through the driver kit, whichever it is; the three drivers ship in <code>Cosmos.Kernel.Drivers</code>, which every kernel carries. An <strong>Intel E1000E</strong> is bound by <code>E1000EDriver</code>: the PCI host driver publishes the function, the driver brings it up and publishes an interface named <code>e1000e</code>, and the manager's consumer registers it (<a href="drivers.html#pci-devices">Writing a Driver</a>). A <strong>Realtek RTL8168 or RTL8169</strong>, the gigabit controller of many PC mainboards and laptops, is bound by <code>Rtl8168Driver</code> in the same way, as an interface named <code>rtl8168</code>; QEMU does not emulate it, so you only meet it on a real machine. A <strong>virtio-net</strong> device is bound by <code>VirtioNetDriver</code> over either transport: the virtio PCI transport driver publishes a virtio node beneath the function, the virtio MMIO transport driver one beneath the virt machine's slot, and the same leaf driver binds both and publishes an interface named <code>virtio-net</code> (<a href="drivers.html#virtio-devices">Virtio devices</a>). The first interface a kit driver publishes is the primary, in the order the driver stage binds them. On x64 <code>cosmos run</code> needs no extra flags: QEMU's q35 default NIC is an e1000e. On ARM64 attach a virtio NIC explicitly:</p>
 <pre><code class="lang-console">$ cosmos run                          # x64: default e1000e NIC, user-mode networking
 $ cosmos run --nic virtio-net-pci     # x64 or arm64: virtio NIC over PCI
 $ cosmos run --nic virtio-net-device  # arm64: virtio NIC over MMIO
@@ -301,6 +301,7 @@ udpClient.Close();
 </code></pre>
 <!-- screenshot: console showing the UDP echo received back from the host -->
 <p><img src="images/network-udp.png" alt="UDP"></p>
+<p data-audio="64cb998480c1fb94">The constructor, <code>Connect</code> and <code>Send</code> also take a host name, as in <code>udpClient.Send(message, message.Length, &quot;example.com&quot;, 4242)</code>. The datagrams go to the first address the name resolves to.</p>
 <h2 id="tcp-client" data-audio="11626d384f4fdef2">TCP client</h2>
 <p data-audio="b44c0a822c238bf4">TCP also goes through the standard .NET classes: <code>TcpClient</code>, <code>TcpListener</code> and <code>NetworkStream</code>.</p>
 <pre><code class="lang-csharp">var tcpClient = new TcpClient();
@@ -328,6 +329,7 @@ tcpClient.Close();
 <p data-audio="7eebb2c53101495b">The bytes the server sends wait in the connection's receive buffer until <code>Read</code> takes them. That buffer holds 32 KiB, the size <code>ReceiveBufferSize</code> reports, and the connection tells the server how much room is left in it, so a connection never holds more than 32 KiB of unread bytes however fast the server sends. Once the buffer is full the server waits, and it sends again as soon as <code>Read</code> frees room for a full segment, about 1.4 KiB. Nothing is lost while it waits.</p>
 <p data-audio="62d08442e4c788c6"><code>Write</code> returns once the bytes are in the connection's send buffer, not once the server has them. The buffer holds 32 KiB: the connection sends from it as fast as the server says it can take the bytes, and sends again whatever the network loses. When the buffer is full, <code>Write</code> waits for the server to make room. A server that stops reading keeps it full for as long as it wants without the connection failing, so set <code>WriteTimeout</code> (the socket's <code>SendTimeout</code>) to bound the whole call, past which <code>Write</code> throws an <code>IOException</code>. The bytes it already queued still go out. <code>Close</code> keeps what the buffer still holds as well: the bytes go out before the end of the connection, and <code>Close</code> waits up to 5 seconds for the server to acknowledge them, then leaves the rest to the stack.</p>
 <p data-audio="15cb40ec190ad6ae"><code>Connect</code> throws a <code>SocketException</code> when the server refuses the connection (<code>SocketError.ConnectionRefused</code>) or does not answer within 5 seconds (<code>SocketError.TimedOut</code>). A server that sends its answer and closes at once, as an HTTP server answering <code>Connection: close</code> does, is read the same way: <code>Read</code> returns what it sent, then 0. Close the client after that, since the connection ends only when your side closes too.</p>
+<p data-audio="f57660d6a26235d9"><code>Connect</code> and the constructor also take a host name, as in <code>new TcpClient(&quot;example.com&quot;, 80)</code>. The name is looked up as <code>Dns.GetHostAddresses</code> does (<a href="#dns">DNS</a> below), so the kernel needs a nameserver. A name can have several addresses: they are tried in turn until one connects, and when none does you get the exception of the last one. A name that does not exist throws a <code>SocketException</code> as well (<code>SocketError.HostNotFound</code>).</p>
 <p data-audio="0d13f085cc56abfb">Once connected, the connection fails when the server resets it, or stops acknowledging the bytes you wrote for about 100 seconds on a local network (longer over a slow link). From then on <code>Write</code> throws an <code>IOException</code>, and <code>Read</code> returns what had already arrived, then throws one too. A connection with nothing to send does not notice a server that went away, so set <code>ReadTimeout</code> to bound a <code>Read</code> that waits on one. A <code>DataAvailable</code> loop like the one above never ends on a failed connection, since nothing more arrives: call <code>Read</code> to hear of the failure.</p>
 <!-- screenshot: console showing the TCP echo received back from the host -->
 <p><img src="images/network-tcp-client.png" alt="TCP Client"></p>
@@ -598,7 +600,7 @@ Cosmos TCP state machine / UDP                          (Cosmos.Kernel.System.Ne
         │                                    DhcpClient / DnsClient ride UDP directly
 IPv4 / ARP and IPv6 / Neighbor Discovery / Ethernet
         │
-Network device                                          (e1000e or virtio-net, over the driver kit)
+Network device                                          (e1000e, rtl8168 or virtio-net, over the driver kit)
 </code></pre>
 <h2 id="summary" data-audio="d3d604060513d7da">Summary</h2>
 <table>
@@ -650,6 +652,10 @@ Network device                                          (e1000e or virtio-net, o
 <td><code>TcpClient.Connect(address, port)</code>, <code>TcpClient.GetStream()</code></td>
 </tr>
 <tr>
+<td>Connect to a TCP server by name</td>
+<td><code>TcpClient.Connect(hostname, port)</code></td>
+</tr>
+<tr>
 <td>Accept TCP connections</td>
 <td><code>TcpListener.Start()</code>, <code>Pending()</code>, <code>AcceptTcpClient()</code></td>
 </tr>
@@ -687,7 +693,7 @@ Network device                                          (e1000e or virtio-net, o
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/articles/user/network.md/#L1" class="edit-link">Edit this page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.111/docs/articles/user/network.md/#L1" class="edit-link">Edit this page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

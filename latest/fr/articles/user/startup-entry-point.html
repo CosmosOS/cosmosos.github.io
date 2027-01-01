@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/fr/articles/user/startup-entry-point.md/#L1">
+      <meta name="docfx:docurl" content="https://github.com/CosmosOS/Cosmos/blob/v3.0.111/docs/fr/articles/user/startup-entry-point.md/#L1">
       <meta name="loc:inThisArticle" content="Dans cet article">
       <meta name="loc:searchResultsCount" content="{count} r&#233;sultats pour &#171; {query} &#187;">
       <meta name="loc:searchNoResults" content="Aucun r&#233;sultat pour &#171; {query} &#187;">
@@ -109,12 +109,12 @@ public static class CosmosEntryPoint
 &lt;/PropertyGroup&gt;
 </code></pre>
 <p data-audio="dfbabfe49bbc4952"><code>KernelEntry.Start</code> enregistre ensuite cette instance comme <code>Kernel.Current</code> et appelle son <a href="startup-lifecycle.html"><code>Start()</code></a>. <code>KernelEntry</code> est une mécanique de démarrage réservée à ce code généré, publique parce que ce code est compilé dans l'assembly de votre noyau ; votre propre code ne l'appelle jamais.</p>
-<p data-audio="c6484285d29b70c3"><code>DriverManifest</code> est le second fichier généré : la liste des classes de pilotes que le noyau embarque, enregistrée avant le démarrage du noyau pour que l'étape des pilotes de <code>Start()</code> puisse leur proposer des périphériques. Un noyau sans pilote qui lui soit propre embarque tout de même les vingt-cinq que Cosmos livre dans <code>Cosmos.Kernel.Drivers</code>.</p>
+<p data-audio="4a33d683d78fef0f"><code>DriverManifest</code> est le second fichier généré : la liste des classes de pilotes que le noyau embarque, enregistrée avant le démarrage du noyau pour que l'étape des pilotes de <code>Start()</code> puisse leur proposer des périphériques. Un noyau sans pilote qui lui soit propre embarque tout de même les vingt-six que Cosmos livre dans <code>Cosmos.Kernel.Drivers</code>.</p>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.110/docs/fr/articles/user/startup-entry-point.md/#L1" class="edit-link">Modifier cette page</a>
+          <a href="https://github.com/CosmosOS/Cosmos/blob/v3.0.111/docs/fr/articles/user/startup-entry-point.md/#L1" class="edit-link">Modifier cette page</a>
         </div>
 
         <div class="next-article d-print-none border-top" id="nextArticle"></div>

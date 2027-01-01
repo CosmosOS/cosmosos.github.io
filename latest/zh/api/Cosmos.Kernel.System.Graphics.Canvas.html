@@ -2004,7 +2004,9 @@ kerning and anti-aliased edges blended onto the existing pixels.</p>
   <div class="markdown level1 summary"><p>Gets the raw pixel buffer of this canvas, <a class="xref" href="Cosmos.Kernel.System.Graphics.Canvas.html#Cosmos_Kernel_System_Graphics_Canvas_Width">Width</a> times
 <a class="xref" href="Cosmos.Kernel.System.Graphics.Canvas.html#Cosmos_Kernel_System_Graphics_Canvas_Height">Height</a> ARGB values, row-major. Never null: a
 display-backed canvas is buffered too. The return type stays nullable
-for callers written against the earlier contract.</p>
+for callers written against the earlier contract. Because the array
+is writable and can be retained, this canvas stays fully dirty until
+the backing array is replaced.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 

@@ -126,12 +126,7 @@ from its entry point.</p>
 </dd>
     <dt id="Cosmos_Kernel_System_Diagnostics_ThreadKillResult_MarkedForExit"><code>MarkedForExit = 2</code></dt>
   
-  <dd><p>The thread was running and has been marked dead. The next reschedule
-stops putting it back in a run queue, so it never runs again, but
-nothing reaps it: the registry slot, the stack, the allocation
-context and the policy's bookkeeping are released only by a thread's
-own exit path, which a thread stopped this way never reaches. Prefer
-letting a thread return from its entry point.</p>
+  <dd><p>The running thread is exiting. Its stack is reclaimed after the next switch.</p>
 </dd>
     <dt id="Cosmos_Kernel_System_Diagnostics_ThreadKillResult_NotFound"><code>NotFound = 0</code></dt>
   
@@ -150,6 +145,10 @@ one from here would return it twice; wake it first.</p>
     <dt id="Cosmos_Kernel_System_Diagnostics_ThreadKillResult_RefusedIdle"><code>RefusedIdle = 3</code></dt>
   
   <dd><p>The request named an idle thread, which cannot be killed.</p>
+</dd>
+    <dt id="Cosmos_Kernel_System_Diagnostics_ThreadKillResult_RefusedProtected"><code>RefusedProtected = 5</code></dt>
+  
+  <dd><p>The scheduler requires this service thread.</p>
 </dd>
   </dl>
 
