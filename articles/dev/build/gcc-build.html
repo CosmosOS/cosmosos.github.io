@@ -86,12 +86,12 @@
 
         <article data-uid="">
 
-<p><code>Cosmos.Build.GCC</code> compiles C sources into object files that are linked with the NativeAOT output.</p>
+<p><code>Cosmos.Build.CC</code> compiles C sources with <strong>clang</strong> into object files that are linked with the NativeAOT output.</p>
 <hr>
 <h2 id="flow-chart">Flow chart</h2>
 <pre><code class="lang-mermaid">flowchart TD
-    A[GetGCC] --&gt; B[FindCSourceFilesForGCC]
-    B --&gt; C[BuildGCC]
+    A[GetCC] --&gt; B[FindCSourceFilesForCC]
+    B --&gt; C[BuildCC]
     C --&gt; D[.o/.obj files under cosmos/cobj]
 </code></pre>
 <hr>
@@ -106,9 +106,9 @@
 </thead>
 <tbody>
 <tr>
-<td><code>GCCPath</code></td>
-<td>Full path or name of the <code>gcc</code> executable. Set by <code>GetGCC</code> per-OS, overridable in your project.</td>
-<td>Unix: <code>gcc</code>; Windows: <code>x86_64-elf-gcc</code></td>
+<td><code>CCPath</code></td>
+<td>Full path to the <code>clang</code> executable. Auto-detected by <code>GetCC</code> if not set.</td>
+<td>Resolved via <code>ResolveCosmosToolTask</code> (system PATH + Cosmos tools bundle)</td>
 </tr>
 <tr>
 <td><code>GCCProject</code></td>
@@ -116,21 +116,21 @@
 <td>none</td>
 </tr>
 <tr>
-<td><code>GCCOutputPath</code></td>
-<td>Directory for compiled object files.</td>
+<td><code>CCOutputPath</code></td>
+<td>Directory for compiled object files. Set by <code>BuildCC</code>, not overridable.</td>
 <td><code>$(IntermediateOutputPath)/cosmos/cobj/</code></td>
 </tr>
 <tr>
-<td><code>GCCCompilerFlags</code></td>
-<td>Additional compiler flags passed to GCC.</td>
-<td><code>-O2 -fno-stack-protector -nostdinc -fno-builtin</code> plus arch flags</td>
+<td><code>CCCompilerFlags</code></td>
+<td>Flags for every C source of the kernel, those of the Cosmos packages included. A value set in your project replaces the default. The flags of the target architecture are always added.</td>
+<td><code>-O2 -fno-stack-protector -nostdinc -fno-builtin</code></td>
 </tr>
 </tbody>
 </table>
 <p>Notes:</p>
 <ul>
-<li>When <code>RuntimeIdentifier</code> is set (e.g., <code>linux-x64</code>), <code>FindCSourceFilesForGCC</code> prefers an architecture subfolder if present (e.g., <code>&lt;dir&gt;/x64/</code>).</li>
-<li>On Windows the default tool is a cross-compiler (<code>x86_64-elf-gcc</code>); on Unix it is <code>gcc</code>. You can override <code>GCCPath</code>.</li>
+<li>When <code>RuntimeIdentifier</code> is set (e.g., <code>linux-x64</code>), <code>FindCSourceFilesForCC</code> prefers an architecture subfolder if present (e.g., <code>&lt;dir&gt;/x64/</code>).</li>
+<li>The target triple comes from <code>TargetArchitecture</code>: <code>x86_64-elf</code> for x64 and <code>aarch64-none-elf</code> for ARM64.</li>
 </ul>
 <hr>
 <h2 id="tasks">Tasks</h2>
@@ -144,22 +144,22 @@
 </thead>
 <tbody>
 <tr>
-<td><code>GetGCC</code></td>
-<td>Resolves <code>GCCPath</code> per OS (Unix: <code>gcc</code>, Windows: <code>x86_64-elf-gcc</code>).</td>
+<td><code>GetCC</code></td>
+<td>Resolves <code>CCPath</code> to the clang binary via <code>ResolveCosmosToolTask</code>.</td>
 <td>none</td>
 </tr>
 <tr>
-<td><code>FindCSourceFilesForGCC</code></td>
+<td><code>FindCSourceFilesForCC</code></td>
 <td>Cleans <code>@(GCCProject)</code> inputs and applies arch overrides.</td>
 <td><code>Build</code></td>
 </tr>
 <tr>
-<td><code>BuildGCC</code></td>
-<td>Invokes <code>GCCBuildTask</code> to compile each <code>*.c</code> in every <code>@(GCCProject)</code> directory.</td>
-<td><code>FindCSourceFilesForGCC; GetGCC</code></td>
+<td><code>BuildCC</code></td>
+<td>Invokes <code>CCBuildTask</code> to compile each <code>*.c</code> in every <code>@(GCCProject)</code> directory.</td>
+<td><code>FindCSourceFilesForCC; GetCC</code></td>
 </tr>
 <tr>
-<td><code>CleanGCC</code></td>
+<td><code>CleanCC</code></td>
 <td>Removes <code>$(IntermediateOutputPath)/cosmos/cobj/</code>.</td>
 <td><code>Clean</code></td>
 </tr>
@@ -168,22 +168,23 @@
 <hr>
 <h2 id="detailed-workflow">Detailed workflow</h2>
 <ol>
-<li><code>GetGCC</code> sets <code>GCCPath</code> according to the host OS. You can override <code>GCCPath</code> in your project file if needed.</li>
-<li><code>FindCSourceFilesForGCC</code>:
+<li><code>GetCC</code> resolves <code>CCPath</code> to a <code>clang</code> binary (override / system / Cosmos tools bundle).</li>
+<li><code>FindCSourceFilesForCC</code>:
 <ul>
 <li>Removes any nonexistent paths from <code>@(GCCProject)</code> (emits warnings).</li>
 <li>If <code>RuntimeIdentifier</code> is set and a matching arch subfolder exists (e.g., <code>x64</code>), the folder is replaced with that subfolder.</li>
 <li>Logs the final list of C project directories.</li>
 </ul>
 </li>
-<li><code>BuildGCC</code>:
+<li><code>BuildCC</code>:
 <ul>
-<li>Ensures <code>GCCOutputPath</code> (<code>$(IntermediateOutputPath)/cosmos/cobj/</code>) exists and cleans stale objects.</li>
-<li>For each <code>@(GCCProject)</code> directory, calls <code>GCCBuildTask</code> which compiles every <code>*.c</code> file in that directory (non-recursive).</li>
-<li>Each file is compiled individually to an object named <code>&lt;name&gt;-&lt;sha1&gt;.(obj|o)</code> where the hash is derived from file contents; extension is <code>.obj</code> on Windows, <code>.o</code> elsewhere.</li>
+<li>Ensures <code>CCOutputPath</code> (<code>$(IntermediateOutputPath)/cosmos/cobj/</code>) exists.</li>
+<li>Calls <code>CCBuildTask</code> once with every <code>*.c</code> file of the <code>@(GCCProject)</code> directories (non-recursive).</li>
+<li>Each file is compiled individually to an object named <code>&lt;name&gt;-&lt;sha1&gt;.(obj|o)</code> where the hash is derived from the file contents and the compiler flags; extension is <code>.obj</code> on Windows, <code>.o</code> elsewhere.</li>
+<li>An object that already exists under its name is kept, and the objects no file produces any more are removed.</li>
 </ul>
 </li>
-<li><code>CleanGCC</code> removes the <code>cosmos/cobj</code> directory during <code>Clean</code>.</li>
+<li><code>CleanCC</code> removes the <code>cosmos/cobj</code> directory during <code>Clean</code>.</li>
 </ol>
 <hr>
 <h2 id="outputs">Outputs</h2>
@@ -193,7 +194,7 @@
 <hr>
 <h2 id="related-components">Related components</h2>
 <ul>
-<li><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.CC"><code>Cosmos.Build.GCC</code></a></li>
+<li><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.CC"><code>Cosmos.Build.CC</code></a></li>
 </ul>
 
 </article>

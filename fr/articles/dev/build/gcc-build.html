@@ -87,13 +87,13 @@
         <article data-uid="">
 
 
-<p><code>Cosmos.Build.GCC</code> compile les sources C en fichiers objets, qui sont ensuite liés à la sortie de NativeAOT.</p>
+<p><code>Cosmos.Build.CC</code> compile les sources C avec <strong>clang</strong> en fichiers objets, qui sont ensuite liés à la sortie de NativeAOT.</p>
 <hr>
 <p><a id="flow-chart"></a></p>
 <h2 id="diagramme-de-flux">Diagramme de flux</h2>
 <pre><code class="lang-mermaid">flowchart TD
-    A[GetGCC] --&gt; B[FindCSourceFilesForGCC]
-    B --&gt; C[BuildGCC]
+    A[GetCC] --&gt; B[FindCSourceFilesForCC]
+    B --&gt; C[BuildCC]
     C --&gt; D[.o/.obj files under cosmos/cobj]
 </code></pre>
 <hr>
@@ -109,9 +109,9 @@
 </thead>
 <tbody>
 <tr>
-<td><code>GCCPath</code></td>
-<td>Chemin complet ou nom de l'exécutable <code>gcc</code>. Défini par <code>GetGCC</code> selon le système d'exploitation, redéfinissable dans votre projet.</td>
-<td>Unix : <code>gcc</code> ; Windows : <code>x86_64-elf-gcc</code></td>
+<td><code>CCPath</code></td>
+<td>Chemin complet de l'exécutable <code>clang</code>. Détecté automatiquement par <code>GetCC</code> s'il n'est pas défini.</td>
+<td>Résolu via <code>ResolveCosmosToolTask</code> (PATH du système + bundle d'outils Cosmos)</td>
 </tr>
 <tr>
 <td><code>GCCProject</code></td>
@@ -119,21 +119,21 @@
 <td>aucun</td>
 </tr>
 <tr>
-<td><code>GCCOutputPath</code></td>
-<td>Répertoire des fichiers objets compilés.</td>
+<td><code>CCOutputPath</code></td>
+<td>Répertoire des fichiers objets compilés. Défini par <code>BuildCC</code>, non redéfinissable.</td>
 <td><code>$(IntermediateOutputPath)/cosmos/cobj/</code></td>
 </tr>
 <tr>
-<td><code>GCCCompilerFlags</code></td>
-<td>Options de compilation supplémentaires transmises à GCC.</td>
-<td><code>-O2 -fno-stack-protector -nostdinc -fno-builtin</code>, plus les options propres à l'architecture</td>
+<td><code>CCCompilerFlags</code></td>
+<td>Options de compilation de toutes les sources C du noyau, y compris celles des paquets Cosmos. Une valeur définie dans votre projet remplace la valeur par défaut. Les options de l'architecture cible sont toujours ajoutées.</td>
+<td><code>-O2 -fno-stack-protector -nostdinc -fno-builtin</code></td>
 </tr>
 </tbody>
 </table>
 <p>Remarques :</p>
 <ul>
-<li>Lorsque <code>RuntimeIdentifier</code> est défini (par exemple <code>linux-x64</code>), <code>FindCSourceFilesForGCC</code> privilégie un sous-dossier d'architecture s'il existe (par exemple <code>&lt;dir&gt;/x64/</code>).</li>
-<li>Sous Windows, l'outil par défaut est un compilateur croisé (<code>x86_64-elf-gcc</code>) ; sous Unix, c'est <code>gcc</code>. Vous pouvez redéfinir <code>GCCPath</code>.</li>
+<li>Lorsque <code>RuntimeIdentifier</code> est défini (par exemple <code>linux-x64</code>), <code>FindCSourceFilesForCC</code> privilégie un sous-dossier d'architecture s'il existe (par exemple <code>&lt;dir&gt;/x64/</code>).</li>
+<li>Le triplet cible dépend de <code>TargetArchitecture</code> : <code>x86_64-elf</code> pour x64 et <code>aarch64-none-elf</code> pour ARM64.</li>
 </ul>
 <hr>
 <p><a id="tasks"></a></p>
@@ -148,22 +148,22 @@
 </thead>
 <tbody>
 <tr>
-<td><code>GetGCC</code></td>
-<td>Résout <code>GCCPath</code> selon le système d'exploitation (Unix : <code>gcc</code>, Windows : <code>x86_64-elf-gcc</code>).</td>
+<td><code>GetCC</code></td>
+<td>Résout <code>CCPath</code> vers le binaire clang via <code>ResolveCosmosToolTask</code>.</td>
 <td>aucune</td>
 </tr>
 <tr>
-<td><code>FindCSourceFilesForGCC</code></td>
+<td><code>FindCSourceFilesForCC</code></td>
 <td>Nettoie les entrées de <code>@(GCCProject)</code> et applique les substitutions d'architecture.</td>
 <td><code>Build</code></td>
 </tr>
 <tr>
-<td><code>BuildGCC</code></td>
-<td>Invoque <code>GCCBuildTask</code> pour compiler chaque fichier <code>*.c</code> de chaque répertoire de <code>@(GCCProject)</code>.</td>
-<td><code>FindCSourceFilesForGCC; GetGCC</code></td>
+<td><code>BuildCC</code></td>
+<td>Invoque <code>CCBuildTask</code> pour compiler chaque fichier <code>*.c</code> de chaque répertoire de <code>@(GCCProject)</code>.</td>
+<td><code>FindCSourceFilesForCC; GetCC</code></td>
 </tr>
 <tr>
-<td><code>CleanGCC</code></td>
+<td><code>CleanCC</code></td>
 <td>Supprime <code>$(IntermediateOutputPath)/cosmos/cobj/</code>.</td>
 <td><code>Clean</code></td>
 </tr>
@@ -173,22 +173,23 @@
 <p><a id="detailed-workflow"></a></p>
 <h2 id="déroulement-détaillé">Déroulement détaillé</h2>
 <ol>
-<li><code>GetGCC</code> définit <code>GCCPath</code> en fonction du système d'exploitation hôte. Vous pouvez redéfinir <code>GCCPath</code> dans votre fichier de projet si nécessaire.</li>
-<li><code>FindCSourceFilesForGCC</code> :
+<li><code>GetCC</code> résout <code>CCPath</code> vers un binaire <code>clang</code> (valeur explicite / système / bundle d'outils Cosmos).</li>
+<li><code>FindCSourceFilesForCC</code> :
 <ul>
 <li>Retire de <code>@(GCCProject)</code> les chemins qui n'existent pas (en émettant des avertissements).</li>
 <li>Si <code>RuntimeIdentifier</code> est défini et qu'un sous-dossier d'architecture correspondant existe (par exemple <code>x64</code>), le dossier est remplacé par ce sous-dossier.</li>
 <li>Journalise la liste finale des répertoires de projets C.</li>
 </ul>
 </li>
-<li><code>BuildGCC</code> :
+<li><code>BuildCC</code> :
 <ul>
-<li>S'assure que <code>GCCOutputPath</code> (<code>$(IntermediateOutputPath)/cosmos/cobj/</code>) existe et supprime les objets obsolètes.</li>
-<li>Pour chaque répertoire de <code>@(GCCProject)</code>, appelle <code>GCCBuildTask</code>, qui compile chaque fichier <code>*.c</code> de ce répertoire (sans récursion).</li>
-<li>Chaque fichier est compilé séparément en un objet nommé <code>&lt;name&gt;-&lt;sha1&gt;.(obj|o)</code>, dont l'empreinte est calculée à partir du contenu du fichier ; l'extension est <code>.obj</code> sous Windows et <code>.o</code> ailleurs.</li>
+<li>S'assure que <code>CCOutputPath</code> (<code>$(IntermediateOutputPath)/cosmos/cobj/</code>) existe.</li>
+<li>Appelle <code>CCBuildTask</code> une seule fois, avec tous les fichiers <code>*.c</code> des répertoires de <code>@(GCCProject)</code> (sans récursion).</li>
+<li>Chaque fichier est compilé séparément en un objet nommé <code>&lt;name&gt;-&lt;sha1&gt;.(obj|o)</code>, dont l'empreinte est calculée à partir du contenu du fichier et des options de compilation ; l'extension est <code>.obj</code> sous Windows et <code>.o</code> ailleurs.</li>
+<li>Un objet qui existe déjà sous son nom est conservé, et les objets qu'aucun fichier ne produit plus sont supprimés.</li>
 </ul>
 </li>
-<li><code>CleanGCC</code> supprime le répertoire <code>cosmos/cobj</code> pendant <code>Clean</code>.</li>
+<li><code>CleanCC</code> supprime le répertoire <code>cosmos/cobj</code> pendant <code>Clean</code>.</li>
 </ol>
 <hr>
 <p><a id="outputs"></a></p>
@@ -200,7 +201,7 @@
 <p><a id="related-components"></a></p>
 <h2 id="composants-associés">Composants associés</h2>
 <ul>
-<li><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.CC"><code>Cosmos.Build.GCC</code></a></li>
+<li><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.CC"><code>Cosmos.Build.CC</code></a></li>
 </ul>
 
 </article>

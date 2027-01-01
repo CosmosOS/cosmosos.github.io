@@ -87,13 +87,13 @@
         <article data-uid="">
 
 
-<p><code>Cosmos.Build.GCC</code> 将 C 源文件编译为目标文件，这些目标文件随后与 NativeAOT 的输出链接在一起。</p>
+<p><code>Cosmos.Build.CC</code> 使用 <strong>clang</strong> 将 C 源文件编译为目标文件，这些目标文件随后与 NativeAOT 的输出链接在一起。</p>
 <hr>
 <p><a id="flow-chart"></a></p>
 <h2 id="流程图">流程图</h2>
 <pre><code class="lang-mermaid">flowchart TD
-    A[GetGCC] --&gt; B[FindCSourceFilesForGCC]
-    B --&gt; C[BuildGCC]
+    A[GetCC] --&gt; B[FindCSourceFilesForCC]
+    B --&gt; C[BuildCC]
     C --&gt; D[.o/.obj files under cosmos/cobj]
 </code></pre>
 <hr>
@@ -109,9 +109,9 @@
 </thead>
 <tbody>
 <tr>
-<td><code>GCCPath</code></td>
-<td><code>gcc</code> 可执行文件的完整路径或名称。由 <code>GetGCC</code> 按操作系统设置，可在你的项目中覆盖。</td>
-<td>Unix：<code>gcc</code>；Windows：<code>x86_64-elf-gcc</code></td>
+<td><code>CCPath</code></td>
+<td><code>clang</code> 可执行文件的完整路径。未设置时由 <code>GetCC</code> 自动检测。</td>
+<td>通过 <code>ResolveCosmosToolTask</code> 解析（系统 PATH + Cosmos 工具捆绑包）</td>
 </tr>
 <tr>
 <td><code>GCCProject</code></td>
@@ -119,21 +119,21 @@
 <td>无</td>
 </tr>
 <tr>
-<td><code>GCCOutputPath</code></td>
-<td>存放编译后目标文件的目录。</td>
+<td><code>CCOutputPath</code></td>
+<td>存放编译后目标文件的目录。由 <code>BuildCC</code> 设置，不可覆盖。</td>
 <td><code>$(IntermediateOutputPath)/cosmos/cobj/</code></td>
 </tr>
 <tr>
-<td><code>GCCCompilerFlags</code></td>
-<td>传递给 GCC 的额外编译器标志。</td>
-<td><code>-O2 -fno-stack-protector -nostdinc -fno-builtin</code>，外加架构相关标志</td>
+<td><code>CCCompilerFlags</code></td>
+<td>内核所有 C 源文件（包括 Cosmos 包中的源文件）的编译器标志。在你的项目中设置的值会替换默认值。目标架构的标志始终会添加。</td>
+<td><code>-O2 -fno-stack-protector -nostdinc -fno-builtin</code></td>
 </tr>
 </tbody>
 </table>
 <p>注：</p>
 <ul>
-<li>设置了 <code>RuntimeIdentifier</code>（例如 <code>linux-x64</code>）时，如果存在架构子文件夹（例如 <code>&lt;dir&gt;/x64/</code>），<code>FindCSourceFilesForGCC</code> 会优先使用它。</li>
-<li>在 Windows 上，默认工具是交叉编译器（<code>x86_64-elf-gcc</code>）；在 Unix 上则是 <code>gcc</code>。你可以覆盖 <code>GCCPath</code>。</li>
+<li>设置了 <code>RuntimeIdentifier</code>（例如 <code>linux-x64</code>）时，如果存在架构子文件夹（例如 <code>&lt;dir&gt;/x64/</code>），<code>FindCSourceFilesForCC</code> 会优先使用它。</li>
+<li>目标三元组由 <code>TargetArchitecture</code> 决定：x64 为 <code>x86_64-elf</code>，ARM64 为 <code>aarch64-none-elf</code>。</li>
 </ul>
 <hr>
 <p><a id="tasks"></a></p>
@@ -148,22 +148,22 @@
 </thead>
 <tbody>
 <tr>
-<td><code>GetGCC</code></td>
-<td>按操作系统解析 <code>GCCPath</code>（Unix：<code>gcc</code>，Windows：<code>x86_64-elf-gcc</code>）。</td>
+<td><code>GetCC</code></td>
+<td>通过 <code>ResolveCosmosToolTask</code> 将 <code>CCPath</code> 解析为 clang 二进制文件。</td>
 <td>无</td>
 </tr>
 <tr>
-<td><code>FindCSourceFilesForGCC</code></td>
+<td><code>FindCSourceFilesForCC</code></td>
 <td>清理 <code>@(GCCProject)</code> 的输入并应用架构覆盖。</td>
 <td><code>Build</code></td>
 </tr>
 <tr>
-<td><code>BuildGCC</code></td>
-<td>调用 <code>GCCBuildTask</code>，编译每个 <code>@(GCCProject)</code> 目录中的每个 <code>*.c</code> 文件。</td>
-<td><code>FindCSourceFilesForGCC; GetGCC</code></td>
+<td><code>BuildCC</code></td>
+<td>调用 <code>CCBuildTask</code>，编译每个 <code>@(GCCProject)</code> 目录中的每个 <code>*.c</code> 文件。</td>
+<td><code>FindCSourceFilesForCC; GetCC</code></td>
 </tr>
 <tr>
-<td><code>CleanGCC</code></td>
+<td><code>CleanCC</code></td>
 <td>删除 <code>$(IntermediateOutputPath)/cosmos/cobj/</code>。</td>
 <td><code>Clean</code></td>
 </tr>
@@ -173,22 +173,23 @@
 <p><a id="detailed-workflow"></a></p>
 <h2 id="详细工作流程">详细工作流程</h2>
 <ol>
-<li><code>GetGCC</code> 根据宿主操作系统设置 <code>GCCPath</code>。如有需要，你可以在项目文件中覆盖 <code>GCCPath</code>。</li>
-<li><code>FindCSourceFilesForGCC</code>：
+<li><code>GetCC</code> 将 <code>CCPath</code> 解析为一个 <code>clang</code> 二进制文件（显式指定 / 系统 / Cosmos 工具捆绑包）。</li>
+<li><code>FindCSourceFilesForCC</code>：
 <ul>
 <li>从 <code>@(GCCProject)</code> 中移除所有不存在的路径（并发出警告）。</li>
 <li>如果设置了 <code>RuntimeIdentifier</code>，并且存在匹配的架构子文件夹（例如 <code>x64</code>），就用该子文件夹替换原文件夹。</li>
 <li>记录最终的 C 项目目录列表。</li>
 </ul>
 </li>
-<li><code>BuildGCC</code>：
+<li><code>BuildCC</code>：
 <ul>
-<li>确保 <code>GCCOutputPath</code>（<code>$(IntermediateOutputPath)/cosmos/cobj/</code>）存在，并清理过时的目标文件。</li>
-<li>对每个 <code>@(GCCProject)</code> 目录调用 <code>GCCBuildTask</code>，由它编译该目录中的每个 <code>*.c</code> 文件（不递归）。</li>
-<li>每个文件单独编译为一个名为 <code>&lt;name&gt;-&lt;sha1&gt;.(obj|o)</code> 的目标文件，其中哈希由文件内容计算得出；扩展名在 Windows 上为 <code>.obj</code>，在其他系统上为 <code>.o</code>。</li>
+<li>确保 <code>CCOutputPath</code>（<code>$(IntermediateOutputPath)/cosmos/cobj/</code>）存在。</li>
+<li>只调用一次 <code>CCBuildTask</code>，传入所有 <code>@(GCCProject)</code> 目录中的 <code>*.c</code> 文件（不递归）。</li>
+<li>每个文件单独编译为一个名为 <code>&lt;name&gt;-&lt;sha1&gt;.(obj|o)</code> 的目标文件，其中哈希由文件内容和编译器标志计算得出；扩展名在 Windows 上为 <code>.obj</code>，在其他系统上为 <code>.o</code>。</li>
+<li>已以该名称存在的目标文件会保留，不再由任何文件生成的目标文件会被删除。</li>
 </ul>
 </li>
-<li><code>CleanGCC</code> 在 <code>Clean</code> 期间删除 <code>cosmos/cobj</code> 目录。</li>
+<li><code>CleanCC</code> 在 <code>Clean</code> 期间删除 <code>cosmos/cobj</code> 目录。</li>
 </ol>
 <hr>
 <p><a id="outputs"></a></p>
@@ -200,7 +201,7 @@
 <p><a id="related-components"></a></p>
 <h2 id="相关组件">相关组件</h2>
 <ul>
-<li><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.CC"><code>Cosmos.Build.GCC</code></a></li>
+<li><a href="https://github.com/CosmosOS/Cosmos/blob/gen3/src/Cosmos.Build.CC"><code>Cosmos.Build.CC</code></a></li>
 </ul>
 
 </article>
